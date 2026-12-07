@@ -129,6 +129,363 @@ html[data-reading-spacing="wide"] .reading-area :is(p, li, blockquote) {
   --color-border: var(--border);
   --font-brand: var(--font-jakarta, system-ui, sans-serif);
 }
+/* =====================================================================
+   BSTUDENT NOTTE — design system dell'app dello studente (dicembre 2026)
+   Fonte: artifact «BStudent Notte» (tokens.json). Valori copiati da lì:
+   se cambiano, si cambiano prima nel design system.
+
+   - Primitivi in :root (colori grezzi, il nome dice il colore).
+   - Ruoli per sfondo in [data-theme="…"]: notte (default), mare, scogliera,
+     crepuscolo (solo lezioni video). Fuori da un data-theme (landing,
+     area genitore, admin) restano i colori chiari sopra.
+   - Il foglio di traduzione (.bs-sheet) resta chiaro su ogni sfondo.
+   ===================================================================== */
+:root {
+  --notte-900: #141a3c;
+  --notte-800: #262457;
+  --notte-700: #4a3470;
+  --notte-nav: #1c163c;
+  --prugna-500: #8e5a86;
+  --mare-900: #0e1c26;
+  --mare-800: #173444;
+  --mare-700: #2e4a55;
+  --ambra-600: #7a5236;
+  --mare-nav: #16252e;
+  --nebbia-200: #d3dfe3;
+  --luce-tramonto: #f0b37a;
+  --cielo-mare-900: #050a26;
+  --cielo-mare-800: #0a1a4a;
+  --cielo-mare-700: #0b3577;
+  --blu-mare-500: #0e5c9e;
+  --mare-card: #13285e;
+  --mare-card-sunk: #0d1f4d;
+  --mare-muted: #b8c4de;
+  --mare-border: #8ea0c8;
+  --schiuma-200: #c8d2e8;
+  --carta-mare: #f2f6fc;
+  --carta-mare-sunk: #e6edf7;
+  --scogliera-900: #041a15;
+  --scogliera-800: #06241d;
+  --scogliera-700: #0c3a2c;
+  --scogliera-500: #165140;
+  --scogliera-card: #0f3328;
+  --scogliera-card-sunk: #0a271f;
+  --scogliera-muted: #b5cec2;
+  --scogliera-border: #7fa595;
+  --muschio-200: #bfd8cc;
+  --carta-scogliera: #f1f6f2;
+  --carta-scogliera-sunk: #e3ede6;
+  --rosa-chiaro: #f28dc0;
+  --avorio-50: #fff8ee;
+  --avorio-100: #f6edf3;
+  --bianco-caldo: #fff4e6;
+  --lilla-200: #cfc4e6;
+  --lilla-300: #bdb2d6;
+  --inchiostro-900: #24183a;
+  --inchiostro-500: #6b5c7e;
+  --inchiostro-400: #8c7da0;
+  --linea-200: #e6dcea;
+  --viola-500: #7b4ae2;
+  --lampone-600: #c2367f;
+  --rosa-700: #a8326f;
+  --rosa-100: #f7e6ef;
+  --oro-300: #f7d56a;
+  --albicocca-400: #f0a04b;
+  --oro-ink: #3a2a00;
+  --rosa-marchio: #fea2ea;
+  --latino-100: #e3f1fb;
+  --latino-700: #1f5f8b;
+  --greco-100: #e1f4ec;
+  --greco-700: #1e6b55;
+  --errore-700: #b42318;
+  --errore-100: #fde8e6;
+  --ok-700: #2f7a55;
+  --on-action: #ffffff;
+
+  --gradient-action: linear-gradient(135deg, var(--viola-500) 0%, var(--lampone-600) 100%);
+  --gradient-achievement: linear-gradient(135deg, var(--oro-300) 0%, var(--albicocca-400) 100%);
+  --shadow-action: 0 8px 20px rgba(194, 54, 127, 0.35);
+  --shadow-nav: 0 -1px 0 rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="notte"] {
+  --bg-scene-1: var(--notte-900);
+  --bg-scene-2: var(--notte-800);
+  --bg-scene-3: var(--notte-700);
+  --bg-scene-4: var(--prugna-500);
+  --scene-light: #ffe9c7;
+  --surface-nav: rgba(28, 22, 60, 0.92);
+  --sheet-bg: var(--avorio-50);
+  --sheet-sunk: var(--avorio-100);
+  --sheet-ink: var(--inchiostro-900);
+  --sheet-muted: var(--inchiostro-500);
+  --sheet-border: var(--inchiostro-400);
+  --text-on-scene: var(--bianco-caldo);
+  --text-on-scene-muted: var(--lilla-200);
+  --focus-on-scene: var(--bianco-caldo);
+  --surface-paper: var(--avorio-50);
+  --surface-paper-sunk: var(--avorio-100);
+  --text-on-paper: var(--inchiostro-900);
+  --text-on-paper-muted: var(--inchiostro-500);
+  --text-accent: var(--rosa-700);
+  --action-start: var(--viola-500);
+  --action-end: var(--lampone-600);
+  --achievement-start: var(--oro-300);
+  --achievement-end: var(--albicocca-400);
+  --on-achievement: var(--oro-ink);
+  --today-bg: var(--rosa-100);
+  --today-ink: var(--rosa-700);
+  --control-border: var(--inchiostro-400);
+  --hairline: var(--linea-200);
+  --focus-on-paper: var(--viola-500);
+  --subject-latin-bg: var(--latino-100);
+  --subject-latin-ink: var(--latino-700);
+  --subject-greek-bg: var(--greco-100);
+  --subject-greek-ink: var(--greco-700);
+  --danger: var(--errore-700);
+  --danger-bg: var(--errore-100);
+  --success: var(--ok-700);
+  --brand: var(--rosa-marchio);
+  --shadow-card: 0 12px 30px rgba(10, 8, 40, 0.35);
+}
+[data-theme="mare"] {
+  --bg-scene-1: var(--cielo-mare-900);
+  --bg-scene-2: var(--cielo-mare-800);
+  --bg-scene-3: var(--cielo-mare-700);
+  --bg-scene-4: var(--blu-mare-500);
+  --scene-light: #ffe9c7;
+  --surface-nav: rgba(6, 14, 44, 0.94);
+  --sheet-bg: var(--carta-mare);
+  --sheet-sunk: var(--carta-mare-sunk);
+  --sheet-ink: var(--inchiostro-900);
+  --sheet-muted: #5a6478;
+  --sheet-border: #7d8aa6;
+  --text-on-scene: var(--bianco-caldo);
+  --text-on-scene-muted: var(--schiuma-200);
+  --focus-on-scene: var(--bianco-caldo);
+  --surface-paper: var(--mare-card);
+  --surface-paper-sunk: var(--mare-card-sunk);
+  --text-on-paper: var(--bianco-caldo);
+  --text-on-paper-muted: var(--mare-muted);
+  --text-accent: var(--rosa-chiaro);
+  --action-start: var(--viola-500);
+  --action-end: var(--lampone-600);
+  --achievement-start: var(--oro-300);
+  --achievement-end: var(--albicocca-400);
+  --on-achievement: var(--oro-ink);
+  --today-bg: rgba(242, 141, 192, 0.16);
+  --today-ink: var(--rosa-chiaro);
+  --control-border: var(--mare-border);
+  --hairline: rgba(255, 244, 230, 0.16);
+  --focus-on-paper: var(--bianco-caldo);
+  --subject-latin-bg: var(--latino-100);
+  --subject-latin-ink: var(--latino-700);
+  --subject-greek-bg: var(--greco-100);
+  --subject-greek-ink: var(--greco-700);
+  --danger: var(--errore-700);
+  --danger-bg: var(--errore-100);
+  --success: var(--ok-700);
+  --brand: var(--rosa-marchio);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+[data-theme="scogliera"] {
+  --bg-scene-1: var(--scogliera-900);
+  --bg-scene-2: var(--scogliera-800);
+  --bg-scene-3: var(--scogliera-700);
+  --bg-scene-4: var(--scogliera-500);
+  --scene-light: #ffe9c7;
+  --surface-nav: rgba(4, 22, 18, 0.94);
+  --sheet-bg: var(--carta-scogliera);
+  --sheet-sunk: var(--carta-scogliera-sunk);
+  --sheet-ink: var(--inchiostro-900);
+  --sheet-muted: #5a6a63;
+  --sheet-border: #7b8f86;
+  --text-on-scene: var(--bianco-caldo);
+  --text-on-scene-muted: var(--muschio-200);
+  --focus-on-scene: var(--bianco-caldo);
+  --surface-paper: var(--scogliera-card);
+  --surface-paper-sunk: var(--scogliera-card-sunk);
+  --text-on-paper: var(--bianco-caldo);
+  --text-on-paper-muted: var(--scogliera-muted);
+  --text-accent: var(--rosa-chiaro);
+  --action-start: var(--viola-500);
+  --action-end: var(--lampone-600);
+  --achievement-start: var(--oro-300);
+  --achievement-end: var(--albicocca-400);
+  --on-achievement: var(--oro-ink);
+  --today-bg: rgba(242, 141, 192, 0.16);
+  --today-ink: var(--rosa-chiaro);
+  --control-border: var(--scogliera-border);
+  --hairline: rgba(255, 244, 230, 0.16);
+  --focus-on-paper: var(--bianco-caldo);
+  --subject-latin-bg: var(--latino-100);
+  --subject-latin-ink: var(--latino-700);
+  --subject-greek-bg: var(--greco-100);
+  --subject-greek-ink: var(--greco-700);
+  --danger: var(--errore-700);
+  --danger-bg: var(--errore-100);
+  --success: var(--ok-700);
+  --brand: var(--rosa-marchio);
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+[data-theme="crepuscolo"] {
+  --bg-scene-1: var(--mare-900);
+  --bg-scene-2: var(--mare-800);
+  --bg-scene-3: var(--mare-700);
+  --bg-scene-4: var(--ambra-600);
+  --scene-light: var(--luce-tramonto);
+  --surface-nav: rgba(22, 37, 46, 0.92);
+  --sheet-bg: var(--avorio-50);
+  --sheet-sunk: var(--avorio-100);
+  --sheet-ink: var(--inchiostro-900);
+  --sheet-muted: var(--inchiostro-500);
+  --sheet-border: var(--inchiostro-400);
+  --text-on-scene: var(--bianco-caldo);
+  --text-on-scene-muted: var(--nebbia-200);
+  --focus-on-scene: var(--bianco-caldo);
+  --surface-paper: var(--avorio-50);
+  --surface-paper-sunk: var(--avorio-100);
+  --text-on-paper: var(--inchiostro-900);
+  --text-on-paper-muted: var(--inchiostro-500);
+  --text-accent: var(--rosa-700);
+  --action-start: var(--viola-500);
+  --action-end: var(--lampone-600);
+  --achievement-start: var(--oro-300);
+  --achievement-end: var(--albicocca-400);
+  --on-achievement: var(--oro-ink);
+  --today-bg: var(--rosa-100);
+  --today-ink: var(--rosa-700);
+  --control-border: var(--inchiostro-400);
+  --hairline: var(--linea-200);
+  --focus-on-paper: var(--viola-500);
+  --subject-latin-bg: var(--latino-100);
+  --subject-latin-ink: var(--latino-700);
+  --subject-greek-bg: var(--greco-100);
+  --subject-greek-ink: var(--greco-700);
+  --danger: var(--errore-700);
+  --danger-bg: var(--errore-100);
+  --success: var(--ok-700);
+  --brand: var(--rosa-marchio);
+  --shadow-card: 0 12px 30px rgba(10, 8, 40, 0.35);
+}
+
+/* Utility Tailwind dei ruoli: bg-paper, text-ink, text-on-scene, border-control…
+   Funzionano solo dentro un [data-theme]. */
+@theme inline {
+  --color-scene-1: var(--bg-scene-1);
+  --color-scene-4: var(--bg-scene-4);
+  --color-nav: var(--surface-nav);
+  --color-on-scene: var(--text-on-scene);
+  --color-on-scene-muted: var(--text-on-scene-muted);
+  --color-paper: var(--surface-paper);
+  --color-paper-sunk: var(--surface-paper-sunk);
+  --color-ink: var(--text-on-paper);
+  --color-ink-muted: var(--text-on-paper-muted);
+  --color-accent: var(--text-accent);
+  --color-today: var(--today-bg);
+  --color-today-ink: var(--today-ink);
+  --color-control: var(--control-border);
+  --color-hairline: var(--hairline);
+  --color-sheet: var(--sheet-bg);
+  --color-sheet-sunk: var(--sheet-sunk);
+  --color-sheet-ink: var(--sheet-ink);
+  --color-sheet-muted: var(--sheet-muted);
+  --color-on-action: var(--on-action);
+  --color-on-achievement: var(--on-achievement);
+  --color-subject-latin: var(--subject-latin-ink);
+  --color-subject-latin-bg: var(--subject-latin-bg);
+  --color-subject-greek: var(--subject-greek-ink);
+  --color-subject-greek-bg: var(--subject-greek-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-success: var(--success);
+  --color-brand-logo: var(--brand);
+
+  --font-display: var(--font-montserrat, Montserrat, system-ui, sans-serif);
+
+  --radius-row: 12px;
+  --radius-control: 16px;
+  --radius-paper: 20px;
+  --radius-paper-lg: 24px;
+
+  --shadow-paper: var(--shadow-card);
+}
+
+@layer components {
+  /* Fondo dello sfondo scelto: gradiente a 4 stop dal tema */
+  .bs-scene {
+    background: linear-gradient(
+      180deg,
+      var(--bg-scene-1) 0%,
+      var(--bg-scene-2) 42%,
+      var(--bg-scene-3) 72%,
+      var(--bg-scene-4) 100%
+    );
+    color: var(--text-on-scene);
+  }
+
+  /* Bottone primario: l'unico punto luminoso della schermata */
+  .bs-btn-primary {
+    @apply inline-flex h-14 items-center justify-center gap-2.5 rounded-control px-6 font-extrabold text-on-action;
+    background: var(--gradient-action);
+    box-shadow: var(--shadow-action);
+    &:hover {
+      filter: brightness(1.06);
+    }
+    &:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+    &:disabled,
+    &[aria-disabled="true"] {
+      @apply cursor-not-allowed bg-paper-sunk text-ink-muted shadow-none;
+      background-image: none;
+      border: 2px dashed var(--control-border);
+      filter: none;
+    }
+  }
+
+  /* Bottone secondario: contorno inchiostro (o chiaro sulle card scure) */
+  .bs-btn-secondary {
+    @apply inline-flex h-11 items-center justify-center rounded-row border-2 border-ink px-4 text-sm font-bold text-ink;
+    &:hover {
+      @apply bg-paper-sunk;
+    }
+  }
+
+  /* Card della gestione: avorio nella Notte, scura tinta in Mare e Scogliera */
+  .bs-paper {
+    @apply rounded-paper bg-paper p-5 text-ink shadow-paper;
+  }
+
+  /* Foglio di traduzione: sempre chiaro, segue le preferenze di lettura */
+  .bs-sheet {
+    --surface-paper: var(--sheet-bg);
+    --surface-paper-sunk: var(--sheet-sunk);
+    --text-on-paper: var(--sheet-ink);
+    --text-on-paper-muted: var(--sheet-muted);
+    --control-border: var(--sheet-border);
+    --text-accent: var(--rosa-700);
+    --focus-on-paper: var(--viola-500);
+    @apply rounded-paper-lg bg-sheet px-5 py-6 text-sheet-ink shadow-paper;
+  }
+
+  /* Solo cose fatte: giorni, tappe, barre, evoluzioni */
+  .bs-achievement {
+    background: var(--gradient-achievement);
+    color: var(--on-achievement);
+  }
+
+  /* Focus da tastiera: chiaro sullo sfondo, viola o chiaro sulle card */
+  [data-theme] :focus-visible {
+    outline: 3px solid var(--focus-on-scene);
+    outline-offset: 3px;
+  }
+  [data-theme] :is(.bs-paper, .bs-sheet) :focus-visible {
+    outline-color: var(--focus-on-paper);
+  }
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

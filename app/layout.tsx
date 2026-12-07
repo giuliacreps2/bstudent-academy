@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Plus_Jakarta_Sans } from "next/font/google";
+import { Atkinson_Hyperlegible, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import { readingInitScript } from "@/constants/account";
 import { ReadingArea } from "@/components/ReadingArea";
 import "./globals.css";
@@ -9,6 +9,13 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ["200", "300", "400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
   variable: "--font-jakarta",
+  display: "swap",
+});
+
+// Titoli dell'app dello studente (design system «BStudent Notte»): classe font-display
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  variable: "--font-montserrat",
   display: "swap",
 });
 
@@ -34,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="it"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${atkinson.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${montserrat.variable} ${atkinson.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: readingInitScript }} />
