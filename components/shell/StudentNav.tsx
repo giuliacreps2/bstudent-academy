@@ -10,13 +10,13 @@ import {
   CalendarDaysIcon,
   ChartBarIcon,
   Cog6ToothIcon,
-  HomeIcon,
   PencilSquareIcon,
   SparklesIcon,
   UserIcon,
   WrenchScrewdriverIcon,
 } from "@heroicons/react/24/outline";
 import { logout } from "@/lib/auth";
+import { BrandMark } from "@/components/shell/BrandMark";
 import { StatChip } from "@/components/bs/StatChip";
 import { rechargeTime } from "@/components/home/HomeHeader";
 import type { HomeLives, HomeRhythm } from "@/types/home";
@@ -38,7 +38,8 @@ export type TopStats = { lives: HomeLives; rhythm: HomeRhythm; xp: number };
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 type NavItem = { label: string; href: string; icon: Icon; match?: string[] };
 
-const HOME: NavItem = { label: "Home", href: "/my/dashboard", icon: HomeIcon };
+// La Home ha il segno di BStudent al posto della casetta
+const HOME: NavItem = { label: "Home", href: "/my/dashboard", icon: BrandMark };
 const CALENDAR: NavItem = { label: "Calendario", href: "/my/calendar", icon: CalendarDaysIcon };
 const GYM: NavItem = { label: "Palestra", href: "/my/exercises", icon: BoltIcon };
 const STUDY: NavItem = { label: "Studia", href: "/my/courses", icon: BookOpenIcon, match: ["/my/courses", "/my/lessons"] };
@@ -221,10 +222,7 @@ export default function StudentNav({
         aria-label="Navigazione principale"
         className="fixed inset-y-0 left-0 z-40 hidden w-24 flex-col items-center gap-0.5 bg-nav px-2 py-4 md:flex"
       >
-        <Link href={HOME.href} className="mb-2" aria-label="BStudent, vai alla Home">
-          {/* eslint-disable-next-line @next/next/no-img-element -- logo statico */}
-          <img src="/Logo-BStudent-Home-1.webp" alt="" className="h-8 w-auto" />
-        </Link>
+        {/* Niente logo a parte: la voce Home ha il segno di BStudent e porta già alla Home */}
         {[HOME, CALENDAR, GYM, STUDY, NOTEBOOK].map((item) => (
           <NavLink key={item.href} item={item} pathname={pathname} />
         ))}
@@ -248,7 +246,7 @@ export default function StudentNav({
         </div>
       </nav>
 
-      {/* Telefono: barra in alto con la casetta e Vite · Ritmo · XP */}
+      {/* Telefono: barra in alto con il segno di BStudent (Home) e Vite · Ritmo · XP */}
       <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-2 bg-nav px-3 md:hidden">
         <Link
           href={HOME.href}
@@ -256,7 +254,7 @@ export default function StudentNav({
           aria-current={isActive(pathname, HOME) ? "page" : undefined}
           className="flex size-11 shrink-0 items-center justify-center rounded-row text-on-scene"
         >
-          <HomeIcon aria-hidden="true" className="size-6" strokeWidth={2} />
+          <BrandMark aria-hidden="true" className="size-8" />
         </Link>
         {stats && (
           <div className="flex min-w-0 items-center gap-1.5">
