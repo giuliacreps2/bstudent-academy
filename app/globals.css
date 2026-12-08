@@ -135,8 +135,8 @@ html[data-reading-spacing="wide"] .reading-area :is(p, li, blockquote) {
    se cambiano, si cambiano prima nel design system.
 
    - Primitivi in :root (colori grezzi, il nome dice il colore).
-   - Ruoli per sfondo in [data-theme="…"]: notte (default), mare, scogliera,
-     crepuscolo (solo lezioni video). Fuori da un data-theme (landing,
+   - Ruoli per sfondo in [data-theme="…"]: notte (default), mare, scogliera.
+     Lo sfondo scelto vale in tutta l'app dello studente, video compresi. Fuori da un data-theme (landing,
      area genitore, admin) restano i colori chiari sopra.
    - Il foglio di traduzione (.bs-sheet) resta chiaro su ogni sfondo.
    ===================================================================== */
@@ -146,13 +146,6 @@ html[data-reading-spacing="wide"] .reading-area :is(p, li, blockquote) {
   --notte-700: #4a3470;
   --notte-nav: #1c163c;
   --prugna-500: #8e5a86;
-  --mare-900: #0e1c26;
-  --mare-800: #173444;
-  --mare-700: #2e4a55;
-  --ambra-600: #7a5236;
-  --mare-nav: #16252e;
-  --nebbia-200: #d3dfe3;
-  --luce-tramonto: #f0b37a;
   --cielo-mare-900: #050a26;
   --cielo-mare-800: #0a1a4a;
   --cielo-mare-700: #0b3577;
@@ -327,46 +320,6 @@ html[data-reading-spacing="wide"] .reading-area :is(p, li, blockquote) {
   --success: var(--ok-700);
   --brand: var(--rosa-marchio);
   --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.35);
-}
-[data-theme="crepuscolo"] {
-  --bg-scene-1: var(--mare-900);
-  --bg-scene-2: var(--mare-800);
-  --bg-scene-3: var(--mare-700);
-  --bg-scene-4: var(--ambra-600);
-  --scene-light: var(--luce-tramonto);
-  --surface-nav: rgba(22, 37, 46, 0.92);
-  --sheet-bg: var(--avorio-50);
-  --sheet-sunk: var(--avorio-100);
-  --sheet-ink: var(--inchiostro-900);
-  --sheet-muted: var(--inchiostro-500);
-  --sheet-border: var(--inchiostro-400);
-  --text-on-scene: var(--bianco-caldo);
-  --text-on-scene-muted: var(--nebbia-200);
-  --focus-on-scene: var(--bianco-caldo);
-  --surface-paper: var(--avorio-50);
-  --surface-paper-sunk: var(--avorio-100);
-  --text-on-paper: var(--inchiostro-900);
-  --text-on-paper-muted: var(--inchiostro-500);
-  --text-accent: var(--rosa-700);
-  --action-start: var(--viola-500);
-  --action-end: var(--lampone-600);
-  --achievement-start: var(--oro-300);
-  --achievement-end: var(--albicocca-400);
-  --on-achievement: var(--oro-ink);
-  --today-bg: var(--rosa-100);
-  --today-ink: var(--rosa-700);
-  --control-border: var(--inchiostro-400);
-  --hairline: var(--linea-200);
-  --focus-on-paper: var(--viola-500);
-  --subject-latin-bg: var(--latino-100);
-  --subject-latin-ink: var(--latino-700);
-  --subject-greek-bg: var(--greco-100);
-  --subject-greek-ink: var(--greco-700);
-  --danger: var(--errore-700);
-  --danger-bg: var(--errore-100);
-  --success: var(--ok-700);
-  --brand: var(--rosa-marchio);
-  --shadow-card: 0 12px 30px rgba(10, 8, 40, 0.35);
 }
 
 /* Utility Tailwind dei ruoli: bg-paper, text-ink, text-on-scene, border-control…
