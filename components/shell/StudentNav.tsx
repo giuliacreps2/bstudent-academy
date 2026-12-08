@@ -35,13 +35,15 @@ export type TopStats = { rhythm: HomeRhythm; xp: number };
    ===================================================================== */
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
-type NavItem = { label: string; href: string; icon: Icon; match?: string[] };
+type NavItem = { label: string; href: string; icon: Icon; match?: string[]; exclude?: string[] };
 
 // La Home ha il segno di BStudent al posto della casetta
-const HOME: NavItem = { label: "Home", href: "/my/dashboard", icon: BrandMark };
+// «Che cosa ha ripetuto di più la prof?» (Torna02) si apre dalla Home: resta attiva la Home
+const HOME: NavItem = { label: "Home", href: "/my/dashboard", icon: BrandMark, match: ["/my/dashboard", "/my/study/last-topic"] };
 const CALENDAR: NavItem = { label: "Calendario", href: "/my/calendar", icon: CalendarDaysIcon };
 const GYM: NavItem = { label: "Palestra", href: "/my/exercises", icon: BoltIcon };
-const STUDY: NavItem = { label: "Studia", href: "/my/courses", icon: BookOpenIcon, match: ["/my/courses", "/my/lessons"] };
+// Studia (wireframe Studia01–08). La pagina dei Percorsi (/my/courses) resta ma non è più nella barra.
+const STUDY: NavItem = { label: "Studia", href: "/my/study", icon: BookOpenIcon, match: ["/my/study"], exclude: ["/my/study/last-topic"] };
 const NOTEBOOK: NavItem = { label: "Quaderno", href: "/my/notebook", icon: PencilSquareIcon };
 const SETTINGS: NavItem = { label: "Impostazioni", href: "/my/account", icon: Cog6ToothIcon };
 
@@ -50,8 +52,9 @@ const ME_ITEMS: NavItem[] = [
   { label: "Il mio personaggio", href: "/my/character", icon: SparklesIcon },
 ];
 
+const under = (pathname: string, p: string) => pathname === p || pathname.startsWith(`${p}/`);
 const isActive = (pathname: string, item: NavItem) =>
-  (item.match ?? [item.href]).some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  (item.match ?? [item.href]).some((p) => under(pathname, p)) && !(item.exclude ?? []).some((p) => under(pathname, p));
 
 const meActive = (pathname: string) => ME_ITEMS.some((item) => isActive(pathname, item));
 

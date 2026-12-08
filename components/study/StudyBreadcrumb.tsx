@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { Fragment } from "react";
+
+/**
+ * Percorso in alto (wireframe Studia02–Studia08): «Studia › Ablativo assoluto · Pezzo 1 di 4».
+ * Le voci con href sono link; l'ultima parte (dopo «·») è testo.
+ */
+export function StudyBreadcrumb({ items, tail }: { items: { label: string; href?: string }[]; tail?: string }) {
+  return (
+    <nav aria-label="Dove sei" className="text-sm text-on-scene-muted">
+      {items.map((item, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span aria-hidden="true"> › </span>}
+          {item.href ? (
+            <Link href={item.href} className="hover:text-on-scene hover:underline">
+              {item.label}
+            </Link>
+          ) : (
+            <span>{item.label}</span>
+          )}
+        </Fragment>
+      ))}
+      {tail && <span> · {tail}</span>}
+    </nav>
+  );
+}
+
+/** Etichetta dei riquadri, es. «COME LO STUDIAMO» */
+export function BoxLabel({ children, id, onScene = false }: { children: React.ReactNode; id?: string; onScene?: boolean }) {
+  return (
+    <p id={id} className={`text-xs font-bold uppercase tracking-[0.08em] ${onScene ? "text-on-scene-muted" : "text-ink-muted"}`}>
+      {children}
+    </p>
+  );
+}
