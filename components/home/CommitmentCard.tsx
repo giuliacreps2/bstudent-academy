@@ -1,20 +1,15 @@
 import Link from "next/link";
-import { ArrowRightIcon, CalendarDaysIcon, AcademicCapIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, ArrowRightIcon } from "@heroicons/react/24/outline";
 import { IconTile } from "@/components/bs/IconTile";
 import { SubjectTag } from "@/components/bs/SubjectTag";
-import type { HomeCommitment } from "@/types/home";
+import type { HomeReview } from "@/types/home";
 
-// Card dell'impegno più vicino. Tutta la card è un solo link (nel test molti toccavano la card):
-// il «bottone» dentro è uno span con lo stile del primario, niente altri elementi cliccabili.
-// Il piano dei giorni sta nella settimana (WeekPlan), non qui.
-export function CommitmentCard({ commitment }: { commitment: HomeCommitment }) {
-  const { dueLabel, kind, subject, title, description, todayAction } = commitment;
+// «Per la scuola»: il compito in classe o l'interrogazione più vicini, con la sessione di Ripasso di oggi.
+// Si vede solo se lo studente ne ha segnato uno. Bottone per la sessione, link al riepilogo dei prossimi giorni.
+export function CommitmentCard({ review }: { review: HomeReview }) {
+  const { dueLabel, kind, subject, topic, todaySession, planHref } = review;
   return (
-    <Link
-      href={todayAction.href}
-      aria-label={`${dueLabel}, ${kind}: ${title}. ${todayAction.label}`}
-      className="bs-paper flex flex-col gap-4 rounded-paper-lg"
-    >
+    <article className="bs-paper flex flex-col gap-4 rounded-paper-lg">
       <div className="flex items-center gap-4">
         <IconTile icon={AcademicCapIcon} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -24,33 +19,21 @@ export function CommitmentCard({ commitment }: { commitment: HomeCommitment }) {
             </p>
             <SubjectTag subject={subject} />
           </div>
-          <p className="font-display text-[22px] font-extrabold leading-7">{title}</p>
+          <h3 className="font-display text-[22px] font-extrabold leading-7">{topic}</h3>
         </div>
       </div>
-      <p className="text-base text-ink-muted">{description}</p>
-      <span className="bs-btn-primary w-full">
-        {todayAction.label}
-        <ArrowRightIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
-      </span>
-    </Link>
-  );
-}
-
-// Primo accesso (o nessun impegno): la card principale chiede la verifica in arrivo.
-export function SetupStudyCard() {
-  return (
-    <section className="bs-paper flex flex-col gap-4 rounded-paper-lg">
-      <div className="flex items-center gap-4">
-        <IconTile icon={CalendarDaysIcon} />
-        <div className="flex flex-col gap-1">
-          <h3 className="font-display text-[22px] font-extrabold leading-7">Hai una verifica in arrivo?</h3>
-          <p className="text-base text-ink-muted">Scrivila qui: la Home ti dirà cosa studiare.</p>
-        </div>
+      <p className="text-base text-ink-muted">
+        Oggi: {todaySession.label} · {todaySession.detail}
+      </p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link href={todaySession.href} className="bs-btn-primary">
+          Inizia la {todaySession.label}
+          <ArrowRightIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
+        </Link>
+        <Link href={planHref} className="inline-flex min-h-11 items-center text-sm font-bold text-accent underline underline-offset-4">
+          I prossimi giorni
+        </Link>
       </div>
-      <Link href="/my/calendar" className="bs-btn-primary w-full">
-        Imposta il tuo studio
-        <ArrowRightIcon aria-hidden="true" className="size-5" strokeWidth={2.5} />
-      </Link>
-    </section>
+    </article>
   );
 }

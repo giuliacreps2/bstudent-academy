@@ -1,0 +1,23 @@
+/* =====================================================================
+   Indirizzi delle pagine di Ripasso e Studia a cui porta la Home.
+   TODO: sono segnaposto. Le pagine hanno i loro wireframe nel canvas
+   «BStudent — Da zero: Ripasso e Studia (desktop)» e non esistono ancora:
+   quando ci saranno, si cambiano solo qui.
+   ===================================================================== */
+
+export const HOME_LINKS = {
+  /** Flusso «Imposta il tuo studio» (Ripasso) */
+  setupStudy: "/my/review/setup",
+  /** Riepilogo del Ripasso: «I prossimi giorni» */
+  reviewPlan: "/my/review",
+  /** Una sessione del Ripasso */
+  reviewSession: (n: number) => `/my/review/session/${n}`,
+  /** «Che cosa ha ripetuto di più la prof?» (artboard Torna02): riceve l'argomento in ?argomento= */
+  lastTopic: "/my/study/last-topic",
+  /** Un argomento di Studia, aperto al pezzo indicato */
+  studyPiece: (topic: string, piece: number) => `/my/study/${topic}?pezzo=${piece}`,
+  /** Video «Come funziona BStudent» */
+  howItWorks: "/my/how-it-works",
+  /** Ricerca degli argomenti: porta a Studia */
+  search: "/my/courses",
+} as const;

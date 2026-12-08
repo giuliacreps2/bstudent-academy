@@ -1,13 +1,13 @@
 import Link from "next/link";
-import { AcademicCapIcon, BoltIcon, MapIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
+import { AcademicCapIcon, ArrowPathIcon, BoltIcon, BookOpenIcon } from "@heroicons/react/24/outline";
 import type { ComponentType, SVGProps } from "react";
 import type { DayTask, WeekDay } from "@/types/home";
 import { MONTH_SHORT, dayOfMonth, monthIndex, monthLabel } from "@/lib/dates";
 
 const TASK_ICON: Record<DayTask["kind"], ComponentType<SVGProps<SVGSVGElement>>> = {
-  mission: MapIcon,
+  review: ArrowPathIcon,
+  study: BookOpenIcon,
   gym: BoltIcon,
-  notebook: PencilSquareIcon,
   due: AcademicCapIcon,
 };
 
@@ -21,8 +21,9 @@ function dayLabel(day: WeekDay): string {
 
 /**
  * Foglietto di un giorno: fascetta col giorno, numero, etichetta della task. Niente cerchi: si consulta, non si spunta.
- * I giorni sono «di vetro» sullo sfondo; solo oggi è un foglio chiaro, rialzato: l'unico che si accende.
+ * I giorni sono «di vetro» sullo sfondo; solo oggi è un foglio chiaro: l'unico che si accende, grande come gli altri.
  * Oggi usa i colori della carta (paper), chiari su tutti gli sfondi.
+ * Etichetta e dettaglio stanno alla stessa altezza in ogni giorno: la riga c'è anche quando è vuota.
  */
 function DaySheet({ day }: { day: WeekDay }) {
   const Icon = day.task ? TASK_ICON[day.task.kind] : null;
@@ -33,7 +34,7 @@ function DaySheet({ day }: { day: WeekDay }) {
   const newMonth = dayOfMonth(day.date) === 1;
 
   const sheet = today
-    ? "-translate-y-1 border-2 border-[var(--rosa-700)] bg-paper text-ink shadow-paper"
+    ? "border-2 border-[var(--rosa-700)] bg-paper text-ink"
     : `border border-on-scene/25 text-on-scene hover:bg-on-scene/15 ${empty ? "bg-on-scene/5" : "bg-on-scene/10"}`;
   const band = today
     ? "bg-[var(--rosa-700)] text-[var(--avorio-50)]"
@@ -51,7 +52,7 @@ function DaySheet({ day }: { day: WeekDay }) {
       href={`/my/calendar?giorno=${day.date}`}
       aria-label={dayLabel(day)}
       aria-current={today ? "date" : undefined}
-      className={`flex min-h-[96px] w-full flex-col overflow-hidden rounded-row transition-transform hover:-translate-y-0.5 md:min-h-[132px] ${sheet}`}
+      className={`flex min-h-[96px] w-full flex-col overflow-hidden rounded-row transition-transform md:min-h-[132px] ${today ? "" : "hover:-translate-y-0.5"} ${sheet}`}
     >
       <span className={`py-0.5 text-center text-[10px] font-bold uppercase tracking-[0.08em] md:py-1 ${band}`}>
         {today ? "Oggi" : day.short}
@@ -64,17 +65,19 @@ function DaySheet({ day }: { day: WeekDay }) {
       >
         {dayOfMonth(day.date)}
       </span>
-      {day.task && Icon && (
-        <span className="flex flex-1 flex-col items-center justify-end gap-1 px-1 pb-2 pt-1">
-          <span className={`inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-3 ${tag}`}>
-            <Icon aria-hidden="true" className="size-3 shrink-0" strokeWidth={2.5} />
-            <span>{day.task.label}</span>
-          </span>
-          <span className={`line-clamp-2 text-center text-[10px] leading-3 ${today ? "text-ink-muted" : "text-on-scene-muted"}`}>
-            {day.task.detail}
-          </span>
+      <span aria-hidden="true" className="flex w-full flex-col items-center gap-1 px-1 pb-2 pt-1.5">
+        <span className="flex h-[18px] max-w-full items-center">
+          {day.task && Icon && (
+            <span className={`inline-flex max-w-full items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-3 ${tag}`}>
+              <Icon className="size-3 shrink-0" strokeWidth={2.5} />
+              <span className="truncate">{day.task.label}</span>
+            </span>
+          )}
         </span>
-      )}
+        <span className={`block h-3 w-full truncate text-center text-[10px] leading-3 ${today ? "text-ink-muted" : "text-on-scene-muted"}`}>
+          {day.task?.detail}
+        </span>
+      </span>
     </Link>
   );
 }
@@ -91,7 +94,9 @@ function dayVisibility(i: number): string {
 
 // Il calendario a foglietti, con la task del piano sotto ogni giorno. Ogni giorno apre il Calendario su quel giorno.
 // Telefono: «La tua settimana», 7 giorni che scorrono. Tablet e desktop: «La tua organizzazione», con i giorni dopo.
+// Senza niente in calendario (primo accesso) sotto la striscia c'è una riga che spiega a cosa serve.
 export function WeekPlan({ days, className = "flex" }: { days: WeekDay[]; className?: string }) {
+  const empty = days.every((d) => !d.task);
   const today = days.find((d) => d.isToday)?.date ?? days[0].date;
   return (
     <section aria-label="La tua organizzazione" className={`flex-col gap-2 ${className}`}>
@@ -114,6 +119,11 @@ export function WeekPlan({ days, className = "flex" }: { days: WeekDay[]; classN
           </li>
         ))}
       </ol>
+      {empty && (
+        <p className="text-sm text-on-scene-muted">
+          Ancora niente in calendario. Quando segni un compito, qui compaiono i giorni per prepararlo.
+        </p>
+      )}
     </section>
   );
 }

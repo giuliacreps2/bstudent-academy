@@ -1,18 +1,19 @@
-import { BoltIcon, BookOpenIcon, MapIcon } from "@heroicons/react/24/outline";
+import { BoltIcon, BookOpenIcon } from "@heroicons/react/24/outline";
 import type { ComponentType, ReactNode, SVGProps } from "react";
-import { AchievementBar } from "@/components/bs/AchievementBar";
-import { BsDisabledButton, BsLinkButton } from "@/components/bs/BsButton";
+import { BsLinkButton } from "@/components/bs/BsButton";
 import { IconTile } from "@/components/bs/IconTile";
-import type { HomeChallenge, HomeMission } from "@/types/home";
+import type { HomeDailyExercise, HomeStudyResume } from "@/types/home";
 
-/** Card secondaria con icona grande, testo e bottone secondario in fondo */
+/** Card secondaria: icona, etichetta, titolo, testo e bottone secondario in fondo */
 export function SmallCard({
   icon,
+  label,
   title,
   children,
   action,
 }: {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
   title: string;
   children: ReactNode;
   action: ReactNode;
@@ -20,8 +21,11 @@ export function SmallCard({
   return (
     <article className="bs-paper flex flex-col gap-3">
       <div className="flex items-center gap-3">
-        <IconTile icon={icon} />
-        <h3 className="font-display text-[17px] font-extrabold leading-[22px]">{title}</h3>
+        <IconTile icon={icon} size="sm" />
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="text-xs font-bold uppercase tracking-[0.08em] text-accent">{label}</p>
+          <h3 className="font-display text-[17px] font-extrabold leading-[22px]">{title}</h3>
+        </div>
       </div>
       <div className="flex flex-col gap-2 text-sm text-ink-muted">{children}</div>
       <div className="mt-auto pt-1">{action}</div>
@@ -29,94 +33,41 @@ export function SmallCard({
   );
 }
 
-export function ChallengeCard({ challenge }: { challenge: HomeChallenge }) {
-  const left = Math.max(0, challenge.target - challenge.passedToday);
+/** Studia: l'argomento in corso, al pezzo dove ci si era fermati */
+export function StudyResumeCard({ resume }: { resume: HomeStudyResume }) {
   return (
     <SmallCard
-      icon={BoltIcon}
-      title={`Sfida del giorno · ${challenge.passedToday} di ${challenge.target}`}
+      icon={BookOpenIcon}
+      label="Studia"
+      title={resume.topic}
       action={
-        <BsLinkButton href="/my/exercises" variant="secondary" block>
-          {challenge.passedToday > 0 ? "Riprendi" : "Vai in Palestra"}
+        <BsLinkButton href={resume.href} variant="secondary">
+          Riprendi
         </BsLinkButton>
       }
     >
       <p>
-        {challenge.completed
-          ? "Fatta! Puoi continuare ad allenarti in Palestra."
-          : challenge.passedToday > 0
-            ? `Supera altri ${left} esercizi: +1 vita`
-            : `${challenge.target} esercizi in Palestra: +1 vita`}
+        Pezzo {resume.pieceIndex} di 4 · {resume.pieceTitle}
       </p>
     </SmallCard>
   );
 }
 
-export function MissionCard({
-  mission,
-  noLives,
-  backAt,
-}: {
-  mission: HomeMission;
-  noLives: boolean;
-  backAt: string | null;
-}) {
-  const hasSteps = mission.stepsDone !== null && mission.stepsTotal !== null;
+/** Esercizio del giorno: tono calmo, sull'argomento in cui in tanti inciampano */
+export function DailyExerciseCard({ exercise }: { exercise: HomeDailyExercise }) {
   return (
     <SmallCard
-      icon={MapIcon}
-      title={noLives ? `${mission.title} · in pausa` : "Riprendi la missione"}
+      icon={BoltIcon}
+      label="Esercizio del giorno"
+      // TODO: titolo dal backend: «Occhio al …» va bene solo per argomenti come «participio»
+      title={`Occhio al ${exercise.topic}`}
       action={
-        noLives ? (
-          <BsDisabledButton block>{backAt ? `Alle ${backAt}` : "Quando tornano le vite"}</BsDisabledButton>
-        ) : (
-          <BsLinkButton href={mission.href} variant="secondary" block>
-            Riprendi
-          </BsLinkButton>
-        )
+        <BsLinkButton href={exercise.href} variant="secondary">
+          Vai in Palestra
+        </BsLinkButton>
       }
     >
-      <p>
-        {noLives ? "Nessuna vita persa: riparti quando tornano." : `${mission.subjectName} · ${mission.title}`}
-      </p>
-      {hasSteps && (
-        <>
-          <AchievementBar done={mission.stepsDone!} total={mission.stepsTotal!} label="Tappe della missione" />
-          <p>
-            Tappa {mission.stepsDone} di {mission.stepsTotal}
-          </p>
-        </>
-      )}
+      <p>Qui in tanti inciampano: uno al giorno basta.</p>
     </SmallCard>
-  );
-}
-
-/** Primo accesso: Corsi e Palestra «se vuoi dare un'occhiata» */
-export function ExploreCards() {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      <SmallCard
-        icon={BookOpenIcon}
-        title="Corsi"
-        action={
-          <BsLinkButton href="/my/courses" variant="secondary" block>
-            Guarda i corsi
-          </BsLinkButton>
-        }
-      >
-        <p>Latino · Percorso d&apos;ingresso, gratis</p>
-      </SmallCard>
-      <SmallCard
-        icon={BoltIcon}
-        title="Palestra"
-        action={
-          <BsLinkButton href="/my/exercises" variant="secondary" block>
-            Vai in Palestra
-          </BsLinkButton>
-        }
-      >
-        <p>Esercizi brevi per allenarti</p>
-      </SmallCard>
-    </div>
   );
 }

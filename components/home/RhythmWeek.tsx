@@ -3,37 +3,47 @@ import type { HomeRhythm, WeekDay } from "@/types/home";
 
 const LETTERS = ["L", "M", "M", "G", "V", "S", "D"];
 
-// Lo streak (il Ritmo): i giorni di studio di questa settimana, come nella schermata home-notte.
-// Qui sì i cerchi: oro con la spunta quando si studia, anello rosa per oggi. Conta i giorni fatti, non quelli persi.
-export function RhythmWeek({ week, rhythm, className = "flex" }: { week: WeekDay[]; rhythm: HomeRhythm; className?: string }) {
+// Il Ritmo: i giorni di studio di questa settimana. Trasparente sullo sfondo (niente fondo card, bordo, ombra)
+// e non cliccabile: si guarda e basta. Un po' di spazio sotto lo stacca da quello che segue. Oro con la spunta quando si studia, anello pieno per oggi,
+// tratteggio per gli altri giorni. Conta i giorni fatti, non quelli persi.
+export function RhythmWeek({
+  week,
+  rhythm,
+  first,
+  className = "flex",
+}: {
+  week: WeekDay[];
+  rhythm: HomeRhythm;
+  /** Primo accesso: la riga che spiega quando si accende */
+  first: boolean;
+  className?: string;
+}) {
   const summary =
     rhythm.done === 0
-      ? "Ancora nessun giorno"
+      ? "ancora nessun giorno"
       : `${rhythm.done} ${rhythm.done === 1 ? "giorno" : "giorni"} di studio su ${rhythm.target}`;
 
   return (
-    <section aria-label={`Il tuo Ritmo: ${summary}`} className={`bs-paper flex-col gap-3 p-4 ${className}`}>
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="font-display text-[15px] font-extrabold">Il tuo Ritmo</h2>
-        <span className="text-xs text-ink-muted">{summary}</span>
-      </div>
+    <section aria-label={`Il tuo ritmo: ${summary}`} className={`cursor-default flex-col gap-3 pb-4 text-on-scene ${className}`}>
+      <h2 className="text-xs font-bold uppercase tracking-[0.08em]">Il tuo ritmo</h2>
       <ol className="grid grid-cols-7 gap-1">
         {week.map((day, i) => (
           <li key={day.date} className="flex flex-col items-center gap-1">
             {day.studied ? (
-              <span aria-label={`${day.name}: fatto`} className="bs-achievement flex size-7 items-center justify-center rounded-full">
+              <span aria-label={`${day.name}: fatto`} className="bs-achievement flex size-8 items-center justify-center rounded-full">
                 <CheckIcon aria-hidden="true" className="size-4" strokeWidth={3} />
               </span>
             ) : (
               <span
                 aria-label={day.isToday ? `${day.name}: oggi` : day.name}
-                className={`size-7 rounded-full ${day.isToday ? "border-[3px] border-today-ink" : "border-2 border-control"}`}
+                className={`size-8 rounded-full ${day.isToday ? "border-[3px] border-on-scene" : "border-2 border-dashed border-on-scene/40"}`}
               />
             )}
-            <span className={`text-[11px] font-bold ${day.isToday ? "text-today-ink" : "text-ink"}`}>{LETTERS[i]}</span>
+            <span className={`text-[11px] font-bold ${day.isToday ? "text-on-scene" : "text-on-scene-muted"}`}>{LETTERS[i]}</span>
           </li>
         ))}
       </ol>
+      {first && <p className="text-sm text-on-scene-muted">Si accende dal primo giorno in cui studi.</p>}
     </section>
   );
 }

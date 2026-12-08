@@ -8,7 +8,7 @@ import { getTopStats } from "@/lib/home-server";
 // TODO: gli account solo genitore (senza studentId) avranno un'area dedicata
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  // Vite · Ritmo · XP per la barra del telefono; senza profilo studente (o backend giù) la barra resta senza
+  // Ritmo · XP per la barra del telefono; senza profilo studente (o backend giù) la barra resta senza
   const stats = await getTopStats().catch(() => null);
 
   return (

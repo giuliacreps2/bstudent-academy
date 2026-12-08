@@ -1,17 +1,13 @@
-import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
-import { StatChip } from "@/components/bs/StatChip";
 import Link from "next/link";
-import { SparklesIcon } from "@heroicons/react/24/outline";
-import type { HomeCharacter, HomeLives, HomeRhythm } from "@/types/home";
+import { MagnifyingGlassIcon, SparklesIcon } from "@heroicons/react/24/outline";
+import { StatChip } from "@/components/bs/StatChip";
+import { HOME_LINKS } from "@/lib/home-links";
+import type { HomeCharacter, HomeRhythm } from "@/types/home";
 
-const timeFormat = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Rome" });
-
-/** Ora in cui torna la prossima vita: solo l'ora, niente conto alla rovescia */
-export function rechargeTime(lives: HomeLives): string | null {
-  return lives.rechargeAt ? timeFormat.format(new Date(lives.rechargeAt)) : null;
-}
-
-/** Badge del personaggio (solo telefono): a destra del saluto, porta alla sua pagina */
+/**
+ * Badge del personaggio (solo telefono): a destra del saluto, porta alla sua pagina.
+ * TODO: livello e skill sul telefono si vedranno da qui; per ora non si sviluppano (deciso con Giulia).
+ */
 function CharacterBadge({ character }: { character: HomeCharacter | null }) {
   return (
     <Link
@@ -29,56 +25,44 @@ function CharacterBadge({ character }: { character: HomeCharacter | null }) {
   );
 }
 
-// Saluto, ricerca e Vite · Ritmo · XP. Al primo accesso niente ricerca: una cosa sola da fare.
-// Sul telefono Vite · Ritmo · XP stanno nella barra in alto e accanto al saluto c'è il badge del personaggio.
+// Saluto, ricerca e Ritmo · XP. La ricerca c'è anche al primo accesso e porta a Studia.
+// Sul telefono Ritmo · XP stanno nella barra in alto e accanto al saluto c'è il badge del personaggio.
 export function HomeHeader({
   firstName,
   returning,
-  showSearch,
-  lives,
   rhythm,
   xp,
   character,
 }: {
   firstName: string;
   returning: boolean;
-  showSearch: boolean;
-  lives: HomeLives;
   rhythm: HomeRhythm;
   xp: number;
   character: HomeCharacter | null;
 }) {
-  const noLives = lives.lives === 0;
-  const back = rechargeTime(lives);
-
   return (
     <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
       <div className="flex shrink-0 items-center justify-between gap-4">
         <h1 className="font-display text-on-scene">
-          <span className="block text-base font-normal text-on-scene-muted">{returning ? "Ciao di nuovo," : "Ciao,"}</span>
+          <span className="block text-base font-normal text-on-scene-muted">{returning ? "Ciao di nuovo," : "Benvenuta,"}</span>
           <span className="block text-[28px] font-extrabold leading-[34px]">{firstName}</span>
         </h1>
         <CharacterBadge character={character} />
       </div>
 
-      {showSearch && (
-        // TODO: ricerca reale degli argomenti; per ora porta alle Risorse della Palestra
-        <form action="/my/exercises/resources" role="search" className="relative min-w-0 flex-1">
-          <MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-muted" />
-          <input
-            name="q"
-            type="search"
-            aria-label="Cerca un argomento"
-            placeholder="Cerca un argomento"
-            className="h-12 w-full rounded-control border-2 border-control bg-paper pl-12 pr-4 text-base text-ink placeholder:text-ink-muted"
-          />
-        </form>
-      )}
+      {/* TODO: ricerca reale degli argomenti; per ora apre Studia con ?q= */}
+      <form action={HOME_LINKS.search} role="search" className="relative min-w-0 flex-1">
+        <MagnifyingGlassIcon aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-ink-muted" />
+        <input
+          name="q"
+          type="search"
+          aria-label="Cerca un argomento da studiare"
+          placeholder="Cerca un argomento da studiare"
+          className="h-12 w-full rounded-control border-2 border-control bg-paper pl-12 pr-4 text-base text-ink placeholder:text-ink-muted"
+        />
+      </form>
 
-      <div className={`hidden flex-wrap gap-2 md:flex ${showSearch ? "" : "lg:ml-auto"}`}>
-        <StatChip emphasis={noLives}>
-          {noLives ? `Vite 0${back ? ` · tornano alle ${back}` : ""}` : `Vite ${lives.lives}`}
-        </StatChip>
+      <div className="hidden flex-wrap gap-2 md:flex">
         <StatChip>
           Ritmo {rhythm.done} di {rhythm.target}
         </StatChip>

@@ -18,16 +18,15 @@ import {
 import { logout } from "@/lib/auth";
 import { BrandMark } from "@/components/shell/BrandMark";
 import { StatChip } from "@/components/bs/StatChip";
-import { rechargeTime } from "@/components/home/HomeHeader";
-import type { HomeLives, HomeRhythm } from "@/types/home";
+import type { HomeRhythm } from "@/types/home";
 
-export type TopStats = { lives: HomeLives; rhythm: HomeRhythm; xp: number };
+export type TopStats = { rhythm: HomeRhythm; xp: number };
 
 /* =====================================================================
    Navigazione dell'area studente (kit «BStudent Notte», wireframe Home 8/12/2026).
    - Da 768px: striscia a sinistra con Home · Calendario · Palestra · Studia · Quaderno · Io,
      in fondo Impostazioni (e Admin per chi ha il ruolo) ed Esci.
-   - Telefono: due barre. In alto la casetta (Home) e Vite · Ritmo · XP; in basso
+   - Telefono: due barre. In alto il segno di BStudent (Home) e Ritmo · XP; in basso
      Calendario · Palestra · Studia (al centro) · Quaderno · Io.
    - «Io» apre un sottomenu: I miei progressi, Il mio personaggio; sul telefono anche
      Impostazioni, Admin (solo ADMIN) ed Esci.
@@ -207,13 +206,12 @@ export default function StudentNav({
   stats,
 }: {
   showAdminLink?: boolean;
-  /** Vite · Ritmo · XP per la barra in alto del telefono (null se non disponibili) */
+  /** Ritmo · XP per la barra in alto del telefono (null se non disponibili) */
   stats: TopStats | null;
 }) {
   const pathname = usePathname();
   const logoutState = useLogout();
   const { busy, run } = logoutState;
-  const back = stats?.lives.rechargeAt ? rechargeTime(stats.lives) : null;
 
   return (
     <>
@@ -246,7 +244,7 @@ export default function StudentNav({
         </div>
       </nav>
 
-      {/* Telefono: barra in alto con il segno di BStudent (Home) e Vite · Ritmo · XP */}
+      {/* Telefono: barra in alto con il segno di BStudent (Home) e Ritmo · XP */}
       <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between gap-2 bg-nav px-3 md:hidden">
         <Link
           href={HOME.href}
@@ -258,9 +256,6 @@ export default function StudentNav({
         </Link>
         {stats && (
           <div className="flex min-w-0 items-center gap-1.5">
-            <StatChip emphasis={stats.lives.lives === 0} compact>
-              {stats.lives.lives === 0 && back ? `Vite 0 · ${back}` : `Vite ${stats.lives.lives}`}
-            </StatChip>
             <StatChip compact>
               Ritmo {stats.rhythm.done} di {stats.rhythm.target}
             </StatChip>

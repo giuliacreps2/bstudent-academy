@@ -1,36 +1,37 @@
 import { cache } from "react";
 import { serverApi } from "@/lib/api-server";
-import { missionHref } from "@/lib/courses";
+import { HOME_LINKS } from "@/lib/home-links";
 import type { LoggedUser } from "@/types/auth";
 import type { CurrentMission } from "@/types/courses";
 import type { StudyTime } from "@/types/progress";
 import type {
   DayTask,
   HomeCharacter,
-  HomeCommitment,
   HomeData,
-  HomeLives,
+  HomeDailyExercise,
+  HomeReview,
   HomeRhythm,
+  HomeSkill,
   HomeState,
+  HomeStudyResume,
+  HomeSubjectLevel,
   HomeVideoLesson,
   WeekDay,
 } from "@/types/home";
 import { DAY_NAMES, DAY_SHORT, addDays, todayIso, weekdayIndex } from "@/lib/dates";
 
 /* =====================================================================
-   Dati della Home dello studente.
-   Reali: vite, XP e sfida del giorno (/student/game/top-bar), missione da
-   riprendere (/student/missions/current), giorni di studio della settimana
+   Dati della Home dello studente (Home rivista: Home01 e Home02).
+   Reali: XP (/student/game/top-bar), giorni di studio della settimana
    (/student/progress/study-time), personaggio (/student/game/character).
-   Finti, con TODO, perché il backend non li ha ancora: impegni e piano dei
-   giorni, giorni di studio scelti (obiettivo del Ritmo), video delle lezioni.
+   Finti, con TODO, perché il backend non li ha ancora: compito in classe e
+   sessioni del Ripasso, argomento di Studia a pezzi, esercizio del giorno,
+   livello e skill della materia, giorni di studio scelti (obiettivo del Ritmo),
+   video delle lezioni. La mappa del backend è nel doc della tassonomia.
    ===================================================================== */
 
 interface TopBar {
-  lives: HomeLives;
   xp: number | string;
-  stage: number;
-  dailyChallenge: { passedToday: number; target: number; completed: boolean; lifeAwarded: boolean };
 }
 
 interface CharacterPage {
@@ -43,46 +44,87 @@ const AGENDA_DAYS = 14;
 // TODO: obiettivo del Ritmo scelto dallo studente (blueprint Percorsi e impegni §11), oggi fisso
 const RHYTHM_TARGET = 3;
 
-/** Stato di anteprima scelto con ?stato= (solo in sviluppo, per rivedere i tre wireframe) */
-export type HomePreview = "primo" | "impegno" | "zero-vite" | null;
+/** Stato di anteprima scelto con ?stato= (solo in sviluppo, per rivedere i due wireframe) */
+export type HomePreview = "primo" | "torna" | null;
 
 export function parseHomePreview(value: unknown): HomePreview {
   if (process.env.NODE_ENV === "production") return null;
-  return value === "primo" || value === "impegno" || value === "zero-vite" ? value : null;
+  return value === "primo" || value === "torna" ? value : null;
 }
 
 /**
- * TODO: impegni e piano dal backend (blueprint Percorsi e impegni §5 e §15, sezione Calendario).
- * Per ora un impegno finto: verifica domani, con le task dei giorni prima.
+ * TODO: compito in classe e sessioni del Ripasso dal backend.
+ * Per ora come nel wireframe Home02: compito domani sull'ablativo assoluto, sessione 1 ieri e sessione 2 oggi.
  */
-function mockCommitment(today: string): { commitment: HomeCommitment; plan: Map<string, DayTask>; due: string } {
+function mockReview(today: string): { review: HomeReview; plan: Map<string, DayTask>; due: string } {
   const due = addDays(today, 1);
   const plan = new Map<string, DayTask>([
-    [addDays(today, -2), { kind: "mission", label: "Missione", detail: "tappe 1–3" }],
-    [addDays(today, -1), { kind: "mission", label: "Missione", detail: "tappe 4–5" }],
-    [today, { kind: "gym", label: "Palestra", detail: "10 esercizi · 20 min" }],
-    [due, { kind: "due", label: "Verifica", detail: "Ablativo assoluto" }],
+    [addDays(today, -1), { kind: "review", label: "Ripasso", detail: "sessione 1" }],
+    [today, { kind: "review", label: "Ripasso", detail: "sessione 2" }],
+    [due, { kind: "due", label: "Compito", detail: "Latino" }],
   ]);
   return {
     due,
     plan,
-    commitment: {
-      dueLabel: `Per ${DAY_NAMES[weekdayIndex(due)].toLowerCase()}`,
-      kind: "verifica",
+    review: {
+      dueLabel: due === addDays(today, 1) ? "Domani" : DAY_NAMES[weekdayIndex(due)],
+      kind: "compito in classe",
       subject: "Latino",
-      title: "Ablativo assoluto",
-      description: "Oggi ti alleni in Palestra sugli esercizi dell'argomento.",
-      todayAction: { label: "Inizia gli esercizi di oggi", href: "/my/exercises" },
+      topic: "Ablativo assoluto",
+      todaySession: {
+        label: "sessione 2",
+        detail: "righe 7–12 della versione di Cesare · circa 1 ora",
+        href: HOME_LINKS.reviewSession(2),
+      },
+      planHref: HOME_LINKS.reviewPlan,
     },
   };
 }
 
-// TODO: video delle lezioni dal backend (lezioni con video già lette, o consigliate per l'impegno)
+// TODO: argomento di Studia in corso dal backend (argomenti a 4 pezzi)
+const MOCK_STUDY_RESUME: HomeStudyResume = {
+  topic: "Participio perfetto",
+  pieceIndex: 2,
+  pieceTitle: "Come si forma in latino?",
+  href: HOME_LINKS.studyPiece("participio-perfetto", 2),
+};
+
+// TODO: esercizio del giorno dal backend, sull'argomento in cui molti sbagliano
+const MOCK_DAILY_EXERCISE: HomeDailyExercise = { topic: "participio", href: "/my/exercises" };
+
+// TODO: livello e skill della materia dal backend
+const SKILL_NAMES = ["Grammatica", "Lessico", "Analisi", "Traduzione"];
+
+function mockSkills(first: boolean): { subjectLevel: HomeSubjectLevel; skills: HomeSkill[] } {
+  if (first) {
+    return {
+      subjectLevel: { subject: "Latino", level: 1, pointsToNext: 100 },
+      skills: SKILL_NAMES.map((name) => ({ name, level: 1, pointsInLevel: 0, pointsToNext: 100 })),
+    };
+  }
+  return {
+    subjectLevel: { subject: "Latino", level: 3, pointsToNext: 35 },
+    skills: [
+      { name: "Grammatica", level: 3, pointsInLevel: 70, pointsToNext: 30 },
+      { name: "Lessico", level: 2, pointsInLevel: 45, pointsToNext: 55 },
+      { name: "Analisi", level: 2, pointsInLevel: 30, pointsToNext: 70 },
+      { name: "Traduzione", level: 1, pointsInLevel: 60, pointsToNext: 40 },
+    ],
+  };
+}
+
+// TODO: video delle lezioni dal backend (fotogramma e pezzo da cui viene ogni video)
 const MOCK_VIDEO_LESSONS: HomeVideoLesson[] = [
-  { id: "v1", title: "Ablativo assoluto in 2 minuti", subject: "Latino", href: "/my/notebook", thumbnailUrl: null, durationLabel: "2 min" },
-  { id: "v2", title: "Il participio congiunto", subject: "Latino", href: "/my/notebook", thumbnailUrl: null, durationLabel: "3 min" },
-  { id: "v3", title: "Il verbo sum", subject: "Latino", href: "/my/notebook", thumbnailUrl: null, durationLabel: "2 min" },
-  { id: "v4", title: "La prima declinazione", subject: "Latino", href: "/my/notebook", thumbnailUrl: null, durationLabel: "4 min" },
+  { id: "v1", title: "Ablativo assoluto in 2 minuti", subject: "Latino", href: HOME_LINKS.studyPiece("ablativo-assoluto", 1), thumbnailUrl: null, durationLabel: "2 min" },
+  { id: "v2", title: "Il participio congiunto", subject: "Latino", href: HOME_LINKS.studyPiece("participio-congiunto", 1), thumbnailUrl: null, durationLabel: "3 min" },
+  { id: "v3", title: "Il verbo sum", subject: "Latino", href: HOME_LINKS.studyPiece("verbo-sum", 1), thumbnailUrl: null, durationLabel: "2 min" },
+  { id: "v4", title: "La prima declinazione", subject: "Latino", href: HOME_LINKS.studyPiece("prima-declinazione", 1), thumbnailUrl: null, durationLabel: "4 min" },
+];
+
+/** Primo accesso: «Lezioni brevi per cominciare», si parte da come funziona BStudent */
+const MOCK_FIRST_LESSONS: HomeVideoLesson[] = [
+  { id: "f0", title: "Come funziona BStudent", subject: null, href: HOME_LINKS.howItWorks, thumbnailUrl: null, durationLabel: "1 min" },
+  ...MOCK_VIDEO_LESSONS.slice(0, 3),
 ];
 
 function characterImage(reference: string | null): string | null {
@@ -118,11 +160,10 @@ export const getCharacter = cache(async (): Promise<HomeCharacter | null> => {
     : null;
 });
 
-/** Vite · Ritmo · XP per la barra in alto del telefono */
-export async function getTopStats(): Promise<{ lives: HomeLives; rhythm: HomeRhythm; xp: number }> {
+/** Ritmo · XP per la barra in alto del telefono */
+export async function getTopStats(): Promise<{ rhythm: HomeRhythm; xp: number }> {
   const [topBar, studied] = await Promise.all([getTopBar(), getStudiedDays()]);
   return {
-    lives: topBar.lives,
     rhythm: { done: studied.size, target: RHYTHM_TARGET },
     xp: Number(topBar.xp) || 0,
   };
@@ -134,24 +175,22 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
 
   const [topBar, current, studiedDays, character] = await Promise.all([
     getTopBar(),
+    // Solo per capire se lo studente ha già iniziato qualcosa: le missioni non compaiono più nella Home
     serverApi<CurrentMission[]>("/student/missions/current").catch(() => [] as CurrentMission[]),
     getStudiedDays(),
     getCharacter(),
   ]);
 
   const xp = Number(topBar.xp) || 0;
-  const openMission = current.find((m) => m.status === "active" || m.status === "saved") ?? null;
+  const started = current.some((m) => m.status === "active" || m.status === "saved");
 
-  // Stato: impegni ancora finti, quindi senza anteprima c'è l'impegno finto tranne al primo accesso
-  const isFirst = xp === 0 && !openMission && studiedDays.size === 0;
-  let state: HomeState = preview === "primo" ? "first" : preview ? "commitment" : isFirst ? "first" : "commitment";
-  const mock = state === "commitment" ? mockCommitment(today) : null;
-  if (state === "commitment" && !mock) state = "noCommitment";
+  // Primo accesso: nessuna attività. Con ?stato= si forza lo stato da rivedere.
+  const isFirst = xp === 0 && !started && studiedDays.size === 0;
+  const state: HomeState = preview === "primo" ? "first" : preview === "torna" ? "returning" : isFirst ? "first" : "returning";
+  const first = state === "first";
 
-  const lives: HomeLives =
-    preview === "zero-vite"
-      ? { ...topBar.lives, lives: 0, rechargeAt: topBar.lives.rechargeAt ?? new Date(Date.now() + 2 * 3600_000).toISOString() }
-      : topBar.lives;
+  // Compito, Studia ed esercizio sono ancora finti: si vedono a chi torna
+  const mock = first ? null : mockReview(today);
 
   // Due settimane da lunedì: le prime 7 sono la settimana (Ritmo, telefono); tablet e desktop ne mostrano di più
   const agenda: WeekDay[] = Array.from({ length: AGENDA_DAYS }, (_, i) => {
@@ -162,42 +201,28 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
       short: DAY_SHORT[i % 7],
       isToday: date === today,
       isPast: date < today,
-      studied: studiedDays.has(date) || (preview !== null && preview !== "primo" && !!mock && date < today && mock.plan.has(date)),
+      // In anteprima i giorni del ripasso già passati contano come studiati, come nel wireframe
+      studied: first ? false : studiedDays.has(date) || (preview === "torna" && date < today && !!mock?.plan.has(date)),
       task: mock?.plan.get(date) ?? null,
       isDue: !!mock && date === mock.due,
     };
   });
 
   const week = agenda.slice(0, 7);
-  const isPreviewFirst = preview === "primo";
 
   return {
     state,
     firstName: user.firstName ?? user.username ?? "",
-    emailVerified: isPreviewFirst ? false : user.emailVerified,
-    lives,
-    xp: isPreviewFirst ? 0 : xp,
+    emailVerified: preview === "primo" ? false : user.emailVerified,
+    xp: first ? 0 : xp,
     rhythm: { done: week.filter((d) => d.studied).length, target: RHYTHM_TARGET },
     week,
     agenda,
-    commitment: mock?.commitment ?? null,
-    challenge: {
-      passedToday: topBar.dailyChallenge.passedToday,
-      target: topBar.dailyChallenge.target,
-      completed: topBar.dailyChallenge.completed,
-    },
-    mission:
-      openMission && !isPreviewFirst
-        ? {
-            title: openMission.missionTitle,
-            subjectName: openMission.subjectName,
-            href: missionHref(openMission.courseSlug, openMission.missionSlug),
-            // TODO: tappe fatte/totali della missione in corso (oggi /student/missions/current non le dà)
-            stepsDone: null,
-            stepsTotal: null,
-          }
-        : null,
-    videoLessons: isPreviewFirst ? [] : MOCK_VIDEO_LESSONS,
+    review: mock?.review ?? null,
+    studyResume: first ? null : MOCK_STUDY_RESUME,
+    dailyExercise: first ? null : MOCK_DAILY_EXERCISE,
+    ...mockSkills(first),
+    videoLessons: first ? MOCK_FIRST_LESSONS : MOCK_VIDEO_LESSONS,
     character,
   };
 }
