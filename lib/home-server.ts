@@ -59,9 +59,9 @@ export function parseHomePreview(value: unknown): HomePreview {
 function mockReview(today: string): { review: HomeReview; plan: Map<string, DayTask>; due: string } {
   const due = addDays(today, 1);
   const plan = new Map<string, DayTask>([
-    [addDays(today, -1), { kind: "review", label: "Ripasso", detail: "sessione 1" }],
-    [today, { kind: "review", label: "Ripasso", detail: "sessione 2" }],
-    [due, { kind: "due", label: "Compito", detail: "Latino" }],
+    [addDays(today, -1), { kind: "review", label: "Ripasso", detail: "sessione 1", subject: "Latino", topic: "Ablativo assoluto" }],
+    [today, { kind: "review", label: "Ripasso", detail: "sessione 2", subject: "Latino", topic: "Ablativo assoluto" }],
+    [due, { kind: "due", label: "Compito", detail: "Latino", subject: "Latino", topic: "Ablativo assoluto" }],
   ]);
   return {
     due,
@@ -84,6 +84,7 @@ function mockReview(today: string): { review: HomeReview; plan: Map<string, DayT
 // TODO: argomento di Studia in corso dal backend (argomenti a 4 pezzi)
 const MOCK_STUDY_RESUME: HomeStudyResume = {
   topic: "Participio perfetto",
+  subject: "Latino",
   pieceIndex: 2,
   pieceTitle: "Come si forma in latino?",
   href: HOME_LINKS.studyPiece("participio-perfetto", 2),
@@ -93,22 +94,36 @@ const MOCK_STUDY_RESUME: HomeStudyResume = {
 const MOCK_DAILY_EXERCISE: HomeDailyExercise = { topic: "participio", href: "/my/exercises" };
 
 // TODO: livello e skill della materia dal backend
-const SKILL_NAMES = ["Grammatica", "Lessico", "Analisi", "Traduzione"];
+// Ordine e livelli come nella Home Journal approvata (docs/kit-journal/tavole/06-home-completa.png)
+const SKILL_NAMES: Pick<HomeSkill, "name" | "emoji">[] = [
+  { name: "Traduzione", emoji: "✍️" },
+  { name: "Lessico", emoji: "📖" },
+  { name: "Grammatica", emoji: "🧩" },
+  { name: "Analisi", emoji: "🔍" },
+];
+
+/** TODO: note (promemoria) dal backend. Per ora: una oggi e una fra due giorni, come nella tavola 06 */
+function mockNotes(today: string): Map<string, number> {
+  return new Map([
+    [today, 1],
+    [addDays(today, 2), 1],
+  ]);
+}
 
 function mockSkills(first: boolean): { subjectLevel: HomeSubjectLevel; skills: HomeSkill[] } {
   if (first) {
     return {
       subjectLevel: { subject: "Latino", level: 1, pointsToNext: 100 },
-      skills: SKILL_NAMES.map((name) => ({ name, level: 1, pointsInLevel: 0, pointsToNext: 100 })),
+      skills: SKILL_NAMES.map((s) => ({ ...s, level: 1, pointsInLevel: 0, pointsToNext: 100 })),
     };
   }
   return {
     subjectLevel: { subject: "Latino", level: 3, pointsToNext: 35 },
     skills: [
-      { name: "Grammatica", level: 3, pointsInLevel: 70, pointsToNext: 30 },
-      { name: "Lessico", level: 2, pointsInLevel: 45, pointsToNext: 55 },
-      { name: "Analisi", level: 2, pointsInLevel: 30, pointsToNext: 70 },
-      { name: "Traduzione", level: 1, pointsInLevel: 60, pointsToNext: 40 },
+      { ...SKILL_NAMES[0], level: 3, pointsInLevel: 70, pointsToNext: 30 },
+      { ...SKILL_NAMES[1], level: 2, pointsInLevel: 45, pointsToNext: 55 },
+      { ...SKILL_NAMES[2], level: 4, pointsInLevel: 25, pointsToNext: 75 },
+      { ...SKILL_NAMES[3], level: 1, pointsInLevel: 85, pointsToNext: 15 },
     ],
   };
 }
@@ -191,6 +206,7 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
 
   // Compito, Studia ed esercizio sono ancora finti: si vedono a chi torna
   const mock = first ? null : mockReview(today);
+  const notes = first ? null : mockNotes(today);
 
   // Due settimane da lunedì: le prime 7 sono la settimana (Ritmo, telefono); tablet e desktop ne mostrano di più
   const agenda: WeekDay[] = Array.from({ length: AGENDA_DAYS }, (_, i) => {
@@ -205,6 +221,7 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
       studied: first ? false : studiedDays.has(date) || (preview === "torna" && date < today && !!mock?.plan.has(date)),
       task: mock?.plan.get(date) ?? null,
       isDue: !!mock && date === mock.due,
+      notes: notes?.get(date) ?? 0,
     };
   });
 

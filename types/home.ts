@@ -10,6 +10,10 @@ export interface DayTask {
   label: string;
   /** Dettaglio breve su una riga: «sessione 1», «Latino» */
   detail: string;
+  /** Materia, per il colore del segno nel calendario: «Latino» */
+  subject?: string;
+  /** Argomento: «Ablativo assoluto» */
+  topic?: string;
 }
 
 /** Un giorno della settimana corrente, da lunedì a domenica */
@@ -28,6 +32,8 @@ export interface WeekDay {
   task: DayTask | null;
   /** Giorno del compito in classe o dell'interrogazione */
   isDue: boolean;
+  /** Note (promemoria) dello studente per quel giorno */
+  notes: number;
 }
 
 export interface HomeRhythm {
@@ -60,6 +66,8 @@ export interface HomeReview {
 /** Studia: l'argomento in corso, che si studia in 4 pezzi */
 export interface HomeStudyResume {
   topic: string;
+  /** Materia dell'argomento: dà il colore alla barra */
+  subject: string;
   /** Da 1 a 4 */
   pieceIndex: number;
   pieceTitle: string;
@@ -75,6 +83,8 @@ export interface HomeDailyExercise {
 /** Una delle 4 skill della materia */
 export interface HomeSkill {
   name: string;
+  /** Emoji della skill nel diario: «✍️» */
+  emoji: string;
   level: number;
   pointsInLevel: number;
   pointsToNext: number;
