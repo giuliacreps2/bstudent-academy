@@ -22,7 +22,7 @@ export async function startMission(
       { method: "POST" },
     );
   } catch (error) {
-    return { error: errorMessage(error, "Non riusciamo ad aprire la missione. Riprova tra poco.") };
+    return { error: errorMessage(error, "Non riusciamo ad aprire l’attività. Riprova tra poco.") };
   }
   redirect(missionPlayHref(play.missionAttemptId));
 }

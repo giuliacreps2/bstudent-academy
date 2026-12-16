@@ -22,7 +22,7 @@ const options: {
   },
   {
     key: "missionsToContinue",
-    label: "Missioni e corsi da continuare",
+    label: "Attività e corsi da continuare",
     description: "Ti ricordiamo cosa hai lasciato a metà.",
   },
   {

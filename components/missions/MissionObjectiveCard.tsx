@@ -29,7 +29,7 @@ export function MissionObjectiveCard({
     <div className="rounded-2xl border border-white/10 bg-orange-300 p-4">
       <div className="flex items-start gap-2 mb-3">
         <FlagIcon className="h-4 w-4 text-brand-accent shrink-0 mt-0.5" />
-        <p className="text-sm font-bold text-white">Obiettivo della missione</p>
+        <p className="text-sm font-bold text-white">Obiettivo dell’attività</p>
       </div>
       <p className="text-xs leading-5 text-white/60 mb-4">
         {objective.description}

@@ -131,7 +131,7 @@ export function AccessibilitySection() {
         {/* ANTEPRIMA: `reading-area` applica le scelte, come nel resto dell'app */}
         <AccountCard
           title="Anteprima"
-          description="Così vedrai il testo in missioni, esercizi, Quaderno, Risorse e articoli."
+          description="Così vedrai il testo in attività, esercizi, Quaderno, Risorse e articoli."
         >
           <div className="reading-area rounded-xl bg-background p-4 sm:p-5">
             <p className="text-lg font-bold text-foreground">

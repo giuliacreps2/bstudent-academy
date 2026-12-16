@@ -121,7 +121,7 @@ export function ExercisePanel({
         {syncProblem && (
           <p role="status" className="mt-3 text-sm font-semibold text-brand-coral">
             Il collegamento si è interrotto: la risposta non è salvata. Se non torna entro poco, la
-            missione va in pausa da sola e non perdi vite.
+            attività va in pausa da sola e non perdi vite.
           </p>
         )}
 

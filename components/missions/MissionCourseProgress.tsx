@@ -26,7 +26,7 @@ export function MissionCourseProgress({
             Avanzamento corso
           </span>
           <span className="text-xs font-bold text-foreground">
-            {completed} / {total} missioni
+            {completed} / {total} attività
           </span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-pill bg-surface-blue">

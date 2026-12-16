@@ -30,7 +30,7 @@ export function MissionPreview({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Chiudi dettaglio missione"
+          aria-label="Chiudi dettaglio attività"
           className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/70 transition hover:bg-white"
         >
           <XMarkIcon className="h-4 w-4" style={inkStyle} />
@@ -44,7 +44,7 @@ export function MissionPreview({
               style={inkMutedStyle}
             >
               <span aria-hidden="true">{isFinal ? "🏛" : "🎖"}</span>
-              Missione {mission.order}
+              Attività {mission.order}
             </p>
 
             <h2
@@ -84,7 +84,7 @@ export function MissionPreview({
               style={inkStyle}
             >
               <BookOpenIcon className="h-4 w-4" />
-              Preparati alla missione (opzionale)
+              Preparati all’attività (opzionale)
             </p>
             <p className="mt-1 text-xs leading-5" style={inkMutedStyle}>
               Rivedi la spiegazione e ottieni punti extra.
@@ -203,7 +203,7 @@ export function MissionPreview({
           <div className="rounded-xl bg-white/50 px-3 py-3 text-center">
             <StarIcon className="mx-auto h-4 w-4" style={inkMutedStyle} />
             <p className="mt-1 text-[11px] font-bold" style={inkStyle}>
-              {isFinal ? "Prova finale" : "Missione principale"}
+              {isFinal ? "Prova finale" : "Attività principale"}
             </p>
             <p className="text-[10px]" style={inkMutedStyle}>
               Tipo
@@ -214,7 +214,7 @@ export function MissionPreview({
 
       <div className="shrink-0 border-t border-black/10 bg-white/75 p-3 backdrop-blur-sm sm:p-4">
         <Link href={mission.href} className="btn-primary w-full justify-center">
-          Scopri la missione →
+          Scopri l’attività →
         </Link>
       </div>
     </div>

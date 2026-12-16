@@ -99,7 +99,7 @@ export function MissionPlayer({ initial }: { initial: MissionPlay }) {
         setPlay(await getMissionState(initial.missionAttemptId));
         if (sync.status === "failed") setStep(null);
       } catch (e) {
-        setError(errorMessage(e, "Non riusciamo a leggere lo stato della missione."));
+        setError(errorMessage(e, "Non riusciamo a leggere lo stato dell’attività."));
       }
     },
     [initial.missionAttemptId],
@@ -116,7 +116,7 @@ export function MissionPlayer({ initial }: { initial: MissionPlay }) {
   async function handleSaveAndExit() {
     const saved = await run(
       () => pauseMission(play.missionAttemptId, answerRef.current),
-      "Non riusciamo a salvare la missione. Riprova.",
+      "Non riusciamo a salvare l’attività. Riprova.",
     );
     if (saved) router.push(exitHref);
   }
@@ -124,12 +124,12 @@ export function MissionPlayer({ initial }: { initial: MissionPlay }) {
   async function handleAbandon() {
     const message =
       play.status === "failed"
-        ? "Vuoi abbandonare la missione? La prossima volta riparti da zero. Non perdi altre vite."
-        : "Vuoi abbandonare la missione? Perdi una vita e la prossima volta riparti da zero.";
+        ? "Vuoi abbandonare l’attività? La prossima volta riparti da zero. Non perdi altre vite."
+        : "Vuoi abbandonare l’attività? Perdi una vita e la prossima volta riparti da zero.";
     if (!window.confirm(message)) return;
     const lives = await run(
       () => abandonMission(play.missionAttemptId),
-      "Non riusciamo ad abbandonare la missione. Riprova.",
+      "Non riusciamo ad abbandonare l’attività. Riprova.",
     );
     if (lives) router.push(exitHref);
   }
@@ -192,7 +192,7 @@ export function MissionPlayer({ initial }: { initial: MissionPlay }) {
             onResume={() =>
               run(
                 () => resumeMission(play.missionAttemptId),
-                "Non riusciamo a riprendere la missione. Riprova.",
+                "Non riusciamo a riprendere l’attività. Riprova.",
               ).then((p) => p && setPlay(p))
             }
             onCancelSubmission={(exerciseAttemptId) =>
@@ -212,7 +212,7 @@ export function MissionPlayer({ initial }: { initial: MissionPlay }) {
         {canAbandon && (
           <div className="mt-8 text-center">
             <button type="button" onClick={handleAbandon} disabled={busy} className={dangerLink}>
-              Abbandona missione
+              Abbandona attività
             </button>
           </div>
         )}

@@ -7,7 +7,7 @@ import type { MissionStep } from "@/types/missionPlay";
  */
 export function PlayStepper({ steps, finished }: { steps: MissionStep[]; finished: boolean }) {
   return (
-    <nav aria-label="Tappe della missione" className="overflow-x-auto">
+    <nav aria-label="Tappe dell’attività" className="overflow-x-auto">
       <ol className="flex min-w-max items-start gap-1 px-1 py-2">
         {steps.map((step) => (
           <StepItem

@@ -20,7 +20,7 @@ interface StartMissionButtonProps {
 export function StartMissionButton({
   courseSlug,
   missionSlug,
-  label = "Inizia la missione",
+  label = "Inizia l’attività",
   className = "",
 }: StartMissionButtonProps) {
   const [error, setError] = useState<string | null>(null);

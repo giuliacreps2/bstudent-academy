@@ -17,7 +17,7 @@ export function CharacterEvolutionStrip() {
           Il percorso di {character.name}
         </p>
         <p className="mt-0.5 text-sm text-brand-muted">
-          Ogni missione fa evolvere il tuo personaggio.
+          Ogni attività fa evolvere il tuo personaggio.
         </p>
       </div>
 

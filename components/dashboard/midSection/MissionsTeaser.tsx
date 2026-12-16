@@ -7,7 +7,7 @@ export function MissionsTeaser() {
         <TrophyIcon className="w-5 h-5 text-brand-muted" />
       </div>
       <div className="flex-1">
-        <p className="text-sm font-semibold text-foreground">Le missioni</p>
+        <p className="text-sm font-semibold text-foreground">Le attività</p>
         <p className="text-xs text-brand-muted">
           Sfide settimanali per guadagnare ricompense extra
         </p>

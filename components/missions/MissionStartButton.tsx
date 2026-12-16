@@ -14,7 +14,7 @@ export function MissionStartButton({ href, variant }: MissionStartButtonProps) {
           href={href}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-secondary px-6 py-3 text-sm font-bold text-white active:scale-95 transition-transform duration-150"
         >
-          Inizia la missione
+          Inizia l’attività
           <ArrowRightIcon className="h-4 w-4" />
         </Link>
       </div>
@@ -26,7 +26,7 @@ export function MissionStartButton({ href, variant }: MissionStartButtonProps) {
       href={href}
       className="flex items-center gap-2 rounded-full bg-brand-secondary px-6 py-3 text-sm font-bold text-white shadow-lg active:scale-95 transition-transform duration-150"
     >
-      Inizia la missione
+      Inizia l’attività
       <ArrowRightIcon className="h-4 w-4" />
     </Link>
   );

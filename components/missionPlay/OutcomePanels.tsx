@@ -18,7 +18,7 @@ import type {
 /* =====================================================================
    Che cosa vede lo studente dopo un passo (Blueprint Svolgimento §3).
    Superato: la risposta giusta, più spiegazione e feedback se esistono.
-   Non superato in missione: feedback e teoria da rileggere, mai la soluzione.
+   Non superato in un’attività: feedback e teoria da rileggere, mai la soluzione.
    ===================================================================== */
 
 export const primaryButton =
@@ -135,7 +135,7 @@ export function ExercisePassedPanel({
     >
       {outcome && <OutcomeDetails outcome={outcome} />}
       <button type="button" onClick={onContinue} className={primaryButton}>
-        Continua la missione
+        Continua l’attività
       </button>
     </Panel>
   );
@@ -151,7 +151,7 @@ export function ExerciseWithdrawnPanel({ onContinue }: { onContinue: () => void 
     >
       <p>Mentre lo svolgevi l&apos;esercizio è stato ritirato: lo saltiamo e non perdi nulla.</p>
       <button type="button" onClick={onContinue} className={primaryButton}>
-        Continua la missione
+        Continua l’attività
       </button>
     </Panel>
   );
@@ -162,7 +162,7 @@ export function ExerciseWithdrawnPanel({ onContinue }: { onContinue: () => void 
 const failureTitles: Record<FailureReason, string> = {
   below_threshold: "Non ce l'hai fatta, per questa volta",
   time_expired: "Tempo scaduto",
-  abandonment: "Missione abbandonata",
+  abandonment: "Attività abbandonata",
 };
 
 export function AttemptFailedPanel({
@@ -220,7 +220,7 @@ export function AttemptFailedPanel({
         </Link>
       </div>
       <button type="button" onClick={onAbandon} disabled={busy} className={dangerLink}>
-        Abbandona la missione e riparti da zero
+        Abbandona l’attività e riparti da zero
       </button>
     </Panel>
   );
@@ -243,10 +243,10 @@ export function PausedPanel({
     <Panel
       tone="info"
       icon={<PauseCircleIcon aria-hidden="true" className="h-8 w-8" />}
-      title="Missione in pausa"
+      title="Attività in pausa"
     >
       <p>
-        La tua missione è salvata e il tempo è fermo. Quando vuoi, riprendi da dove eri rimasto.
+        La tua attività è salvata e il tempo è fermo. Quando vuoi, riprendi da dove eri rimasto.
       </p>
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" onClick={onResume} disabled={busy} className={primaryButton}>
@@ -257,7 +257,7 @@ export function PausedPanel({
         </Link>
       </div>
       <button type="button" onClick={onAbandon} disabled={busy} className={dangerLink}>
-        Abbandona missione
+        Abbandona attività
       </button>
     </Panel>
   );
@@ -286,7 +286,7 @@ export function PendingReviewPanel({
     >
       <p>
         Il tempo è fermo e l&apos;attesa non ti fa perdere vite. Intanto puoi allenarti in Palestra o
-        andare avanti con le missioni di altre materie. Trovi l&apos;esito riaprendo questa missione.
+        andare avanti con le attività di altre materie. Trovi l&apos;esito riaprendo questa attività.
       </p>
 
       {answerText && (
@@ -335,14 +335,14 @@ export function MissionPassedPanel({
     <Panel
       tone="success"
       icon={<SparklesIcon aria-hidden="true" className="h-8 w-8" />}
-      title="Missione superata!"
+      title="Attività superata!"
     >
       {lastOutcome && <OutcomeDetails outcome={lastOutcome} />}
 
       {passed && (
         <div className="rounded-md bg-surface-blue px-4 py-4">
           <p className="text-lg">
-            Risultato della missione: <strong>{percent(passed.percentage)}</strong>
+            Risultato dell’attività: <strong>{percent(passed.percentage)}</strong>
             {passed.newRecord && (
               <span className="ml-2 rounded-pill bg-brand-yellow/30 px-2 py-0.5 text-sm font-bold">
                 Nuovo record
@@ -352,7 +352,7 @@ export function MissionPassedPanel({
           {xp > 0 && <p className="mt-1 font-bold">+{xp.toLocaleString("it-IT")} XP</p>}
           {passed.course && (
             <p className="mt-1 text-brand-muted">
-              {passed.course.courseTitle}: {passed.course.passedMissions} missioni superate su{" "}
+              {passed.course.courseTitle}: {passed.course.passedMissions} attività superate su{" "}
               {passed.course.totalMissions}
               {passed.course.completedNow && " · corso completato!"}
             </p>

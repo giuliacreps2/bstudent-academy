@@ -76,7 +76,7 @@ export default async function CourseDetailPage({ params }: PageProps) {
         </>
       ) : (
         <p className="rounded-lg border border-border bg-surface p-6 text-center text-brand-muted">
-          Le missioni di questo corso stanno arrivando: torna a trovarci presto.
+          Le attività di questo corso stanno arrivando: torna a trovarci presto.
         </p>
       )}
 

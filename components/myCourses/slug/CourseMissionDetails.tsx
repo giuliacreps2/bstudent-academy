@@ -79,15 +79,15 @@ export function CourseMissionDetails({
 
         {mission.premiumLocked ? (
           <p className="rounded-pill bg-surface-blue px-4 py-2.5 text-center text-sm font-semibold text-brand-muted">
-            Missione con abbonamento
+            Attività con abbonamento
           </p>
         ) : mission.status === "locked" ? (
           <p className="rounded-pill bg-surface-blue px-4 py-2.5 text-center text-sm font-semibold text-brand-muted">
-            Supera le missioni precedenti per sbloccarla
+            Supera le attività precedenti per sbloccarla
           </p>
         ) : (
           <Link href={mission.href} className="btn-primary w-full justify-center">
-            {mission.status === "completed" ? "Rivedi la missione" : "Vai alla missione"} →
+            {mission.status === "completed" ? "Rivedi l’attività" : "Vai all’attività"} →
           </Link>
         )}
       </div>

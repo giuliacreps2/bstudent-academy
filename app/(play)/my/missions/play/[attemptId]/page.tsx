@@ -6,7 +6,7 @@ import { MissionPlayer } from "@/components/missionPlay/MissionPlayer";
 import type { MissionPlay } from "@/types/missionPlay";
 
 export const metadata: Metadata = {
-  title: "Missione in corso | BStudent",
+  title: "Attività in corso | BStudent",
   robots: { index: false },
 };
 

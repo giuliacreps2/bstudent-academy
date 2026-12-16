@@ -46,7 +46,7 @@ export function MissionMapHeader({
             className="shrink-0 text-xs font-bold"
             style={{ color: "var(--texture-papyrus-ink)" }}
           >
-            {completed} / {total} missioni
+            {completed} / {total} attività
           </span>
         </div>
       </div>

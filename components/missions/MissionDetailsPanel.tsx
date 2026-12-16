@@ -66,7 +66,7 @@ export function MissionRules({ mission }: { mission: MissionMapNode }) {
       <div className="rounded-lg bg-surface-blue px-3 py-3 text-center">
         <StarIcon className="mx-auto h-4 w-4 text-brand-primary" />
         <p className="mt-1 text-[11px] font-bold text-foreground">
-          {isFinal ? "Prova finale" : "Missione principale"}
+          {isFinal ? "Prova finale" : "Attività principale"}
         </p>
         <p className="text-[10px] text-brand-muted">Tipo</p>
       </div>
@@ -81,7 +81,7 @@ export function MissionDetailsPanel({ mission }: { mission: MissionMapNode }) {
     <div className="rounded-lg border border-border bg-surface p-4 sm:p-5">
       <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-brand-muted">
         <span aria-hidden="true">{isFinal ? "🏛" : "🎖"}</span>
-        Missione {mission.order}
+        Attività {mission.order}
       </p>
 
       <h2 className="mt-2 flex items-center gap-2 text-lg font-extrabold text-foreground">
@@ -107,7 +107,7 @@ export function MissionDetailsPanel({ mission }: { mission: MissionMapNode }) {
         <div className="mt-4 rounded-lg bg-surface-blue p-3">
           <p className="flex items-center gap-1.5 text-sm font-bold text-foreground">
             <BookOpenIcon className="h-4 w-4" />
-            Preparati alla missione
+            Preparati all’attività
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {mission.prepReadingHref && (

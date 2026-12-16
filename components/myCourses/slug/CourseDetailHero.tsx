@@ -81,7 +81,7 @@ export function CourseDetailHero({
               Continua il percorso
             </span>
             <span className="block text-xs text-white/70">
-              Riprendi dalla tua ultima missione
+              Riprendi dalla tua ultima attività
             </span>
           </span>
         </Link>

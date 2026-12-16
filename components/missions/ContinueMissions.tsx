@@ -22,7 +22,7 @@ export function ContinueMissions({ missions }: { missions: CurrentMission[] }) {
   return (
     <section aria-labelledby="continue-missions" className="rounded-lg border border-border bg-surface p-4">
       <h2 id="continue-missions" className="text-sm font-bold text-foreground">
-        Continua la missione
+        Continua l’attività
       </h2>
       <ul className="mt-3 space-y-2">
         {missions.map((m) => {

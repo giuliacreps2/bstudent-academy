@@ -50,7 +50,7 @@ export function MissionMobileToolbar({
         type="button"
         onClick={() => setOpen("rules")}
         disabled={!selectedMission}
-        aria-label="Dettagli tecnici della missione"
+        aria-label="Dettagli tecnici dell’attività"
         className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-md disabled:opacity-40"
       >
         <ClipboardDocumentListIcon className="h-5 w-5 text-brand-primary" />
@@ -60,7 +60,7 @@ export function MissionMobileToolbar({
         type="button"
         onClick={() => setOpen("skills")}
         disabled={!selectedMission}
-        aria-label="Skill e bonus della missione"
+        aria-label="Skill e bonus dell’attività"
         className="flex h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow-md disabled:opacity-40"
       >
         <SparklesIcon className="h-5 w-5 text-brand-primary" />
@@ -119,7 +119,7 @@ export function MissionMobileToolbar({
         open={open === "rules"}
         onClose={() => setOpen(null)}
         eyebrow="BStudent"
-        title="Dettagli della missione"
+        title="Dettagli dell’attività"
       >
         {selectedMission && <MissionRules mission={selectedMission} />}
       </Modal>
@@ -129,7 +129,7 @@ export function MissionMobileToolbar({
         open={open === "skills"}
         onClose={() => setOpen(null)}
         eyebrow="BStudent"
-        title="Skill allenate in questa missione"
+        title="Skill allenate in questa attività"
       >
         {selectedMission && <MissionSkillRewards mission={selectedMission} />}
       </Modal>

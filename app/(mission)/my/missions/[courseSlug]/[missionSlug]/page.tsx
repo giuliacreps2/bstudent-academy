@@ -22,7 +22,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { courseSlug, missionSlug } = await params;
   const page = await getMissionPage(courseSlug, missionSlug);
-  return { title: page ? `${page.mission.title} | BStudent` : "Missione | BStudent" };
+  return { title: page ? `${page.mission.title} | BStudent` : "Attività | BStudent" };
 }
 
 const formatTime = (iso: string) =>
@@ -43,17 +43,17 @@ export default async function MissionPage({ params }: PageProps) {
 
   const startLabel =
     open?.status === "active" || open?.status === "saved"
-      ? "Riprendi la missione"
+      ? "Riprendi l’attività"
       : open?.status === "failed"
-        ? "Riprova la missione"
+        ? "Riprova l’attività"
         : mission.status === "completed"
-          ? "Rigioca la missione"
-          : "Inizia la missione";
+          ? "Rigioca l’attività"
+          : "Inizia l’attività";
 
   const blockedReason = mission.premiumLocked
-    ? "Questa missione è nell'abbonamento."
+    ? "Questa attività è nell'abbonamento."
     : mission.status === "locked"
-      ? "Supera le missioni precedenti per sbloccarla."
+      ? "Supera le attività precedenti per sbloccarla."
       : lives.lives <= 0
         ? `Non hai vite per giocare.${lives.rechargeAt ? ` Si ricaricano ${formatTime(lives.rechargeAt)}.` : ""} Intanto puoi allenarti in Palestra.`
         : null;
@@ -101,7 +101,7 @@ export default async function MissionPage({ params }: PageProps) {
         <div className="space-y-5">
           <MissionBriefingCard briefing={page.briefing} />
 
-          <section className={card} aria-label="Tappe della missione">
+          <section className={card} aria-label="Tappe dell’attività">
             <p className="mb-2 text-sm font-bold">Le tappe</p>
             <PlayStepper steps={page.steps} finished={mission.status === "completed"} />
           </section>
@@ -178,7 +178,7 @@ export default async function MissionPage({ params }: PageProps) {
             ) : blockedReason || !page.canStart ? (
               <p className="flex items-start gap-2 text-sm font-semibold text-brand-muted">
                 <LockClosedIcon className="mt-0.5 h-4 w-4 shrink-0" />
-                {blockedReason ?? "Questa missione non si può ancora iniziare."}
+                {blockedReason ?? "Questa attività non si può ancora iniziare."}
               </p>
             ) : (
               <StartMissionButton courseSlug={courseSlug} missionSlug={missionSlug} label={startLabel} />

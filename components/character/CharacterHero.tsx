@@ -45,7 +45,7 @@ export function CharacterHero() {
             {previewedStage.label}
           </p>
           <p className="mt-2 text-xs leading-5 text-brand-muted">
-            Ogni missione fa evolvere il tuo personaggio.
+            Ogni attività fa evolvere il tuo personaggio.
           </p>
 
           {isViewingPastStage && lastReachedId && (

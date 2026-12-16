@@ -21,7 +21,7 @@ export function MissionSidebar({
           items={[
             { label: "Corsi", href: "/my/courses" },
             { label: course.title, href: course.backHref },
-            { label: "Missioni" },
+            { label: "Attività" },
           ]}
         />
 

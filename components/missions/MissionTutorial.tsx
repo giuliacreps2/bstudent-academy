@@ -19,14 +19,14 @@ export function MissionTutorial({ passingThreshold }: { passingThreshold: number
   }
 
   return (
-    <Modal open={open} onClose={handleClose} eyebrow="La tua prima missione" title="Come funziona">
+    <Modal open={open} onClose={handleClose} eyebrow="La tua prima attività" title="Come funziona">
       <ul className="space-y-3 text-sm leading-6 text-foreground">
         <li>📖 <strong>Tappe:</strong> leggi le lezioni e svolgi gli esercizi, uno alla volta, nell&apos;ordine.</li>
         <li>⏱️ <strong>Tempo:</strong> ogni esercizio ha un tempo. La lettura non ha tempo.</li>
         <li>🎯 <strong>Per superare</strong> un esercizio serve almeno il {passingThreshold}%.</li>
         <li>❤️ <strong>Vite:</strong> un esercizio non superato o il tempo scaduto costano una vita. Le vite si ricaricano da sole.</li>
         <li>📜 <strong>Aiuto del cappello:</strong> se hai l&apos;accessorio, ti ricorda l&apos;argomento, mai la risposta.</li>
-        <li>💾 <strong>Salva missione:</strong> puoi fermarti quando vuoi e riprendere da dove eri rimasto.</li>
+        <li>💾 <strong>Salva attività:</strong> puoi fermarti quando vuoi e riprendere da dove eri rimasto.</li>
       </ul>
       <button type="button" onClick={handleClose} className="btn-primary mt-6 inline-flex w-full justify-center py-2.5">
         Ho capito

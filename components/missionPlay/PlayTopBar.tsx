@@ -35,7 +35,7 @@ export function PlayTopBar({
         {onSaveAndExit ? (
           <button type="button" onClick={onSaveAndExit} disabled={busy} className={exitClass}>
             <ArrowLeftIcon aria-hidden="true" className="h-4 w-4" />
-            Salva missione
+            Salva attività
           </button>
         ) : (
           <Link href={exitHref} className={exitClass}>
