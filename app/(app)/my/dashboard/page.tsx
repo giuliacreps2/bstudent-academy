@@ -2,7 +2,6 @@ import { requireUser } from "@/lib/api-server";
 import { getHomeData, parseHomePreview } from "@/lib/home-server";
 import { EmailReminder } from "@/components/home/EmailReminder";
 import {
-  JDiary,
   JGymCard,
   JHeader,
   JLessons,
@@ -16,9 +15,11 @@ import { JBackpack } from "@/components/journal/JournalBackpack";
 
 // Home dello studente, kit «Journal» (tavola 06 approvata: docs/kit-journal/tavole/06-home-completa.png).
 // Stessi dati della Home «Notte» (lib/home-server, in parte finti). In sviluppo ?stato=primo|torna mostra lo stato voluto.
-// Telefono e tablet verticale: una colonna (post-it, nota, quaderno, diario, lezioni).
-// Da 1024px: a sinistra post-it e quaderno, a destra nota e diario; sotto le lezioni.
-// Lo zaino (tavola 08) sta subito dopo la nota. Nota, zaino e diario compaiono in due punti: uno solo è visibile per volta (lg:hidden / hidden lg:flex).
+// Telefono e tablet verticale: una colonna (post-it, nota, zaino, quaderno, lezioni).
+// Da 1024px: a sinistra post-it e quaderno, a destra nota e zaino; sotto le lezioni.
+// Lo zaino (tavola 08) sta subito dopo la nota; dentro ci sono diario e quaderno. «Il tuo diario» (JDiary)
+// non è più in Home ma il componente resta in JournalHome. Nota e zaino compaiono in due punti:
+// uno solo è visibile per volta (lg:hidden / hidden lg:flex).
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ stato?: string }> }) {
   const user = await requireUser();
@@ -54,15 +55,11 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             </div>
           </section>
 
-          <div className="lg:hidden">
-            <JDiary id="diario-colonna" firstName={data.firstName} skills={data.skills} />
-          </div>
         </div>
 
-        <aside aria-label="La tua nota e il tuo diario" className="hidden min-w-0 flex-col gap-5 lg:flex lg:pt-3">
+        <aside aria-label="La tua nota e il tuo zaino" className="hidden min-w-0 flex-col gap-5 lg:flex lg:pt-3">
           <JNote note={data.note} />
           <JBackpack firstName={data.firstName} />
-          <JDiary id="diario-lato" firstName={data.firstName} skills={data.skills} />
         </aside>
       </div>
 
