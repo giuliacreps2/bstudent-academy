@@ -173,7 +173,7 @@ function NotebookCard({
         {label}
       </span>
       <div
-        className={`j-squircle j-on-paper flex h-full min-h-[200px] flex-col py-5 pl-8 pr-3 text-j-ink shadow-[0_12px_28px_rgba(0,0,0,0.3)] sm:min-h-[220px] sm:py-6 sm:pl-10 sm:pr-5 ${
+        className={`j-squircle j-card-surface j-on-paper flex h-full min-h-[200px] flex-col py-5 pl-8 pr-3 text-j-ink shadow-[0_12px_28px_rgba(0,0,0,0.3)] sm:min-h-[220px] sm:py-6 sm:pl-10 sm:pr-5 ${
           studia ? "j-lines bg-j-studia" : "j-grid bg-j-palestra"
         }`}
       >

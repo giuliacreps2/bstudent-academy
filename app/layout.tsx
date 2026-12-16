@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
+import { Akt, Atkinson_Hyperlegible, Montserrat, Plus_Jakarta_Sans } from "next/font/google";
 import { readingInitScript } from "@/constants/account";
 import { ReadingArea } from "@/components/ReadingArea";
 import "./globals.css";
@@ -17,6 +17,15 @@ const montserrat = Montserrat({
   subsets: ["latin"],
   variable: "--font-montserrat",
   display: "swap",
+});
+
+// Area studente (kit «Journal»): Akt, pesi 100–900, senza corsivo. Si usa dentro .j-scene.
+// next/font non ha le metriche di Akt per il font di riserva: adjustFontFallback spento.
+const akt = Akt({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-akt-loaded",
+  display: "swap",
+  adjustFontFallback: false,
 });
 
 // Font "Alta leggibilità": preload disattivato, si scarica solo se qualcuno lo usa
@@ -41,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="it"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${montserrat.variable} ${atkinson.variable} h-full antialiased`}
+      className={`${plusJakarta.variable} ${montserrat.variable} ${akt.variable} ${atkinson.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: readingInitScript }} />

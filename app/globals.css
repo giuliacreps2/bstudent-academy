@@ -129,6 +129,9 @@ html[data-reading-spacing="wide"] .reading-area :is(p, li, blockquote) {
   --color-border: var(--border);
   --font-brand: var(--font-jakarta, system-ui, sans-serif);
 }
+/* legacy: da togliere a fine lavoro — sostituito dal kit «Journal» (token --j- in fondo al file).
+   Restano finché i componenti dello studente non usati dal kit li leggono; dentro .j-scene i ruoli sono
+   rimappati sui valori del kit. */
 /* =====================================================================
    BSTUDENT NOTTE — design system dell'app dello studente (dicembre 2026)
    Fonte: artifact «BStudent Notte» (tokens.json). Valori copiati da lì:
@@ -364,6 +367,7 @@ html[data-reading-spacing="wide"] .reading-area :is(p, li, blockquote) {
   --shadow-paper: var(--shadow-card);
 }
 
+/* legacy: da togliere a fine lavoro — classi del kit Notte (.bs-*), dentro .j-scene seguono il kit Journal */
 @layer components {
   /* Fondo dello sfondo scelto: gradiente a 4 stop dal tema */
   .bs-scene {
@@ -588,23 +592,31 @@ body {
 }
 
 /* =====================================================================
-   KIT JOURNAL — prova sulla sola Home dello studente (16/12/2026)
-   Fonte: docs/kit-journal (README delle tavole e journal-tokens.css).
-   Prefisso --j-: convivono con i token di «BStudent Notte», che restano.
+   KIT JOURNAL — design system dell'area studente (dicembre 2026)
+   Fonte: docs/kit-journal (README delle tavole, tavole 01–06, journal-tokens.css).
+   - Primitivi --j- in :root, esposti a Tailwind in @theme inline (bg-j-night, rounded-j-note, p-j-4…).
+   - .j-scene è il guscio dell'area studente: fondo notte, font Akt e ruoli del kit Notte rimappati.
+   - Componenti in components/journal/, vetrina in /draft/kit.
    ===================================================================== */
 :root {
-  /* struttura */
+  /* struttura (70%) */
   --j-night: #17112d;
+  --j-night-hover: #2a2140;
   --j-sky: #3a2470;
   --j-note: rgba(255, 255, 255, 0.08);
+  --j-note-hover: rgba(255, 255, 255, 0.12);
   --j-note-solid: #2a2442;
+  --j-note-solid-hover: #352e52;
   --j-on-night: #ffffff;
   --j-on-night-muted: #c9bfe6;
   --j-tertiary: #a9b3e0;
   --j-warm-white: #fff6e8;
+  --j-track: rgba(255, 255, 255, 0.1);
+  --j-hairline: rgba(255, 255, 255, 0.12);
 
-  /* carta */
+  /* carta (20%) */
   --j-paper: #f5f0e5;
+  --j-paper-sunk: #ebe3d3;
   --j-photocopy: #fbf8f1;
   --j-ink: #2a2140;
   --j-ink-muted: #5a5070;
@@ -612,32 +624,63 @@ body {
   --j-margin: rgba(214, 96, 120, 0.45);
   --j-help: #2350b8;
   --j-correction: #c2362f;
+  --j-paper-track: rgba(42, 33, 64, 0.12);
 
-  /* accenti */
+  /* accenti (10%) */
   --j-postit: #f7e9a9;
   --j-lavender: #dccdf2;
+  --j-highlight: #f7e17a;
   --j-latin: #bfe6f7;
+  --j-latin-ink: #1f5f8b;
   --j-greek: #bdebd3;
+  --j-greek-ink: #1e6b55;
   --j-italian: #f1b9d2;
+  --j-italian-ink: #8e2f5c;
   --j-studia: #f8e4ee;
   --j-palestra: #dfebf7;
 
   /* forme */
   --j-radius-card: 44px;
+  --j-radius-sheet: 28px;
   --j-radius-note: 22px;
+  --j-radius-control: 16px;
+  --j-radius-tag: 10px;
   --j-radius-pill: 999px;
+
+  /* spazi su base 4 */
+  --j-space-1: 4px;
+  --j-space-2: 8px;
+  --j-space-3: 12px;
+  --j-space-4: 16px;
+  --j-space-5: 20px;
+  --j-space-6: 24px;
+  --j-space-8: 32px;
+  --j-space-10: 40px;
+  --j-space-12: 48px;
+  --j-space-16: 64px;
+
+  /* tocco e ombre */
+  --j-touch: 44px;
+  --j-shadow-paper: 0 12px 28px rgba(0, 0, 0, 0.3);
+  --j-shadow-postit: 0 14px 30px rgba(0, 0, 0, 0.35);
 }
 
 @theme inline {
   --color-j-night: var(--j-night);
+  --color-j-night-hover: var(--j-night-hover);
   --color-j-sky: var(--j-sky);
   --color-j-note: var(--j-note);
+  --color-j-note-hover: var(--j-note-hover);
   --color-j-note-solid: var(--j-note-solid);
+  --color-j-note-solid-hover: var(--j-note-solid-hover);
   --color-j-on-night: var(--j-on-night);
   --color-j-on-night-muted: var(--j-on-night-muted);
   --color-j-tertiary: var(--j-tertiary);
   --color-j-warm-white: var(--j-warm-white);
+  --color-j-track: var(--j-track);
+  --color-j-hairline: var(--j-hairline);
   --color-j-paper: var(--j-paper);
+  --color-j-paper-sunk: var(--j-paper-sunk);
   --color-j-photocopy: var(--j-photocopy);
   --color-j-ink: var(--j-ink);
   --color-j-ink-muted: var(--j-ink-muted);
@@ -645,34 +688,161 @@ body {
   --color-j-margin: var(--j-margin);
   --color-j-help: var(--j-help);
   --color-j-correction: var(--j-correction);
+  --color-j-paper-track: var(--j-paper-track);
   --color-j-postit: var(--j-postit);
   --color-j-lavender: var(--j-lavender);
+  --color-j-highlight: var(--j-highlight);
   --color-j-latin: var(--j-latin);
+  --color-j-latin-ink: var(--j-latin-ink);
   --color-j-greek: var(--j-greek);
+  --color-j-greek-ink: var(--j-greek-ink);
   --color-j-italian: var(--j-italian);
+  --color-j-italian-ink: var(--j-italian-ink);
   --color-j-studia: var(--j-studia);
   --color-j-palestra: var(--j-palestra);
 
   --radius-j-card: var(--j-radius-card);
+  --radius-j-sheet: var(--j-radius-sheet);
   --radius-j-note: var(--j-radius-note);
+  --radius-j-control: var(--j-radius-control);
+  --radius-j-tag: var(--j-radius-tag);
   --radius-j-pill: var(--j-radius-pill);
+
+  --spacing-j-1: var(--j-space-1);
+  --spacing-j-2: var(--j-space-2);
+  --spacing-j-3: var(--j-space-3);
+  --spacing-j-4: var(--j-space-4);
+  --spacing-j-5: var(--j-space-5);
+  --spacing-j-6: var(--j-space-6);
+  --spacing-j-8: var(--j-space-8);
+  --spacing-j-10: var(--j-space-10);
+  --spacing-j-12: var(--j-space-12);
+  --spacing-j-16: var(--j-space-16);
+  --spacing-j-touch: var(--j-touch);
+
+  --shadow-j-paper: var(--j-shadow-paper);
+  --shadow-j-postit: var(--j-shadow-postit);
 
   --font-akt: var(--font-akt-loaded, system-ui, sans-serif);
 }
 
 @layer components {
-  /* Fondo: la Notte con il cielo viola in alto (niente gradienti su bottoni e barre) */
+  /* Guscio dell'area studente: la Notte con il cielo viola in alto (niente gradienti su bottoni e barre) */
   .j-scene {
     background-color: var(--j-night);
     background-image: radial-gradient(120% 420px at 50% -60px, var(--j-sky) 0%, transparent 100%);
     background-repeat: no-repeat;
     color: var(--j-on-night);
     font-family: var(--font-akt-loaded), system-ui, sans-serif;
+    /* I titoli del kit Notte (font-display) passano ad Akt */
+    --font-montserrat: var(--font-akt-loaded), system-ui, sans-serif;
+
+    /* Ruoli del kit Notte rimappati sul Journal: le card della gestione diventano note tono su tono,
+       il foglio resta chiaro. Così le pagine non ancora rifatte seguono già il kit. */
+    --bg-scene-1: var(--j-night);
+    --bg-scene-2: var(--j-night);
+    --bg-scene-3: var(--j-night);
+    --bg-scene-4: var(--j-night);
+    --surface-nav: var(--j-night);
+    --text-on-scene: var(--j-on-night);
+    --text-on-scene-muted: var(--j-on-night-muted);
+    --focus-on-scene: var(--j-on-night);
+    --surface-paper: var(--j-note-solid);
+    --surface-paper-sunk: #221c3a;
+    --text-on-paper: var(--j-on-night);
+    --text-on-paper-muted: var(--j-on-night-muted);
+    --text-accent: var(--j-tertiary);
+    --control-border: #8a80b0;
+    --hairline: var(--j-hairline);
+    --focus-on-paper: var(--j-on-night);
+    --today-bg: var(--j-on-night);
+    --today-ink: var(--j-ink);
+    --sheet-bg: var(--j-photocopy);
+    --sheet-sunk: var(--j-paper);
+    --sheet-ink: var(--j-ink);
+    --sheet-muted: var(--j-ink-muted);
+    --sheet-border: #8a7fa0;
+    --subject-latin-bg: var(--j-latin);
+    --subject-latin-ink: var(--j-latin-ink);
+    --subject-greek-bg: var(--j-greek);
+    --subject-greek-ink: var(--j-greek-ink);
+    --danger: var(--j-on-night);
+    --danger-bg: var(--j-note-solid);
+    --success: var(--j-on-night);
+    --gradient-action: none;
+    --gradient-achievement: none;
+    --shadow-action: none;
+    --shadow-nav: 0 -1px 0 var(--j-hairline);
   }
   /* Le preferenze di lettura vincono sul font del kit */
-  html[data-reading-font="high-readability"] .j-scene,
+  html[data-reading-font="high-readability"] .j-scene {
+    font-family: inherit;
+    --font-montserrat: var(--font-atkinson), system-ui, sans-serif;
+  }
   html[data-reading-font="dyslexia"] .j-scene {
     font-family: inherit;
+    --font-montserrat: "OpenDyslexic", system-ui, sans-serif;
+  }
+
+  /* Classi del kit Notte dentro il guscio: bottoni senza gradiente, primario bianco sulla notte e notte sulla carta */
+  .j-scene .bs-btn-primary {
+    background: var(--j-on-night);
+    color: var(--j-night);
+    box-shadow: none;
+    border-radius: var(--j-radius-pill);
+    &:hover {
+      background: #ece6f7;
+      filter: none;
+    }
+    &:active {
+      background: #dcd4ee;
+      transform: none;
+    }
+    &:disabled,
+    &[aria-disabled="true"] {
+      background: rgba(255, 255, 255, 0.35);
+      color: var(--j-night);
+      border: 0;
+    }
+  }
+  .j-scene :is(.bs-sheet, .j-on-paper) .bs-btn-primary {
+    background: var(--j-night);
+    color: var(--j-on-night);
+    &:hover {
+      background: var(--j-night-hover);
+    }
+    &:disabled,
+    &[aria-disabled="true"] {
+      background: rgba(23, 17, 45, 0.4);
+      color: var(--j-on-night);
+    }
+  }
+  .j-scene .bs-btn-secondary {
+    border-color: transparent;
+    background: var(--j-note-solid);
+    color: var(--j-on-night);
+    border-radius: var(--j-radius-pill);
+    &:hover {
+      background: var(--j-note-solid-hover);
+    }
+  }
+  .j-scene .bs-paper {
+    border-radius: var(--j-radius-note);
+    box-shadow: none;
+  }
+  .j-scene .bs-sheet {
+    --focus-on-paper: var(--j-night);
+    --surface-paper: var(--j-photocopy);
+    --surface-paper-sunk: var(--j-paper);
+    --text-on-paper: var(--j-ink);
+    --text-on-paper-muted: var(--j-ink-muted);
+    --control-border: #8a7fa0;
+    --text-accent: var(--j-ink);
+    --hairline: var(--j-rule);
+  }
+  .j-scene .bs-achievement {
+    background: var(--j-warm-white);
+    color: var(--j-ink);
   }
 
   /* Squircle dove il browser lo supporta */
@@ -685,7 +855,7 @@ body {
     }
   }
 
-  /* Trame di quaderno */
+  /* Trame di quaderno (le righe stanno ogni 28px: il testo sulle righe usa leading-7) */
   .j-lines {
     background-image:
       linear-gradient(to right, transparent 27px, var(--j-margin) 27px, var(--j-margin) 29px, transparent 29px),
@@ -697,15 +867,21 @@ body {
       repeating-linear-gradient(to bottom, transparent 0 19px, var(--j-rule) 19px 20px),
       repeating-linear-gradient(to right, transparent 0 19px, var(--j-rule) 19px 20px);
   }
+  .j-dots {
+    background-image: radial-gradient(circle at 1px 1px, rgba(90, 110, 170, 0.35) 1.2px, transparent 1.6px);
+    background-size: 20px 20px;
+  }
+  /* Foglio protocollo: righe e margine rosso, righe più alte (36px) per scrivere */
+  .j-protocol {
+    background-image:
+      linear-gradient(to right, transparent 39px, var(--j-margin) 39px, var(--j-margin) 41px, transparent 41px),
+      repeating-linear-gradient(to bottom, transparent 0 35px, var(--j-rule) 35px 36px);
+  }
 
   /* Washi tape: solo decorazione */
   .j-washi {
     background-color: var(--j-lavender);
-    background-image: repeating-linear-gradient(
-      90deg,
-      rgba(241, 185, 210, 0.75) 0 6px,
-      transparent 6px 12px
-    );
+    background-image: repeating-linear-gradient(90deg, rgba(241, 185, 210, 0.75) 0 6px, transparent 6px 12px);
     opacity: 0.92;
   }
 
@@ -719,7 +895,7 @@ body {
   .j-scene .j-card .j-card-main:focus-visible {
     outline: none;
   }
-  .j-card:has(.j-card-main:focus-visible) .j-squircle {
+  .j-card:has(.j-card-main:focus-visible) .j-card-surface {
     outline: 3px solid var(--j-on-night);
     outline-offset: 3px;
   }
@@ -732,5 +908,30 @@ body {
   /* Dentro la carta il contorno cade sulla carta: notte. La card intera resta col contorno bianco (cade sul fondo). */
   .j-scene .j-on-paper :focus-visible {
     outline-color: var(--j-night);
+  }
+}
+
+@layer utilities {
+  /* Coriandoli di carta: ~1,5 s, spenti con la riduzione del movimento (components/journal/Confetti.tsx) */
+  @keyframes j-confetti-fall {
+    0% {
+      transform: translate3d(0, -10vh, 0) rotate(0deg);
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(var(--j-drift, 0px), 105vh, 0) rotate(var(--j-spin, 540deg));
+      opacity: 0;
+    }
+  }
+  .j-confetti-piece {
+    animation: j-confetti-fall 1.5s cubic-bezier(0.25, 0.6, 0.4, 1) forwards;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .j-confetti {
+      display: none;
+    }
   }
 }
