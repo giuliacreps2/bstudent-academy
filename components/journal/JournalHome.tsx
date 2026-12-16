@@ -138,7 +138,8 @@ export function JPostit({ review }: { review: HomeReview }) {
 /**
  * Tutta la card si tocca: il link principale copre la card (after:inset-0).
  * Un link secondario (es. «📝 Ultimo appunto») sta sopra, con z-10: niente link dentro un link.
- * Sul telefono le due card stanno affiancate e la descrizione si nasconde, come nella tavola 06.
+ * Sotto md le due card stanno una sopra l'altra a tutta larghezza, con il sottotitolo visibile;
+ * da md in su affiancate. Titolo su massimo 2 righe, l'emoji sulla stessa riga del titolo.
  */
 function NotebookCard({
   kind,
@@ -170,7 +171,7 @@ function NotebookCard({
         {label}
       </span>
       <div
-        className={`j-squircle j-card-surface j-on-paper flex h-full min-h-[200px] flex-col py-5 pl-8 pr-3 text-j-ink shadow-[0_12px_28px_rgba(0,0,0,0.3)] sm:min-h-[220px] sm:py-6 sm:pl-10 sm:pr-5 ${
+        className={`j-squircle j-card-surface j-on-paper flex h-full min-h-[168px] flex-col py-5 pl-8 pr-3 text-j-ink shadow-[0_12px_28px_rgba(0,0,0,0.3)] md:min-h-[220px] sm:py-6 sm:pl-10 sm:pr-5 ${
           studia ? "j-lines bg-j-studia" : "j-grid bg-j-palestra"
         }`}
       >
@@ -181,14 +182,14 @@ function NotebookCard({
         >
           →
         </span>
-        <h3 className="pr-12 text-[17px] font-extrabold leading-[1.2] sm:pr-14 sm:text-[22px] sm:leading-[1.15] lg:text-[19px] xl:text-[22px]">
+        <h3 className="line-clamp-2 pr-12 text-[20px] font-extrabold leading-[1.2] sm:pr-14 sm:text-[22px] sm:leading-[1.15] lg:text-[19px] xl:text-[22px]">
           <Link href={href} className="j-card-main after:absolute after:inset-0 after:rounded-[var(--j-radius-card)] after:content-['']">
-            <span aria-hidden="true">{studia ? "📚 " : "🏋️ "}</span>
+            <span aria-hidden="true">{studia ? "📚\u00a0" : "🏋️\u00a0"}</span>
             <span className="sr-only">{label}: </span>
             {title}
           </Link>
         </h3>
-        <p className="mt-2 hidden pr-12 text-[15px] leading-snug text-j-ink-muted sm:block">{children}</p>
+        <p className="mt-2 pr-12 text-[15px] leading-snug text-j-ink-muted">{children}</p>
         {extra && <div className="relative z-10 mt-2 self-start">{extra}</div>}
         {progress && (
           <div className="mt-auto flex items-center gap-3 pt-4 text-[14px] font-bold">

@@ -46,7 +46,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <JSectionTitle id="quaderno" link={{ href: "/my/study", label: "Vedi tutto" }}>
               {first ? "Da dove partiamo?" : "Il tuo quaderno di oggi"}
             </JSectionTitle>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <JStudyCard resume={data.studyResume} />
               <JGymCard exercise={data.dailyExercise} />
             </div>
