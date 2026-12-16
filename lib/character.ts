@@ -98,7 +98,7 @@ export async function getCharacterPageData(): Promise<CharacterPageData> {
                 label: "???",
                 thumbnailUrl: "/placeholder-skin.png",
                 status: "locked",
-                unlockHint: "Si sblocca completando la Missione 8",
+                unlockHint: "Si sblocca completando l’attività 8",
               },
             ],
           },
