@@ -92,16 +92,15 @@ function DayDetails({ day }: { day: WeekDay }) {
       ) : (
         <span className="text-j-on-night-muted">Niente in programma</span>
       )}
-      {/* TODO: non c'è ancora una pagina per gestire gli impegni: il link va al calendario, la più vicina */}
-      <Button href={`/my/calendar?giorno=${day.date}`} variant="tertiary" className="ml-auto text-[14px] font-semibold underline underline-offset-4">
-        {day.isToday ? (
-          <>
-            <span aria-hidden="true">✏️ </span>Cambia gli impegni
-          </>
-        ) : (
-          "Apri nel calendario"
-        )}
-      </Button>
+      {/* Oggi: «Cambia gli impegni»; gli altri giorni con impegni: «Modifica gli impegni»; i giorni vuoti
+          non hanno link (il calendario si apre da «Vedi il calendario» sopra).
+          TODO: non c'è ancora una pagina per gestire gli impegni: il link va al calendario, la più vicina */}
+      {(day.isToday || items.length > 0) && (
+        <Button href={`/my/calendar?giorno=${day.date}`} variant="tertiary" className="ml-auto text-[14px] font-semibold underline underline-offset-4">
+          <span aria-hidden="true">✏️ </span>
+          {day.isToday ? "Cambia gli impegni" : "Modifica gli impegni"}
+        </Button>
+      )}
     </div>
   );
 }
