@@ -25,7 +25,8 @@ function markOf(day: WeekDay): Mark {
 
 function DayMark({ day }: { day: WeekDay }) {
   const mark = markOf(day);
-  if (mark === "due") return <span className="block h-1.5 w-4 rounded-[2px] bg-j-postit" />;
+  if (mark === "due")
+    return <span className="block h-1.5 w-4 rounded-[2px] bg-j-postit" />;
   if (mark === "review")
     return (
       <span
@@ -33,7 +34,8 @@ function DayMark({ day }: { day: WeekDay }) {
         style={{ background: subjectColor(day.task?.subject) }}
       />
     );
-  if (mark === "note") return <span className="block text-[11px] leading-none">📝</span>;
+  if (mark === "note")
+    return <span className="block text-[11px] leading-none">📝</span>;
   return null;
 }
 
@@ -46,8 +48,12 @@ function dayAria(day: WeekDay): string {
   const parts = [`${day.name} ${dayOfMonth(day.date)}`];
   if (day.isToday) parts.push("oggi");
   const mark = markOf(day);
-  if (mark === "due") parts.push(`${day.task?.label ?? "Verifica"}${day.task?.topic ? `: ${day.task.topic}` : ""}`);
-  if (day.task?.kind === "review") parts.push(`Ripasso${day.task.topic ? `: ${day.task.topic}` : ""}`);
+  if (mark === "due")
+    parts.push(
+      `${day.task?.label ?? "Verifica"}${day.task?.topic ? `: ${day.task.topic}` : ""}`,
+    );
+  if (day.task?.kind === "review")
+    parts.push(`Ripasso${day.task.topic ? `: ${day.task.topic}` : ""}`);
   if (day.notes > 0) parts.push(notesLabel(day.notes));
   return parts.join(", ");
 }
@@ -59,9 +65,16 @@ function DayDetails({ day }: { day: WeekDay }) {
     items.push(
       <span key="task" className="inline-flex items-center gap-1.5">
         {due ? (
-          <span aria-hidden="true" className="inline-block h-1.5 w-3.5 rounded-[2px] bg-j-postit" />
+          <span
+            aria-hidden="true"
+            className="inline-block h-1.5 w-3.5 rounded-[2px] bg-j-postit"
+          />
         ) : (
-          <span aria-hidden="true" className="inline-block size-2 rounded-full" style={{ background: subjectColor(day.task.subject) }} />
+          <span
+            aria-hidden="true"
+            className="inline-block size-2 rounded-full"
+            style={{ background: subjectColor(day.task.subject) }}
+          />
         )}
         {day.task.label}
         {day.task.topic ? ` · ${day.task.topic}` : ` · ${day.task.detail}`}
@@ -96,7 +109,11 @@ function DayDetails({ day }: { day: WeekDay }) {
           non hanno link (il calendario si apre da «Vedi il calendario» sopra).
           TODO: non c'è ancora una pagina per gestire gli impegni: il link va al calendario, la più vicina */}
       {(day.isToday || items.length > 0) && (
-        <Button href={`/my/calendar?giorno=${day.date}`} variant="tertiary" className="ml-auto text-[14px] font-semibold underline underline-offset-4">
+        <Button
+          href={`/my/calendar?giorno=${day.date}`}
+          variant="tertiary"
+          className="ml-auto text-[14px] font-semibold underline underline-offset-4"
+        >
           <span aria-hidden="true">✏️ </span>
           {day.isToday ? "Cambia gli impegni" : "Modifica gli impegni"}
         </Button>
@@ -115,9 +132,15 @@ export function JWeek({ days }: { days: WeekDay[] }) {
     <section aria-label="La tua settimana" className="flex flex-col gap-2">
       {/* Mese e anno correnti; il link diretto al calendario */}
       <div className="flex items-center justify-between gap-4">
-        <p className="text-[17px] font-extrabold text-j-on-night">{monthLabel(todayDate ?? current.date)}</p>
-        <Button href="/my/calendar" variant="tertiary" className="text-[15px] font-semibold underline underline-offset-4">
-          <span aria-hidden="true">📅 </span>Vedi il calendario <span aria-hidden="true">→</span>
+        <p className="text-[17px] font-extrabold text-j-on-night">
+          {monthLabel(todayDate ?? current.date)}
+        </p>
+        <Button
+          href="/my/calendar"
+          variant="tertiary"
+          className="text-[15px] font-semibold underline underline-offset-4"
+        >
+          <span aria-hidden="true">📅 </span>Vedi il calendario
         </Button>
       </div>
       <ol className="grid grid-cols-7 gap-1.5 md:gap-2">
@@ -139,11 +162,18 @@ export function JWeek({ days }: { days: WeekDay[] }) {
                       : "bg-j-note text-j-on-night hover:bg-j-note-solid"
                 }`}
               >
-                <span className={`text-[11px] font-semibold uppercase ${day.isToday ? "text-j-ink" : "text-j-on-night-muted"}`}>
+                <span
+                  className={`text-[11px] font-semibold uppercase ${day.isToday ? "text-j-ink" : "text-j-on-night-muted"}`}
+                >
                   {day.isToday ? "Oggi" : day.short}
                 </span>
-                <span className="text-[19px] font-extrabold leading-tight">{dayOfMonth(day.date)}</span>
-                <span aria-hidden="true" className="flex h-3 items-center justify-center">
+                <span className="text-[19px] font-extrabold leading-tight">
+                  {dayOfMonth(day.date)}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="flex h-3 items-center justify-center"
+                >
                   <DayMark day={day} />
                 </span>
               </button>
