@@ -25,7 +25,7 @@ export function TopicCover({
 }) {
   return (
     <div className={`relative pt-3 ${className}`}>
-      <Washi className={`left-1/2 top-0 z-10 -translate-x-1/2 ${size === "lg" ? "h-8 w-32 -rotate-3" : "h-5 w-16 -rotate-3"}`} />
+      <Washi size={size === "lg" ? "lg" : "sm"} className="left-1/2 top-0 z-10 -translate-x-1/2 -rotate-3" />
       <div
         className={`relative aspect-video w-full overflow-hidden bg-j-photocopy shadow-[0_8px_18px_rgba(23,17,45,0.22)] ${
           size === "lg" ? "rounded-[10px]" : "rounded-[6px]"
