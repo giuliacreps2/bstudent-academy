@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Button } from "@/components/journal/Button";
 import { useState } from "react";
 import { dayOfMonth } from "@/lib/dates";
@@ -11,9 +10,8 @@ import type { WeekDay } from "@/types/home";
    Calendario della Home Journal (tavola 06).
    - Sotto ogni giorno al massimo un segno: giallo per verifica o compito,
      pallino nel colore della materia per un ripasso, 📝 per una nota. Vince il giallo.
-   - Oggi resta bianco pieno ed è un link al calendario. Gli altri giorni sono bottoni
-     (aria-pressed): il giorno scelto apre sotto la riga una striscia tono su tono con i
-     dettagli. All'inizio la striscia mostra oggi.
+   - Oggi resta bianco pieno. I giorni sono bottoni (aria-pressed): il giorno scelto
+     apre sotto la riga una striscia tono su tono con i dettagli. All'inizio è scelto oggi.
    ===================================================================== */
 
 type Mark = "due" | "review" | "note" | null;
@@ -108,23 +106,6 @@ function DayDetails({ day }: { day: WeekDay }) {
   );
 }
 
-const DAY_CLASS = "flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-[16px] py-2 md:min-h-[72px]";
-
-/** Sigla, numero e segno di un giorno */
-function DayFace({ day }: { day: WeekDay }) {
-  return (
-    <>
-      <span className={`text-[11px] font-semibold uppercase ${day.isToday ? "text-j-ink" : "text-j-on-night-muted"}`}>
-        {day.isToday ? "Oggi" : day.short}
-      </span>
-      <span className="text-[19px] font-extrabold leading-tight">{dayOfMonth(day.date)}</span>
-      <span aria-hidden="true" className="flex h-3 items-center justify-center">
-        <DayMark day={day} />
-      </span>
-    </>
-  );
-}
-
 export function JWeek({ days }: { days: WeekDay[] }) {
   const todayDate = days.find((d) => d.isToday)?.date ?? days[0]?.date;
   const [selected, setSelected] = useState(todayDate);
@@ -138,30 +119,28 @@ export function JWeek({ days }: { days: WeekDay[] }) {
           const pressed = day.date === selected;
           return (
             <li key={day.date}>
-              {day.isToday ? (
-                <Link
-                  href={`/my/calendar?giorno=${day.date}`}
-                  aria-label={`${dayAria(day)}. Apri nel calendario`}
-                  className={`${DAY_CLASS} bg-j-photocopy text-j-ink hover:bg-white`}
-                >
-                  <DayFace day={day} />
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  aria-pressed={pressed}
-                  aria-controls="giorno-dettagli"
-                  aria-label={dayAria(day)}
-                  onClick={() => setSelected(day.date)}
-                  className={`${DAY_CLASS} ${
-                    pressed
+              <button
+                type="button"
+                aria-pressed={pressed}
+                aria-controls="giorno-dettagli"
+                aria-label={dayAria(day)}
+                onClick={() => setSelected(day.date)}
+                className={`flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-[16px] py-2 md:min-h-[72px] ${
+                  day.isToday
+                    ? "bg-j-photocopy text-j-ink"
+                    : pressed
                       ? "bg-j-note-solid text-j-on-night ring-2 ring-inset ring-j-on-night-muted"
                       : "bg-j-note text-j-on-night hover:bg-j-note-solid"
-                  }`}
-                >
-                  <DayFace day={day} />
-                </button>
-              )}
+                }`}
+              >
+                <span className={`text-[11px] font-semibold uppercase ${day.isToday ? "text-j-ink" : "text-j-on-night-muted"}`}>
+                  {day.isToday ? "Oggi" : day.short}
+                </span>
+                <span className="text-[19px] font-extrabold leading-tight">{dayOfMonth(day.date)}</span>
+                <span aria-hidden="true" className="flex h-3 items-center justify-center">
+                  <DayMark day={day} />
+                </span>
+              </button>
             </li>
           );
         })}
