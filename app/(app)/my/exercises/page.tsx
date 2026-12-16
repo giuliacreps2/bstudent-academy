@@ -40,7 +40,7 @@ export default async function ExercisesPage({ searchParams }: PageProps) {
   }));
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-8">
       <ExercisesHero {...hero} />
 
       {practice.subjects.length > 1 && (
@@ -54,7 +54,7 @@ export default async function ExercisesPage({ searchParams }: PageProps) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {subject && <PracticeTodayGoal key={subject} subject={subject} skills={skillRefs} />}
-          <PracticeSkillPicker skills={skills} />
+          <PracticeSkillPicker skills={skills} subject={practice.activeSubject?.name ?? null} />
           <PracticeResume activities={practice.resumeActivities} skills={skillRefs} />
           {/* TODO (domanda per Giulia): il testo della card promette "una ricompensa speciale"; il premio vero
               è una vita (Gamification §7.1) */}
@@ -63,6 +63,7 @@ export default async function ExercisesPage({ searchParams }: PageProps) {
             totalSteps={practice.dailyChallenge.target}
             rewardLabel="esercizi superati oggi"
             href="#skill"
+            subject={practice.activeSubject?.name ?? null}
           />
         </div>
 

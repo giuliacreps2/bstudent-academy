@@ -1,43 +1,30 @@
-// components/exercises/ExercisesHero.tsx
-import Image from "next/image";
 import type { HeroData } from "@/types/exercises";
 
-export function ExercisesHero({ imageUrl, quote, quoteAuthor }: HeroData) {
+/**
+ * Testata della Palestra (kit Journal): titolo sul fondo notte e la citazione come nota tono su tono
+ * (mai in corsivo). La foto di sfondo con la sfumatura non c'è più: il kit non usa gradienti.
+ * imageUrl resta nei dati per ora.
+ */
+export function ExercisesHero({ quote, quoteAuthor }: HeroData) {
   return (
-    <div className="relative overflow-hidden rounded-3xl min-h-70 sm:min-h-80">
-      <Image src={imageUrl} alt="" fill priority className="object-cover" />
-      <div className="absolute inset-0 bg-linear-to-r from-[#172033]/75 via-[#172033]/35 to-transparent" />
-
-      <div className="relative z-10 flex flex-col justify-center h-full max-w-lg px-6 py-8 sm:px-10 sm:py-10">
-        <span className="inline-flex items-center gap-1.5 self-start text-[10px] font-bold uppercase tracking-widest text-white bg-white/15 backdrop-blur-sm px-3 py-1 rounded-pill mb-4">
-          🏛 Esercizi
-        </span>
-
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-white leading-[1.1] mb-3">
+    <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+      <div className="flex max-w-xl flex-col gap-3">
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-on-night-muted">
+          <span aria-hidden="true">🏋️ </span>Palestra
+        </p>
+        <h1 className="text-[34px] font-extrabold leading-[1.1] text-j-on-night md:text-[40px]">
           Allenati oggi,
           <br />
           per andare più lontano.
-        </h2>
-
-        <p className="text-sm sm:text-base text-white/80 leading-relaxed">
+        </h1>
+        <p className="text-[17px] leading-relaxed text-j-on-night-muted">
           Scegli una skill, completa gli esercizi e rafforza le tue competenze.
         </p>
       </div>
-
-      <div className="card-papyrus absolute bottom-5 right-5 hidden sm:block max-w-52 px-4 py-3 shadow-lg">
-        <p
-          className="text-sm italic leading-5"
-          style={{ color: "var(--texture-papyrus-ink)" }}
-        >
-          “{quote}”
-        </p>
-        <p
-          className="text-xs font-semibold mt-1 text-right"
-          style={{ color: "var(--texture-papyrus-ink-muted)" }}
-        >
-          — {quoteAuthor}
-        </p>
-      </div>
-    </div>
+      <figure className="max-w-72 rounded-j-note bg-j-note px-5 py-4">
+        <blockquote className="text-[15px] leading-6 text-j-on-night">“{quote}”</blockquote>
+        <figcaption className="mt-1 text-right text-[13px] font-semibold text-j-on-night-muted">— {quoteAuthor}</figcaption>
+      </figure>
+    </header>
   );
 }
