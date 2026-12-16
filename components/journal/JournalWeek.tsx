@@ -82,22 +82,15 @@ function DayDetails({ day }: { day: WeekDay }) {
       role="region"
       aria-live="polite"
       aria-label={`Dettagli di ${day.name} ${dayOfMonth(day.date)}`}
-      className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-j-note bg-j-note py-2 pl-4 pr-2 text-[14px] text-j-on-night"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-j-note bg-j-note py-2 pl-4 pr-2 text-[14px] text-j-on-night"
     >
       <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-on-night-muted">
-        {day.isToday ? "Oggi" : day.short} {dayOfMonth(day.date)}
+        {day.short} {dayOfMonth(day.date)}
       </span>
       {items.length > 0 ? (
-        items.map((item, i) => (
-          <span key={i} className="inline-flex items-center gap-3">
-            <span aria-hidden="true" className="text-j-on-night-muted">
-              ·
-            </span>
-            {item}
-          </span>
-        ))
+        items
       ) : (
-        <span className="text-j-on-night-muted">· Niente in programma</span>
+        <span className="text-j-on-night-muted">Niente in programma</span>
       )}
       <Link
         href={`/my/calendar?giorno=${day.date}`}

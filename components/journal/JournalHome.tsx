@@ -184,7 +184,7 @@ function NotebookCard({
         >
           →
         </span>
-        <h3 className="pr-12 text-[17px] font-extrabold leading-[1.2] sm:pr-14 sm:text-[22px] sm:leading-[1.15]">
+        <h3 className="pr-12 text-[17px] font-extrabold leading-[1.2] sm:pr-14 sm:text-[22px] sm:leading-[1.15] lg:text-[19px] xl:text-[22px]">
           <Link href={href} className="j-card-main after:absolute after:inset-0 after:rounded-[var(--j-radius-card)] after:content-['']">
             <span aria-hidden="true">{studia ? "📚 " : "🏋️ "}</span>
             <span className="sr-only">{label}: </span>
@@ -385,7 +385,7 @@ export function JLessons({ lessons, title }: { lessons: HomeVideoLesson[]; title
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-68px)] truncate rounded-[10px] bg-j-photocopy px-2.5 py-1 text-[13px] font-bold text-j-ink"
+                    className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-64px)] truncate rounded-[10px] bg-j-photocopy px-2.5 py-1 text-[13px] md:text-[12px] xl:text-[13px] font-bold text-j-ink"
                   >
                     {label}
                   </span>
