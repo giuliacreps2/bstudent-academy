@@ -20,7 +20,7 @@ function LinksNote({ id, label, links }: { id: string; label: string; links: Stu
           <li key={link.slug} className="flex flex-col items-start gap-1">
             <Link
               href={studyTopicHref(link.slug)}
-              className="inline-flex min-h-11 items-center rounded-j-pill bg-j-note-solid px-4 text-[16px] font-bold text-j-on-night hover:bg-j-note-solid-hover"
+              className="inline-flex min-h-11 items-center rounded-j-pill bg-white/12 px-4 text-[16px] font-bold text-j-on-night hover:bg-white/20"
             >
               {link.title}
             </Link>

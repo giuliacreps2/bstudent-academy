@@ -8,7 +8,7 @@ import { Button } from "@/components/journal/Button";
  * Studia02 · le tappe dell'argomento sulle righe del quaderno (kit Journal, tavola 03, regola 13):
  * - fatte: ✅ e barrate;
  * - in corso: 👉, evidenziatore giallo e «ORA»;
- * - da fare: il numero.
+ * - da fare: un cerchietto (i titoli dei pezzi hanno già il loro numero).
  */
 export function TopicSteps({ slug }: { slug: string }) {
   const [progress] = useStudyProgress(slug);
@@ -32,8 +32,8 @@ export function TopicSteps({ slug }: { slug: string }) {
                 isCurrent ? "bg-j-highlight" : ""
               }`}
             >
-              <span className="text-center text-[20px] font-extrabold leading-none" aria-hidden="true">
-                {isDone ? "✅" : isCurrent ? "👉" : i + 1}
+              <span className="flex justify-center text-[20px] leading-none" aria-hidden="true">
+                {isDone ? "✅" : isCurrent ? "👉" : <span className="block size-4 rounded-full border-2 border-j-ink-muted" />}
               </span>
               <span className="flex min-w-0 flex-col">
                 <span className={`text-[18px] font-bold leading-snug ${isDone ? "line-through decoration-2" : ""}`}>
