@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "@/components/journal/Button";
 import { getTopicSummary } from "@/lib/study";
 import { useStartedTopics } from "@/lib/study-progress";
 
@@ -15,11 +15,13 @@ export function StartedTopics() {
 
   if (started.length === 0) {
     return (
-      <div className="flex items-center gap-5 rounded-paper border-2 border-dashed border-on-scene/30 p-6">
-        <span aria-hidden="true" className="size-16 shrink-0 rounded-row border-2 border-dashed border-on-scene/40" />
+      <div className="flex items-center gap-5 rounded-j-note bg-j-note p-5 md:p-6">
+        <span aria-hidden="true" className="text-[32px]">
+          📓
+        </span>
         <div className="flex flex-col gap-1">
-          <p className="font-bold text-on-scene">Ancora nessun argomento iniziato</p>
-          <p className="text-on-scene-muted">Quelli che cominci li ritrovi qui, al punto in cui li hai lasciati.</p>
+          <p className="font-bold text-j-on-night">Ancora nessun argomento iniziato</p>
+          <p className="text-j-on-night-muted">Quelli che cominci li ritrovi qui, al punto in cui li hai lasciati.</p>
         </div>
       </div>
     );
@@ -27,19 +29,22 @@ export function StartedTopics() {
 
   return (
     <section aria-labelledby="iniziati" className="flex flex-col gap-3">
-      <h2 id="iniziati" className="text-sm font-bold uppercase tracking-[0.08em] text-on-scene-muted">
+      <h2 id="iniziati" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-on-night-muted">
         Argomenti iniziati
       </h2>
       <ul className="grid gap-3 sm:grid-cols-2">
         {started.map((t) => (
-          <li key={t.slug} className="bs-paper flex items-center justify-between gap-4">
+          <li key={t.slug} className="flex items-center justify-between gap-4 rounded-j-note bg-j-note px-5 py-4">
             <div className="min-w-0">
-              <p className="font-display text-[17px] font-extrabold">{getTopicSummary(t.slug)?.title ?? t.slug}</p>
-              <p className="text-sm text-ink-muted">{t.done ? "Fatto" : t.lastLabel}</p>
+              <p className="text-[17px] font-extrabold">
+                {t.done && <span aria-hidden="true">✅ </span>}
+                {getTopicSummary(t.slug)?.title ?? t.slug}
+              </p>
+              <p className="text-sm text-j-on-night-muted">{t.done ? "Fatto" : t.lastLabel}</p>
             </div>
-            <Link href={t.lastHref} className="bs-btn-secondary shrink-0">
+            <Button href={t.lastHref} variant="secondary" className="shrink-0">
               {t.done ? "Rivedi" : "Riprendi"}
-            </Link>
+            </Button>
           </li>
         ))}
       </ul>

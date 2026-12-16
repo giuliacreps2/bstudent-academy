@@ -10,8 +10,10 @@ export default async function StudyPage(props: PageProps<"/my/study">) {
   return (
     <div className="flex min-h-[calc(100vh-4rem)] w-full flex-col gap-10">
       <header className="flex flex-col gap-3">
-        <h1 className="font-display text-[40px] font-extrabold leading-[48px] text-on-scene">Studia</h1>
-        <p className="text-lg text-on-scene-muted">Che cosa non hai capito? Cercalo e lo studiamo a pezzi, partendo dal tuo libro.</p>
+        <h1 className="text-[40px] font-extrabold leading-[48px] text-j-on-night">
+          <span aria-hidden="true">📚 </span>Studia
+        </h1>
+        <p className="text-lg text-j-on-night-muted">Che cosa non hai capito? Cercalo e lo studiamo a pezzi, partendo dal tuo libro.</p>
       </header>
 
       <StudySearch key={query} initialQuery={query} />
