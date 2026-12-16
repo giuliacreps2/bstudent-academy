@@ -113,6 +113,8 @@ export interface VersionRow {
   latin: string;
   reference: string;
   accepted: string[];
+  /** Aiuto che compare in blu sulla riga vuota (kit Journal, tavola 04). TODO (Giulia): testi veri */
+  help?: string;
   /** Errore tipico con il termine tecnico: apre il giro sull'errore */
   typicalError?: { contains: string[]; explanation: string; term: string };
 }

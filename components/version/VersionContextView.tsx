@@ -1,59 +1,64 @@
-import { BoxLabel } from "@/components/study/StudyBreadcrumb";
 import { RichText } from "@/components/study/RichText";
-import type { VersionContext } from "@/types/study";
+import { LATIN_CLASS } from "@/components/study/RichText";
+import { Sheet } from "@/components/journal/Sheet";
+import type { StudyVersion } from "@/types/study";
 
 /**
- * Contesto prima di tradurre (wireframe Ripasso04): a sinistra il video del contesto, o la scena con il
- * personaggio se il video non c'è; a destra dove siamo, chi contro chi, nomi propri e scelte sul vocabolario.
+ * Versione · Fotocopia (kit Journal, tavola 04): il brano intero con le frasi numerate, il titolo
+ * e il contesto in italiano. Il foglio è sempre chiaro. Si riapre toccando la striscia in alto
+ * mentre si traduce. Il contenuto del contesto è quello di prima (Ripasso04).
  * TODO: video «realistico» sul mondo antico e immagine della scena quando ci sono.
  */
-export function VersionContextView({ context, action }: { context: VersionContext; action: React.ReactNode }) {
+export function VersionContextView({ version, action }: { version: StudyVersion; action: React.ReactNode }) {
+  const { context } = version;
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <div className="flex flex-col gap-4">
-        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-paper border-2 border-dashed border-on-scene/40 bg-paper/10 p-8 text-center text-lg text-on-scene-muted">
-          <p>
-            <RichText text={context.scene} />
-          </p>
-        </div>
-        <p className="text-base text-on-scene-muted">{context.sceneCaption}</p>
-      </div>
+    <Sheet variant="photocopy" as="article" labelledBy="fotocopia-titolo" className="flex flex-col gap-8 md:p-10">
+      <header className="flex flex-col gap-2">
+        <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-latin-ink">Versione · Latino</p>
+        <h1 id="fotocopia-titolo" className="text-[30px] font-extrabold leading-tight md:text-[36px]">
+          {version.title}
+        </h1>
+      </header>
 
-      <div className="flex flex-col gap-6">
-        <header className="flex flex-col gap-3">
-          <h1 className="font-display text-[40px] font-extrabold leading-[48px] text-on-scene">Prima di tradurre: dove siamo?</h1>
-          <p className="text-lg leading-8 text-on-scene-muted">{context.intro}</p>
-        </header>
-
-        <section aria-labelledby="chi-contro-chi" className="bs-paper flex flex-col gap-3 rounded-paper-lg p-6">
-          <BoxLabel id="chi-contro-chi">Chi contro chi</BoxLabel>
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-lg">
-            <strong>{context.sideA}</strong>
-            <span className="text-ink-muted">contro</span>
-            <strong>{context.sideB}</strong>
-          </p>
-        </section>
-
-        <section aria-labelledby="nomi-propri" className="bs-paper flex flex-col gap-3 rounded-paper-lg p-6">
-          <BoxLabel id="nomi-propri">Nomi propri da riconoscere</BoxLabel>
-          <ul className="flex flex-wrap gap-3">
-            {context.properNames.map((name) => (
-              <li key={name} className="rounded-full border-2 border-control px-4 py-1.5 text-base">
-                {name}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="vocabolario" className="bs-paper flex flex-col gap-3 rounded-paper-lg p-6">
-          <BoxLabel id="vocabolario">Sul vocabolario scegli così</BoxLabel>
-          <p className="text-lg leading-8">
+      <section aria-labelledby="dove-siamo" className="flex flex-col gap-4 border-l-4 border-j-latin pl-4 md:pl-5">
+        <h2 id="dove-siamo" className="text-[18px] font-extrabold">
+          Prima di tradurre: dove siamo?
+        </h2>
+        <p className="text-[17px] leading-7">{context.intro}</p>
+        <p className="text-[16px] leading-7 text-j-ink-muted">
+          <RichText text={context.scene} />
+        </p>
+        <dl className="grid gap-3 text-[16px] sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-6">
+          <dt className="font-bold">Chi contro chi</dt>
+          <dd>
+            {context.sideA} <span className="text-j-ink-muted">contro</span> {context.sideB}
+          </dd>
+          <dt className="font-bold">Nomi propri</dt>
+          <dd>{context.properNames.join(" · ")}</dd>
+          <dt className="font-bold">Sul vocabolario</dt>
+          <dd className="leading-7">
             <RichText text={context.vocabulary} />
-          </p>
-        </section>
+          </dd>
+        </dl>
+      </section>
 
-        <div className="pt-4">{action}</div>
-      </div>
-    </div>
+      <section aria-labelledby="il-brano" className="flex flex-col gap-3">
+        <h2 id="il-brano" className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-ink-muted">
+          Il brano
+        </h2>
+        <ol className="flex flex-col gap-2">
+          {version.rows.map((row) => (
+            <li key={row.n} className="grid grid-cols-[28px_minmax(0,1fr)] gap-2">
+              <span className="pt-1 text-[14px] font-extrabold text-j-ink-muted">{row.n}</span>
+              <p className={`${LATIN_CLASS} text-[21px] leading-8`} lang="la">
+                {row.latin}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div>{action}</div>
+    </Sheet>
   );
 }

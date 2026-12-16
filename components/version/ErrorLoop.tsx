@@ -1,11 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { containsAny } from "@/lib/study";
-import { BoxLabel } from "@/components/study/StudyBreadcrumb";
 import { StepCircle } from "@/components/study/StepCircle";
 import { RichText } from "@/components/study/RichText";
+import { Button } from "@/components/journal/Button";
+import { Sheet } from "@/components/journal/Sheet";
 import type { VersionRow } from "@/types/study";
 
 const LOOP_STEPS = ["Il termine tecnico", "Ridillo con parole tue", "Rifallo in latino", "Esercizi mirati, se serve", "Torna alla versione"];
@@ -39,8 +39,10 @@ export function ErrorLoop({
   };
 
   return (
-    <aside aria-labelledby={`giro-${row.n}`} className="bs-paper flex h-full flex-col gap-5 rounded-paper-lg border-2 border-accent p-6">
-      <BoxLabel id={`giro-${row.n}`}>Riga {row.n}: rivediamola</BoxLabel>
+    <Sheet as="aside" variant="photocopy" labelledBy={`giro-${row.n}`} className="flex h-full flex-col gap-5">
+      <p id={`giro-${row.n}`} className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-correction">
+        Frase {row.n}: rivediamola
+      </p>
       <p className="text-lg leading-8">
         <RichText text={row.typicalError.explanation} />
       </p>
@@ -51,7 +53,7 @@ export function ErrorLoop({
           return (
             <li key={label} className="flex items-center gap-3" aria-current={status === "current" ? "step" : undefined}>
               <StepCircle status={status} label={i + 1} size="sm" onPaper />
-              <span className={`text-base ${status === "current" ? "font-bold" : status === "todo" ? "text-ink-muted" : ""}`}>{label}</span>
+              <span className={`text-base ${status === "current" ? "font-bold" : status === "todo" ? "text-j-ink-muted" : ""}`}>{label}</span>
             </li>
           );
         })}
@@ -59,9 +61,9 @@ export function ErrorLoop({
 
       <div className="mt-auto flex flex-col gap-3 pt-2">
         {step === 0 && (
-          <button type="button" onClick={() => setStep(1)} className="bs-btn-primary self-start">
+          <Button surface="paper" onClick={() => setStep(1)} className="self-start">
             Iniziamo dal termine
-          </button>
+          </Button>
         )}
 
         {step === 1 && (
@@ -74,11 +76,11 @@ export function ErrorLoop({
               rows={3}
               value={ridillo}
               onChange={(e) => setRidillo(e.target.value)}
-              className="w-full rounded-control border-2 border-control bg-paper px-4 py-3 text-base text-ink"
+              className="w-full rounded-j-control border-2 border-j-ink/25 bg-j-photocopy px-4 py-3 text-base text-j-ink"
             />
-            <button type="button" onClick={() => setStep(2)} disabled={!ridillo.trim()} className="bs-btn-primary self-start">
+            <Button surface="paper" onClick={() => setStep(2)} disabled={!ridillo.trim()} className="self-start">
               Avanti
-            </button>
+            </Button>
           </>
         )}
 
@@ -91,16 +93,16 @@ export function ErrorLoop({
               id={`giro-rifai-${row.n}`}
               value={redo}
               onChange={(e) => setRedo(e.target.value)}
-              className="h-12 w-full rounded-control border-2 border-control bg-paper px-4 text-base text-ink"
+              className="h-12 w-full rounded-j-control border-2 border-j-ink/25 bg-j-photocopy px-4 text-base text-j-ink"
             />
             {redoWrong && (
-              <p role="status" className="text-base">
+              <p role="status" className="text-base text-j-correction">
                 Non ancora. Prova così: «{row.reference}»
               </p>
             )}
-            <button type="button" onClick={checkRedo} disabled={!redo.trim()} className="bs-btn-primary self-start">
+            <Button surface="paper" onClick={checkRedo} disabled={!redo.trim()} className="self-start">
               Controlla
-            </button>
+            </Button>
           </>
         )}
 
@@ -108,22 +110,22 @@ export function ErrorLoop({
           <>
             <p className="text-base">Ti senti sicuro? Se no, qualche esercizio sull’{row.typicalError.term} ti aiuta.</p>
             <div className="flex flex-wrap gap-3">
-              <button type="button" onClick={() => setStep(4)} className="bs-btn-primary">
+              <Button surface="paper" onClick={() => setStep(4)}>
                 Non serve
-              </button>
-              <Link href={exercisesHref} className="bs-btn-secondary h-14 px-6 text-base">
+              </Button>
+              <Button surface="paper" variant="tertiary" href={exercisesHref}>
                 Fai gli esercizi
-              </Link>
+              </Button>
             </div>
           </>
         )}
 
         {step === 4 && (
-          <button type="button" onClick={() => onDone(redo)} className="bs-btn-primary self-start">
+          <Button surface="paper" onClick={() => onDone(redo)} className="self-start">
             Torna alla versione
-          </button>
+          </Button>
         )}
       </div>
-    </aside>
+    </Sheet>
   );
 }

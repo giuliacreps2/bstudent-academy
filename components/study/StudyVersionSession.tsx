@@ -7,6 +7,7 @@ import { markStepDone, useStudyProgress, useTrackVisit } from "@/lib/study-progr
 import { VersionStepper } from "@/components/version/VersionStepper";
 import { VersionContextView } from "@/components/version/VersionContextView";
 import { VersionTranslation } from "@/components/version/VersionTranslation";
+import { Button } from "@/components/journal/Button";
 import type { StudyTopic } from "@/types/study";
 
 /**
@@ -36,18 +37,18 @@ export function StudyVersionSession({ topic }: { topic: StudyTopic }) {
       <VersionStepper current={showContext ? 0 : reviewOpen ? 2 : 1} />
       {showContext ? (
         <VersionContextView
-          context={topic.version.context}
+          version={topic.version}
           action={
-            <button
-              type="button"
+            <Button
+              surface="paper"
+              size="lg"
               onClick={() => {
                 setReadingContext(false);
                 save((p) => ({ ...p, versionContextSeen: true }));
               }}
-              className="bs-btn-primary"
             >
-              Ho capito, traduciamo
-            </button>
+              Inizia a tradurre <span aria-hidden="true">→</span>
+            </Button>
           }
         />
       ) : (
@@ -61,9 +62,9 @@ export function StudyVersionSession({ topic }: { topic: StudyTopic }) {
           onReviewChange={setReviewOpen}
           exercisesHref={studyExercisesHref(slug)}
           finish={
-            <button type="button" onClick={finish} className="bs-btn-primary">
-              Alle domande a catena
-            </button>
+            <Button surface="paper" size="lg" onClick={finish}>
+              Alle domande a catena <span aria-hidden="true">→</span>
+            </Button>
           }
         />
       )}
