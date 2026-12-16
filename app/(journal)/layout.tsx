@@ -10,6 +10,8 @@ const akt = Akt({
   subsets: ["latin", "latin-ext"],
   variable: "--font-akt-loaded",
   display: "swap",
+  // next/font non ha le metriche di Akt per il font di riserva
+  adjustFontFallback: false,
 });
 
 export default async function JournalLayout({ children }: { children: React.ReactNode }) {

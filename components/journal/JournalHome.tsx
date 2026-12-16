@@ -203,7 +203,7 @@ function NotebookCard({
           <span aria-hidden="true">{studia ? "📚 " : "🏋️ "}</span>
           {title}
         </span>
-        <span className="mt-2 text-[15px] leading-snug text-j-ink-muted">{children}</span>
+        <span className="mt-2 pr-12 text-[15px] leading-snug text-j-ink-muted">{children}</span>
         {progress && (
           <span className="mt-auto flex items-center gap-3 pt-5 text-[14px] font-bold">
             <span
@@ -296,7 +296,7 @@ export function JLessons({ lessons, title }: { lessons: HomeVideoLesson[]; title
       <JSectionTitle id="lezioni" link={{ href: "/my/study", label: "Tutte" }}>
         {title}
       </JSectionTitle>
-      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 xl:grid-cols-3">
+      <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 xl:grid-cols-4">
         {lessons.map((lesson, i) => {
           const kind = lessonKind(lesson.href);
           const label = shortTitle(lesson.title);
