@@ -132,4 +132,6 @@ export interface HomeData {
   skills: HomeSkill[];
   videoLessons: HomeVideoLesson[];
   character: HomeCharacter | null;
+  /** «La tua nota»: il promemoria dello studente in Home */
+  note: string | null;
 }

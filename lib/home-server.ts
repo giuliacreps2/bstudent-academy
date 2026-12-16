@@ -102,6 +102,9 @@ const SKILL_NAMES: Pick<HomeSkill, "name" | "emoji">[] = [
   { name: "Analisi", emoji: "🔍" },
 ];
 
+// TODO: la nota (promemoria) dal backend: testo della Home Journal approvata
+const MOCK_NOTE = "Chiedere alla prof se nella verifica c'è anche il gerundivo.";
+
 /** TODO: note (promemoria) dal backend. Per ora: una oggi e una fra due giorni, come nella tavola 06 */
 function mockNotes(today: string): Map<string, number> {
   return new Map([
@@ -241,5 +244,6 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
     ...mockSkills(first),
     videoLessons: first ? MOCK_FIRST_LESSONS : MOCK_VIDEO_LESSONS,
     character,
+    note: first ? null : MOCK_NOTE,
   };
 }
