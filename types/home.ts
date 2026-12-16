@@ -136,28 +136,3 @@ export interface HomeData {
   note: string | null;
 }
 
-/* ---------- Zaino della Home (tavola 08): il quaderno degli appunti ---------- */
-
-/** Un appunto sulle righe; ask = «Da chiedere» (evidenziatore giallo) */
-export interface BackpackNote {
-  text: string;
-  ask?: boolean;
-}
-
-/** Una lezione vista, con i suoi appunti */
-export interface BackpackLesson {
-  id: number;
-  title: string;
-  /** Già formattata, es. «12 dic» */
-  date: string;
-  thumbnailUrl: string | null;
-  href: string;
-  notes: BackpackNote[];
-}
-
-/** Una scheda del quaderno: una materia */
-export interface BackpackSubject {
-  /** Nome della materia, es. «Latino»: dà il colore della scheda e dell'evidenziatore */
-  subject: string;
-  lessons: BackpackLesson[];
-}

@@ -988,7 +988,7 @@ body {
 }
 
 /* =====================================================================
-   KIT JOURNAL — zaino della Home (tavola 08): dialog e pannelli dal basso.
+   KIT JOURNAL — zaino della Home (tavola 08): il dialog e gli oggetti che escono.
    Circa 300ms. Con prefers-reduced-motion resta solo la dissolvenza.
    ===================================================================== */
 @keyframes j-fade-in {
@@ -1002,11 +1002,6 @@ body {
     transform: translateY(32px) rotate(var(--j-tilt, 0deg));
   }
 }
-@keyframes j-sheet-in {
-  from {
-    transform: translateY(100%);
-  }
-}
 .j-dialog {
   animation: j-fade-in 300ms ease-out;
 }
@@ -1018,18 +1013,8 @@ body {
 .j-rise {
   animation: j-rise-in 300ms ease-out both;
 }
-.j-sheet {
-  animation: j-sheet-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-/* Anelli del raccoglitore sul lato sinistro del foglio */
-.j-rings {
-  background-image: radial-gradient(circle at 50% 50%, var(--j-night) 0 5px, transparent 5.5px);
-  background-size: 18px 48px;
-  background-repeat: repeat-y;
-}
 @media (prefers-reduced-motion: reduce) {
-  .j-rise,
-  .j-sheet {
+  .j-rise {
     animation: j-fade-in 300ms ease-out;
   }
 }

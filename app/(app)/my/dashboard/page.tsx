@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/api-server";
-import { getBackpackNotebook, getHomeData, parseHomePreview } from "@/lib/home-server";
+import { getHomeData, parseHomePreview } from "@/lib/home-server";
 import { EmailReminder } from "@/components/home/EmailReminder";
 import {
   JDiary,
@@ -23,7 +23,7 @@ import { JBackpack } from "@/components/journal/JournalBackpack";
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ stato?: string }> }) {
   const user = await requireUser();
   const { stato } = await searchParams;
-  const [data, notebook] = await Promise.all([getHomeData(user, parseHomePreview(stato)), getBackpackNotebook()]);
+  const data = await getHomeData(user, parseHomePreview(stato));
   const first = data.state === "first";
 
   return (
@@ -41,7 +41,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
           <div className="flex flex-col gap-5 lg:hidden">
             <JNote note={data.note} />
-            <JBackpack firstName={data.firstName} notebook={notebook} />
+            <JBackpack firstName={data.firstName} />
           </div>
 
           <section aria-labelledby="quaderno" className="flex flex-col gap-4">
@@ -61,7 +61,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <aside aria-label="La tua nota e il tuo diario" className="hidden min-w-0 flex-col gap-5 lg:flex lg:pt-3">
           <JNote note={data.note} />
-          <JBackpack firstName={data.firstName} notebook={notebook} />
+          <JBackpack firstName={data.firstName} />
           <JDiary id="diario-lato" firstName={data.firstName} skills={data.skills} />
         </aside>
       </div>
