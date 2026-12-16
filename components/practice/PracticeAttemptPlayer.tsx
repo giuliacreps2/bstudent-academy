@@ -3,7 +3,6 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircleIcon, ClockIcon, XCircleIcon } from "@heroicons/react/24/outline";
 import { errorMessage } from "@/lib/api";
 import {
   cancelPracticeSubmission,
@@ -15,7 +14,12 @@ import {
 import { resourceHref } from "@/constants/resources";
 import { startPractice } from "@/app/(app)/my/exercises/actions";
 import { AnswerField } from "@/components/missionPlay/ExercisePanel";
-import { primaryButton, secondaryButton } from "@/components/missionPlay/OutcomePanels";
+import { buttonClass } from "@/components/journal/Button";
+import { Sheet } from "@/components/journal/Sheet";
+
+// Kit Journal: l'esercizio si fa su un foglio a righe, primario notte; nessuna festa alla fine
+const primaryButton = buttonClass({ surface: "paper" });
+const secondaryButton = buttonClass({ surface: "paper", variant: "tertiary" });
 import type { Answer } from "@/types/missionPlay";
 import type { PracticeAttempt, PracticeOutcome } from "@/types/practice";
 
@@ -87,13 +91,15 @@ export function PracticeAttemptPlayer({ initial }: { initial: PracticeAttempt })
   };
 
   return (
-    <article className="rounded-lg border border-border bg-surface p-5 shadow-sm sm:p-8">
-      <p className="text-xs font-semibold uppercase tracking-wide text-brand-primary">Palestra</p>
+    <Sheet as="article" variant="lined" className="md:p-10">
+      <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-latin-ink">
+        <span aria-hidden="true">🏋️ </span>Palestra
+      </p>
       <h1 className="mt-1 text-2xl font-extrabold leading-tight sm:text-3xl">{exercise.title}</h1>
 
       <p className="mt-5 whitespace-pre-line text-lg leading-8">{exercise.prompt}</p>
       {exercise.sourceText && (
-        <blockquote className="mt-4 whitespace-pre-line rounded-md border-l-4 border-brand-primary bg-surface-blue px-4 py-3 text-lg leading-8">
+        <blockquote className="mt-4 whitespace-pre-line rounded-j-control border-l-4 border-j-latin bg-j-photocopy px-4 py-3 text-lg leading-8">
           {exercise.sourceText}
         </blockquote>
       )}
@@ -110,38 +116,40 @@ export function PracticeAttemptPlayer({ initial }: { initial: PracticeAttempt })
             disabled={!editable || busy}
           />
         ) : (
-          <p className="rounded-md bg-surface-blue px-4 py-3 text-brand-muted">
+          <p className="rounded-j-control bg-j-paper-sunk px-4 py-3 text-j-ink-muted">
             Questo esercizio non è più disponibile. Torna agli esercizi per sceglierne un altro.
           </p>
         )}
       </div>
 
       {exercise.assessmentMode === "teacher" && editable && (
-        <p className="mt-3 text-sm text-brand-muted">
+        <p className="mt-3 text-sm text-j-ink-muted">
           Questo esercizio lo corregge la docente: l&apos;esito arriva più avanti. Finché non l&apos;ha corretto
           puoi annullare l&apos;invio.
         </p>
       )}
 
       {attempt.status === "pending_review" && (
-        <p className="mt-4 flex items-start gap-2 rounded-md bg-surface-blue px-4 py-3">
-          <ClockIcon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-brand-primary" />
+        <p className="mt-4 flex items-start gap-2 rounded-j-control bg-j-paper-sunk px-4 py-3">
+          <span aria-hidden="true">⏳</span>
           Consegnato alla docente. Trovi l&apos;esito qui e in «Riprendi il tuo allenamento» quando avrà corretto.
         </p>
       )}
 
       {notice && (
-        <p role="status" className="mt-4 rounded-md bg-brand-success/10 px-4 py-3 font-semibold text-brand-success">
+        <p role="status" className="mt-4 rounded-j-control bg-j-paper-sunk px-4 py-3 font-semibold">
+          <span aria-hidden="true">✅ </span>
           {notice}
         </p>
       )}
       {error && (
-        <p role="alert" className="mt-4 rounded-md bg-brand-coral/10 px-4 py-3 font-semibold text-brand-coral">
+        <p role="alert" className="mt-4 rounded-j-control bg-j-paper-sunk px-4 py-3 font-semibold">
+          <span aria-hidden="true">⚠️ </span>
           {error}
         </p>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-j-ink/15 pt-5">
         {editable && (
           <>
             <div className="flex flex-wrap gap-2">
@@ -152,7 +160,7 @@ export function PracticeAttemptPlayer({ initial }: { initial: PracticeAttempt })
                 type="button"
                 onClick={handleLeave}
                 disabled={busy}
-                className="px-3 py-2 text-sm font-semibold text-brand-muted hover:text-foreground disabled:opacity-60"
+                className={buttonClass({ surface: "paper", variant: "tertiary", className: "text-j-ink-muted" })}
               >
                 Esci senza salvare
               </button>
@@ -187,7 +195,7 @@ export function PracticeAttemptPlayer({ initial }: { initial: PracticeAttempt })
           </>
         )}
       </div>
-    </article>
+    </Sheet>
   );
 }
 
@@ -206,24 +214,20 @@ function PracticeOutcomeView({ outcome }: { outcome: PracticeOutcome }) {
   return (
     <section
       aria-label="Esito"
-      className={`mt-6 rounded-lg border p-5 ${
-        outcome.passed ? "border-brand-success/40 bg-brand-success/5" : "border-brand-coral/40 bg-brand-coral/5"
-      }`}
+      className="mt-6 rounded-j-note bg-j-photocopy p-5 shadow-[inset_0_0_0_2px_rgba(42,33,64,0.12)]"
     >
       <p className="flex items-center gap-2 text-xl font-extrabold">
-        {outcome.passed ? (
-          <CheckCircleIcon aria-hidden="true" className="h-7 w-7 text-brand-success" />
-        ) : (
-          <XCircleIcon aria-hidden="true" className="h-7 w-7 text-brand-coral" />
-        )}
-        {outcome.passed ? "Superato!" : "Non ancora"} · {percent(outcome.percentage)}
-        <span className="text-sm font-semibold text-brand-muted">
+        <span aria-hidden="true">{outcome.passed ? "✅" : "✏️"}</span>
+        <span className={outcome.passed ? "" : "text-j-correction"}>
+          {outcome.passed ? "Superato!" : "Non ancora"} · {percent(outcome.percentage)}
+        </span>
+        <span className="text-sm font-semibold text-j-ink-muted">
           (serve almeno {percent(outcome.passingThreshold)})
         </span>
       </p>
 
       <div className="mt-4 space-y-3 text-base leading-7">
-        {outcome.feedback && <p className="rounded-md bg-surface px-4 py-3">{outcome.feedback}</p>}
+        {outcome.feedback && <p className="rounded-j-control bg-j-paper-sunk px-4 py-3">{outcome.feedback}</p>}
 
         {outcome.correctAnswers.length > 0 && (
           <div>
@@ -245,7 +249,7 @@ function PracticeOutcomeView({ outcome }: { outcome: PracticeOutcome }) {
               <>
                 {" "}
                 nelle{" "}
-                <Link href={review} className="font-semibold text-brand-primary hover:underline">
+                <Link href={review} className="font-semibold underline underline-offset-4">
                   Risorse
                 </Link>
               </>
@@ -257,24 +261,24 @@ function PracticeOutcomeView({ outcome }: { outcome: PracticeOutcome }) {
         {points > 0 && <p className="font-semibold">+{points.toLocaleString("it-IT")} punti skill</p>}
 
         {rewards?.streakLifeAwarded && (
-          <p className="font-semibold text-brand-success">Hai superato più esercizi di fila: hai guadagnato una vita!</p>
+          <p className="font-semibold">Hai superato più esercizi di fila: hai guadagnato una vita!</p>
         )}
         {rewards?.dailyChallengeLifeAwarded && (
-          <p className="font-semibold text-brand-success">Sfida del giorno completata: hai guadagnato una vita!</p>
+          <p className="font-semibold">Sfida del giorno completata: hai guadagnato una vita!</p>
         )}
         {rewards?.run && !rewards.streakLifeAwarded && rewards.run.passedInARow > 0 && (
-          <p className="text-sm text-brand-muted">
+          <p className="text-sm text-j-ink-muted">
             Esercizi superati di fila: {rewards.run.passedInARow} su {rewards.run.streakForLife} per la prossima vita.
           </p>
         )}
 
         {pause && (
-          <div className="rounded-md bg-surface-blue px-4 py-3">
+          <div className="rounded-j-control bg-j-paper-sunk px-4 py-3">
             <p>{pause.message}</p>
             {pause.subjectSlug && pause.resourceSlug && (
               <Link
                 href={resourceHref(pause.subjectSlug, pause.resourceSlug)}
-                className="mt-1 inline-block font-semibold text-brand-primary hover:underline"
+                className="mt-1 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
               >
                 Ripassa {pause.resourceTitle ?? pause.topicName ?? "la teoria"} →
               </Link>
