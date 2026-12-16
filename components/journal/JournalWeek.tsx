@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/journal/Button";
 import { useState } from "react";
-import { dayOfMonth } from "@/lib/dates";
+import { dayOfMonth, monthLabel } from "@/lib/dates";
 import { subjectColor } from "@/components/journal/subject";
 import type { WeekDay } from "@/types/home";
 
@@ -114,6 +114,13 @@ export function JWeek({ days }: { days: WeekDay[] }) {
 
   return (
     <section aria-label="La tua settimana" className="flex flex-col gap-2">
+      {/* Mese e anno correnti; il link diretto al calendario */}
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-[17px] font-extrabold text-j-on-night">{monthLabel(todayDate ?? current.date)}</p>
+        <Button href="/my/calendar" variant="tertiary" className="text-[15px] font-semibold underline underline-offset-4">
+          <span aria-hidden="true">📅 </span>Vedi il calendario <span aria-hidden="true">→</span>
+        </Button>
+      </div>
       <ol className="grid grid-cols-7 gap-1.5 md:gap-2">
         {days.map((day) => {
           const pressed = day.date === selected;
