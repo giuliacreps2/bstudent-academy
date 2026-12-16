@@ -20,7 +20,8 @@ export function VideoCard({
   label?: string;
   /** Es. «Latino · 2 min» */
   meta?: string;
-  imageUrl: string;
+  /** Fotogramma; senza, un fondo tono su tono con 🎬 (in attesa delle immagini dal catalogo) */
+  imageUrl?: string;
   /** Se il titolo sotto deve essere un titolo di sezione */
   headingLevel?: 3 | 4;
 }) {
@@ -28,12 +29,18 @@ export function VideoCard({
   return (
     <Link href={href} className="group flex flex-col gap-3 rounded-[22px]">
       <span className="relative block aspect-video w-full overflow-hidden rounded-[22px] bg-j-note-solid">
-        {/* eslint-disable-next-line @next/next/no-img-element -- fotogrammi di riferimento, poi dal catalogo */}
-        <img
-          src={imageUrl}
-          alt=""
-          className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
-        />
+        {imageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- fotogrammi di riferimento, poi dal catalogo
+          <img
+            src={imageUrl}
+            alt=""
+            className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+          />
+        ) : (
+          <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[40px]">
+            🎬
+          </span>
+        )}
         <span
           aria-hidden="true"
           className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-64px)] truncate rounded-j-tag bg-j-photocopy px-2.5 py-1 text-[13px] font-bold text-j-ink"

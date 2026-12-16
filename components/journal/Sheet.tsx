@@ -24,7 +24,7 @@ export function Sheet({
   children,
 }: {
   variant?: SheetVariant;
-  as?: "div" | "section" | "article" | "main";
+  as?: "div" | "section" | "article" | "main" | "aside" | "li";
   labelledBy?: string;
   className?: string;
   children: ReactNode;
