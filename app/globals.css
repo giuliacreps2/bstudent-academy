@@ -935,3 +935,54 @@ body {
     }
   }
 }
+
+/* =====================================================================
+   KIT JOURNAL — compatibilità con i colori chiari della landing (legacy: da togliere a fine lavoro)
+   Molti componenti dello studente nati sul tema chiaro usano --foreground, --surface, --brand-*,
+   bg-white. Dentro il guscio (.j-scene) prendono i valori del Journal:
+   - sul fondo: testo bianco, riquadri come note tono su tono, link nel blu opaco;
+   - le card bianche diventano carta (mai bianco pieno) e dentro tornano l'inchiostro;
+   - i bottoni pieni del tema chiaro diventano il primario del kit (bianco sulla notte, notte sulla carta).
+   Fuori dal layer, così vince sulle utility di Tailwind solo dentro .j-scene.
+   ===================================================================== */
+.j-scene {
+  --background: var(--j-night);
+  --foreground: var(--j-on-night);
+  --surface: var(--j-note-solid);
+  --surface-blue: var(--j-note-solid);
+  --surface-light-blue: var(--j-note-solid);
+  --border: var(--j-hairline);
+  --brand-muted: var(--j-on-night-muted);
+  --brand-primary: var(--j-tertiary);
+  --brand-primary-hover: var(--j-on-night);
+  --brand-primary-dark: var(--j-tertiary);
+}
+.j-scene :is(.bg-white, .bs-sheet, .j-on-paper) {
+  --foreground: var(--j-ink);
+  --surface: var(--j-photocopy);
+  --surface-blue: var(--j-paper-sunk);
+  --surface-light-blue: var(--j-paper-sunk);
+  --border: rgba(42, 33, 64, 0.16);
+  --brand-muted: var(--j-ink-muted);
+  --brand-primary: var(--j-night);
+  --brand-primary-hover: var(--j-night-hover);
+  --brand-primary-dark: var(--j-night);
+}
+.j-scene .bg-white {
+  background-color: var(--j-paper);
+  color: var(--j-ink);
+}
+.j-scene :is(.bg-brand-primary, .btn-primary) {
+  background-color: var(--j-on-night);
+  color: var(--j-night);
+  background-image: none;
+}
+.j-scene :is(.bg-white, .bs-sheet, .j-on-paper) :is(.bg-brand-primary, .btn-primary) {
+  background-color: var(--j-night);
+  color: var(--j-on-night);
+}
+.j-scene .btn-secondary {
+  background-color: var(--j-note-solid);
+  color: var(--j-on-night);
+  border-color: transparent;
+}
