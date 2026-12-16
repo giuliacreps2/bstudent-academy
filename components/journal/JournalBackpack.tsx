@@ -8,7 +8,8 @@ import { Note } from "@/components/journal/Note";
 
 /* =====================================================================
    Lo zaino della Home (tavola 08).
-   - Chiuso: una nota con lo zaino disegnato, il titolo, il testo e «Apri lo zaino ↗».
+   - Chiuso: una nota con lo zaino disegnato, il titolo, il testo e «Apri lo zaino →».
+     Anche il disegno dello zaino apre il dialog (solo col mouse o col dito: da tastiera c'è il bottone).
    - Aperto: dialog a tutto schermo, la Home sotto scurita e sfocata; dallo zaino escono
      il Diario e il Quaderno, che sono link: Diario → I tuoi progressi, Quaderno → il Quaderno.
    Dialog nativo (showModal): Esc e ✕ chiudono, il focus resta dentro e torna al bottone
@@ -176,14 +177,23 @@ export function JBackpack({ firstName }: { firstName: string }) {
   return (
     <>
       <Note labelId={`${id}-titolo`} className="flex items-center gap-4 md:gap-6">
-        <Backpack className="w-24 shrink-0 sm:w-28" />
+        {/* Doppione del bottone per chi tocca il disegno: fuori dal Tab e nascosto agli screen reader */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          onClick={() => setOpen(true)}
+          className="shrink-0 cursor-pointer rounded-j-control transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
+        >
+          <Backpack className="w-24 sm:w-28" />
+        </button>
         <div className="flex min-w-0 flex-col items-start gap-2">
           <h2 id={`${id}-titolo`} className="text-[20px] font-extrabold leading-tight">
             <span aria-hidden="true">🎒&nbsp;</span>Il tuo zaino
           </h2>
           <p className="text-[15px] leading-snug text-j-on-night-muted">Dentro ci sono il diario e il quaderno degli appunti.</p>
           <Button aria-haspopup="dialog" onClick={() => setOpen(true)} className="mt-1">
-            Apri lo zaino <span aria-hidden="true">↗</span>
+            Apri lo zaino <span aria-hidden="true">→</span>
           </Button>
         </div>
       </Note>
