@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import StudentScene from "@/components/theme/StudentScene";
+import { JournalShell } from "@/components/journal/JournalShell";
 import { requireUser } from "@/lib/api-server";
 
-// Missione in corso: pagina a tutto schermo, senza menu laterale, per concentrarsi sulla lettura e
-// sull'esercizio. Sfondo scelto dallo studente; il testo da leggere sta sul foglio chiaro (.bs-sheet).
+// Svolgimento in corso: pagina a tutto schermo, senza navigazione, per concentrarsi sulla lettura e
+// sull'esercizio. Guscio del kit «Journal» (fondo notte); il testo da leggere sta sul foglio chiaro.
 // Le preferenze di Accessibilità valgono già dal layout root.
 export default async function PlayLayout({ children }: { children: ReactNode }) {
   await requireUser();
-  return <StudentScene>{children}</StudentScene>;
+  return <JournalShell nav={false}>{children}</JournalShell>;
 }

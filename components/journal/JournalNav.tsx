@@ -6,18 +6,25 @@ import { useEffect, useRef, useState } from "react";
 import { logout } from "@/lib/auth";
 
 /* =====================================================================
-   Navigazione del kit «Journal» (prova sulla sola Home, 16/12/2026).
+   Navigazione del kit «Journal»: guscio comune dell'area studente (components/journal/JournalShell).
    Home · Palestra · Studia (al centro) · Quaderno · Io, con le emoji come icone
    e sempre l'etichetta. Sul telefono è la barra in basso; da 768px una striscia
    a sinistra con le stesse voci. «Io» apre: progressi, personaggio, impostazioni,
    Admin (solo ADMIN) ed Esci.
    ===================================================================== */
 
-type Item = { label: string; emoji: string; href: string; match?: string[] };
+type Item = { label: string; emoji: string; href: string; match?: string[]; exclude?: string[] };
 
-const HOME: Item = { label: "Home", emoji: "🏠", href: "/my/dashboard" };
-const GYM: Item = { label: "Palestra", emoji: "🏋️", href: "/my/exercises" };
-const STUDY: Item = { label: "Studia", emoji: "📚", href: "/my/study" };
+// «Che cosa ha ripetuto di più la prof?» si apre dalla Home: resta attiva la Home
+const HOME: Item = { label: "Home", emoji: "🏠", href: "/my/dashboard", match: ["/my/dashboard", "/my/study/last-topic"] };
+const GYM: Item = { label: "Palestra", emoji: "🏋️", href: "/my/exercises", match: ["/my/exercises"] };
+const STUDY: Item = {
+  label: "Studia",
+  emoji: "📚",
+  href: "/my/study",
+  match: ["/my/study", "/my/lessons", "/my/courses", "/my/missions"],
+  exclude: ["/my/study/last-topic"],
+};
 const NOTEBOOK: Item = { label: "Quaderno", emoji: "📓", href: "/my/notebook" };
 const ITEMS: Item[] = [HOME, GYM, STUDY, NOTEBOOK];
 
@@ -25,6 +32,7 @@ const ME_LINKS = [
   { label: "I miei progressi", emoji: "📈", href: "/my/progress" },
   { label: "Il mio personaggio", emoji: "✨", href: "/my/character" },
   { label: "Impostazioni", emoji: "⚙️", href: "/my/account" },
+  { label: "Calendario", emoji: "📅", href: "/my/calendar" },
 ];
 
 const under = (pathname: string, p: string) => pathname === p || pathname.startsWith(`${p}/`);
@@ -144,7 +152,8 @@ function MeMenu({ pathname, showAdminLink, side }: { pathname: string; showAdmin
 
 export default function JournalNav({ showAdminLink = false }: { showAdminLink?: boolean }) {
   const pathname = usePathname();
-  const isActive = (item: Item) => under(pathname, item.href);
+  const isActive = (item: Item) =>
+    (item.match ?? [item.href]).some((p) => under(pathname, p)) && !(item.exclude ?? []).some((p) => under(pathname, p));
 
   return (
     <>
