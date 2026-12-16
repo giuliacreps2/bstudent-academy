@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/api-server";
-import { getHomeData, parseHomePreview } from "@/lib/home-server";
+import { getBackpackNotebook, getHomeData, parseHomePreview } from "@/lib/home-server";
 import { EmailReminder } from "@/components/home/EmailReminder";
 import {
   JDiary,
@@ -12,17 +12,18 @@ import {
   JStudyCard,
 } from "@/components/journal/JournalHome";
 import { JWeek } from "@/components/journal/JournalWeek";
+import { JBackpack } from "@/components/journal/JournalBackpack";
 
 // Home dello studente, kit «Journal» (tavola 06 approvata: docs/kit-journal/tavole/06-home-completa.png).
 // Stessi dati della Home «Notte» (lib/home-server, in parte finti). In sviluppo ?stato=primo|torna mostra lo stato voluto.
 // Telefono e tablet verticale: una colonna (post-it, nota, quaderno, diario, lezioni).
 // Da 1024px: a sinistra post-it e quaderno, a destra nota e diario; sotto le lezioni.
-// Nota e diario compaiono in due punti: uno solo è visibile per volta (lg:hidden / hidden lg:flex).
+// Lo zaino (tavola 08) sta subito dopo la nota. Nota, zaino e diario compaiono in due punti: uno solo è visibile per volta (lg:hidden / hidden lg:flex).
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ stato?: string }> }) {
   const user = await requireUser();
   const { stato } = await searchParams;
-  const data = await getHomeData(user, parseHomePreview(stato));
+  const [data, notebook] = await Promise.all([getHomeData(user, parseHomePreview(stato)), getBackpackNotebook()]);
   const first = data.state === "first";
 
   return (
@@ -38,8 +39,9 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <div className="flex min-w-0 flex-col gap-8">
           {data.review && <JPostit review={data.review} />}
 
-          <div className="lg:hidden">
+          <div className="flex flex-col gap-5 lg:hidden">
             <JNote note={data.note} />
+            <JBackpack firstName={data.firstName} notebook={notebook} />
           </div>
 
           <section aria-labelledby="quaderno" className="flex flex-col gap-4">
@@ -59,6 +61,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <aside aria-label="La tua nota e il tuo diario" className="hidden min-w-0 flex-col gap-5 lg:flex lg:pt-3">
           <JNote note={data.note} />
+          <JBackpack firstName={data.firstName} notebook={notebook} />
           <JDiary id="diario-lato" firstName={data.firstName} skills={data.skills} />
         </aside>
       </div>

@@ -4,6 +4,8 @@ import { HOME_LINKS } from "@/lib/home-links";
 import type { LoggedUser } from "@/types/auth";
 import type { CurrentMission } from "@/types/courses";
 import type { StudyTime } from "@/types/progress";
+import type { NotebookData } from "@/types/notebookData";
+import type { BackpackSubject } from "@/types/home";
 import type {
   DayTask,
   HomeCharacter,
@@ -246,4 +248,74 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
     character,
     note: first ? null : MOCK_NOTE,
   };
+}
+
+/* ---------- Zaino: il quaderno degli appunti (tavola 08) ---------- */
+
+// Le tre schede del quaderno nell'ordine della tavola. Italiano non c'è ancora nel backend.
+const BACKPACK_SUBJECTS = ["Latino", "Greco", "Italiano"];
+
+// Mock finché /student/notebook non manda il testo degli appunti (oggi c'è solo hasNote).
+// TODO (backend): testo degli appunti e miniatura del video nel Quaderno.
+const MOCK_BACKPACK: BackpackSubject[] = [
+  {
+    subject: "Latino",
+    lessons: [
+      {
+        id: 101,
+        title: "Ablativo assoluto",
+        date: "14 dic",
+        thumbnailUrl: "/journal/t1.jpg",
+        href: "/my/lessons/101",
+        notes: [
+          { text: "Nome + participio in ablativo, staccati dal resto della frase." },
+          { text: "Si traduce con quando, poiché, dopo che." },
+          { text: "Va bene anche «essendo»? Chiedere alla prof.", ask: true },
+        ],
+      },
+      {
+        id: 102,
+        title: "Il participio perfetto",
+        date: "11 dic",
+        thumbnailUrl: "/journal/t2.jpg",
+        href: "/my/lessons/102",
+        notes: [{ text: "Paradigma: la quarta voce dà il participio (captum → captus)." }],
+      },
+    ],
+  },
+  {
+    subject: "Greco",
+    lessons: [
+      {
+        id: 201,
+        title: "L'aoristo",
+        date: "9 dic",
+        thumbnailUrl: "/journal/t3.jpg",
+        href: "/my/lessons/201",
+        notes: [{ text: "Aspetto puntuale: l'azione vista come un punto, non il tempo." }],
+      },
+    ],
+  },
+  { subject: "Italiano", lessons: [] },
+];
+
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short" }).format(new Date(iso)).replace(".", "");
+
+/** Dati del quaderno per lo zaino: le lezioni viste dal Quaderno; gli appunti restano finti finché il backend non li manda */
+export async function getBackpackNotebook(): Promise<BackpackSubject[]> {
+  const data = await serverApi<NotebookData>("/student/notebook").catch(() => null);
+  if (!data || data.subjects.every((s) => s.items.length === 0)) return MOCK_BACKPACK;
+  const bySubject = new Map(data.subjects.map((s) => [s.subjectName, s.items]));
+  return BACKPACK_SUBJECTS.map((subject) => ({
+    subject,
+    lessons: (bySubject.get(subject) ?? []).map((item) => ({
+      id: item.lessonId,
+      title: item.title,
+      date: shortDate(item.acquiredAt),
+      thumbnailUrl: null,
+      href: `/my/lessons/${item.lessonId}`,
+      notes: [],
+    })),
+  }));
 }
