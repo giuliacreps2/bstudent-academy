@@ -299,7 +299,7 @@ function NotebookPanel({ subjects, baseId }: { subjects: BackpackSubject[]; base
               onClick={() => setActive(i)}
               onKeyDown={onKeyDown}
               className={`min-h-11 rounded-t-j-tag px-4 text-[15px] text-j-ink ${
-                selected ? "font-extrabold shadow-[inset_0_-3px_0_var(--j-ink)]" : "font-semibold opacity-80 hover:opacity-100"
+                selected ? "font-extrabold shadow-[inset_0_-3px_0_var(--j-ink)]" : "font-semibold hover:shadow-[inset_0_-2px_0_var(--j-ink-muted)]"
               }`}
               style={{ background: subjectColor(s.subject) }}
             >
