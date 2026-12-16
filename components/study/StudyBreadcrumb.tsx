@@ -28,7 +28,7 @@ export function StudyBreadcrumb({ items, tail }: { items: { label: string; href?
 /** Etichetta dei riquadri, es. «COME LO STUDIAMO» */
 export function BoxLabel({ children, id, onScene = false }: { children: React.ReactNode; id?: string; onScene?: boolean }) {
   return (
-    <p id={id} className={`text-xs font-bold uppercase tracking-[0.08em] ${onScene ? "text-on-scene-muted" : "text-ink-muted"}`}>
+    <p id={id} className={`text-xs font-bold uppercase tracking-[0.08em] ${onScene ? "text-j-on-night-muted" : "text-j-ink-muted"}`}>
       {children}
     </p>
   );

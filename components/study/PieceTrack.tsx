@@ -13,7 +13,7 @@ export function BookPageNote({ slug }: { slug: string }) {
   const [progress] = useStudyProgress(slug);
   const page = progress?.bookPage.trim();
   return (
-    <p className="text-base text-on-scene-muted">
+    <p className="text-base text-j-on-night-muted">
       Sul tuo libro: {page ? `pag. ${page}, ` : ""}la pagina che hai segnato prima
     </p>
   );

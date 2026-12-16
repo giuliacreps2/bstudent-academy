@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { markStepDone, useStudyProgress } from "@/lib/study-progress";
 import { BoxLabel } from "@/components/study/StudyBreadcrumb";
 import { RichText } from "@/components/study/RichText";
+import { Button } from "@/components/journal/Button";
+import { Sheet } from "@/components/journal/Sheet";
 import type { Ridillo, StudyStepKey } from "@/types/study";
 
 /**
@@ -41,9 +43,9 @@ export function RidilloCard({
   };
 
   return (
-    <aside aria-labelledby={`ridillo-${piece}`} className="bs-paper flex h-full flex-col gap-5 rounded-paper-lg border-2 border-ink p-6">
+    <Sheet as="aside" variant="lined" labelledBy={`ridillo-${piece}`} className="flex h-full flex-col gap-5">
       <BoxLabel id={`ridillo-${piece}`}>Ridillo con parole tue</BoxLabel>
-      <p className="text-base text-ink-muted">{ridillo.intro}</p>
+      <p className="text-base text-j-ink-muted">{ridillo.intro}</p>
 
       <div className="flex flex-col gap-2">
         {ridillo.keywords && (
@@ -57,7 +59,7 @@ export function RidilloCard({
           rows={5}
           value={saved.text}
           onChange={(e) => update({ text: e.target.value })}
-          className="w-full rounded-control border-2 border-control bg-paper px-4 py-3 text-base leading-7 text-ink"
+          className="w-full rounded-j-control border-2 border-j-ink/25 bg-j-photocopy px-4 py-3 text-base leading-7 text-j-ink"
         />
       </div>
 
@@ -72,7 +74,7 @@ export function RidilloCard({
                   type="checkbox"
                   checked={checked}
                   onChange={() => update({ checked: checked ? saved.checked.filter((w) => w !== word) : [...saved.checked, word] })}
-                  className="size-5 accent-[var(--text-accent)]"
+                  className="size-5 accent-[var(--j-night)]"
                 />
                 {word}
               </label>
@@ -83,16 +85,11 @@ export function RidilloCard({
 
       {ridillo.model && (
         <div className="flex flex-col gap-3">
-          <button
-            type="button"
-            aria-expanded={showModel}
-            onClick={() => setShowModel((v) => !v)}
-            className="bs-btn-secondary h-14 w-full justify-start text-base"
-          >
+          <Button surface="paper" variant="tertiary" aria-expanded={showModel} onClick={() => setShowModel((v) => !v)} className="justify-start">
             Confronta con la risposta modello
-          </button>
+          </Button>
           {showModel && (
-            <p className="rounded-row bg-paper-sunk px-4 py-3 text-base leading-7">
+            <p className="rounded-j-control bg-j-paper-sunk px-4 py-3 text-base leading-7">
               <RichText text={ridillo.model} />
             </p>
           )}
@@ -100,10 +97,10 @@ export function RidilloCard({
       )}
 
       <div className="mt-auto pt-4">
-        <button type="button" onClick={next} className="bs-btn-primary">
+        <Button surface="paper" size="lg" block onClick={next}>
           {nextLabel}
-        </button>
+        </Button>
       </div>
-    </aside>
+    </Sheet>
   );
 }
