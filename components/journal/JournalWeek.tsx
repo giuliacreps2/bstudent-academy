@@ -82,7 +82,7 @@ function DayDetails({ day }: { day: WeekDay }) {
       role="region"
       aria-live="polite"
       aria-label={`Dettagli di ${day.name} ${dayOfMonth(day.date)}`}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-j-note bg-j-note py-2 pl-4 pr-2 text-[14px] text-j-on-night"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-j-note bg-j-note py-2 pl-4 pr-2 text-[15px] text-j-on-night"
     >
       <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-on-night-muted">
         {day.short} {dayOfMonth(day.date)}
@@ -92,8 +92,15 @@ function DayDetails({ day }: { day: WeekDay }) {
       ) : (
         <span className="text-j-on-night-muted">Niente in programma</span>
       )}
+      {/* TODO: non c'è ancora una pagina per gestire gli impegni: il link va al calendario, la più vicina */}
       <Button href={`/my/calendar?giorno=${day.date}`} variant="tertiary" className="ml-auto text-[14px] font-semibold underline underline-offset-4">
-        {day.isToday ? "Cambia gli impegni" : "Apri nel calendario"}
+        {day.isToday ? (
+          <>
+            <span aria-hidden="true">✏️ </span>Cambia gli impegni
+          </>
+        ) : (
+          "Apri nel calendario"
+        )}
       </Button>
     </div>
   );
@@ -120,7 +127,7 @@ export function JWeek({ days }: { days: WeekDay[] }) {
                 onClick={() => setSelected(day.date)}
                 className={`flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-[16px] py-2 md:min-h-[72px] ${
                   day.isToday
-                    ? "bg-white text-j-ink"
+                    ? "bg-j-photocopy text-j-ink"
                     : pressed
                       ? "bg-j-note-solid text-j-on-night ring-2 ring-inset ring-j-on-night-muted"
                       : "bg-j-note text-j-on-night hover:bg-j-note-solid"
