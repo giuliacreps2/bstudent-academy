@@ -709,6 +709,21 @@ body {
     opacity: 0.92;
   }
 
+  /* Adesivi: emoji con il bordo bianco */
+  .j-sticker {
+    filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff)
+      drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  }
+
+  /* Card che si toccano tutte: il focus del link principale disegna il contorno sulla card */
+  .j-scene .j-card .j-card-main:focus-visible {
+    outline: none;
+  }
+  .j-card:has(.j-card-main:focus-visible) .j-squircle {
+    outline: 3px solid var(--j-on-night);
+    outline-offset: 3px;
+  }
+
   /* Focus da tastiera: bianco sul fondo, notte sulla carta */
   .j-scene :focus-visible {
     outline: 3px solid var(--j-on-night);
