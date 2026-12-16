@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Button } from "@/components/journal/Button";
 import { useState } from "react";
 import { dayOfMonth } from "@/lib/dates";
 import { subjectColor } from "@/components/journal/subject";
@@ -92,12 +92,9 @@ function DayDetails({ day }: { day: WeekDay }) {
       ) : (
         <span className="text-j-on-night-muted">Niente in programma</span>
       )}
-      <Link
-        href={`/my/calendar?giorno=${day.date}`}
-        className="ml-auto inline-flex min-h-11 items-center rounded-[12px] px-2 text-[14px] font-semibold text-j-tertiary underline underline-offset-4 hover:text-j-on-night"
-      >
+      <Button href={`/my/calendar?giorno=${day.date}`} variant="tertiary" className="ml-auto text-[14px] font-semibold underline underline-offset-4">
         {day.isToday ? "Cambia gli impegni" : "Apri nel calendario"}
-      </Link>
+      </Button>
     </div>
   );
 }

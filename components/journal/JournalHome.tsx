@@ -1,6 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Button } from "@/components/journal/Button";
+import { Highlight } from "@/components/journal/Highlight";
 import { JSearch } from "@/components/journal/JournalSearch";
+import { Note } from "@/components/journal/Note";
+import { PostIt } from "@/components/journal/PostIt";
 import { subjectColor, subjectOutline } from "@/components/journal/subject";
 import type { HomeDailyExercise, HomeReview, HomeRhythm, HomeSkill, HomeStudyResume, HomeVideoLesson } from "@/types/home";
 
@@ -83,9 +87,7 @@ function SessionDetail({ detail, subject }: { detail: string; subject: string })
       Oggi traduci le{" "}
       {match ? (
         <>
-          <mark className="rounded-[4px] px-1 text-j-ink" style={{ background: subjectColor(subject) }}>
-            {match[1]}
-          </mark>
+          <Highlight subject={subject}>{match[1]}</Highlight>
           {match[2]}
         </>
       ) : (
@@ -100,39 +102,34 @@ export function JPostit({ review }: { review: HomeReview }) {
   const n = Number(review.todaySession.label.match(/\d+/)?.[0] ?? 1);
   const time = review.todaySession.detail.split(" · ")[1];
   return (
-    <section aria-labelledby="urgenza" className="relative pt-3">
-      <span aria-hidden="true" className="j-washi absolute left-1/2 top-0 z-10 h-7 w-28 -translate-x-1/2 -rotate-2 rounded-[2px]" />
-      <div className="j-on-paper -rotate-[1.2deg] rounded-[6px_6px_22px_6px] bg-j-postit px-6 pb-6 pt-7 text-j-ink shadow-[0_14px_30px_rgba(0,0,0,0.35)] md:px-8">
-        <Eyebrow className="text-j-ink">
+    <PostIt
+      labelledBy="urgenza"
+      label={
+        <>
           <span aria-hidden="true">📌 </span>
           {review.dueLabel} · {review.kind}
-        </Eyebrow>
-        <h2 id="urgenza" className="mt-2 text-[28px] font-extrabold leading-tight md:text-[32px]">
-          {review.topic}
-        </h2>
-        <div className="mt-2">
-          <SessionDetail detail={review.todaySession.detail} subject={review.subject} />
-        </div>
-        <p className="mt-3 text-[15px] font-semibold text-j-ink-muted">
-          {review.subject} · sessione {n}
-          {time ? ` · ${time}` : ""}
-        </p>
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
-          <Link
-            href={review.todaySession.href}
-            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-j-pill bg-j-night px-7 text-[17px] font-bold text-j-on-night hover:bg-[#2a2140] sm:min-w-64"
-          >
-            Inizia la sessione {n} <span aria-hidden="true">→</span>
-          </Link>
-          <Link
-            href={review.planHref}
-            className="inline-flex min-h-11 items-center justify-center font-semibold text-j-ink underline underline-offset-4"
-          >
-            I prossimi giorni
-          </Link>
-        </div>
+        </>
+      }
+    >
+      <h2 id="urgenza" className="text-[28px] font-extrabold leading-tight md:text-[32px]">
+        {review.topic}
+      </h2>
+      <div className="mt-2">
+        <SessionDetail detail={review.todaySession.detail} subject={review.subject} />
       </div>
-    </section>
+      <p className="mt-3 text-[15px] font-semibold text-j-ink-muted">
+        {review.subject} · sessione {n}
+        {time ? ` · ${time}` : ""}
+      </p>
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
+        <Button href={review.todaySession.href} surface="paper" size="lg" className="sm:min-w-64">
+          Inizia la sessione {n} <span aria-hidden="true">→</span>
+        </Button>
+        <Button href={review.planHref} surface="paper" variant="tertiary" className="font-semibold">
+          I prossimi giorni
+        </Button>
+      </div>
+    </PostIt>
   );
 }
 
@@ -267,19 +264,18 @@ export function JGymCard({ exercise }: { exercise: HomeDailyExercise | null }) {
 
 export function JNote({ note }: { note: string | null }) {
   return (
-    <section aria-label="La tua nota" className="flex items-start justify-between gap-4 rounded-j-note bg-j-note px-6 py-5">
-      <div className="min-w-0">
-        <Eyebrow className="text-j-on-night-muted">La tua nota</Eyebrow>
-        <p className="mt-2 text-[17px] leading-snug text-j-on-night">{note ?? "Scrivi qui quello che non vuoi dimenticare."}</p>
-      </div>
-      <Link
-        href="/my/notebook"
-        className="-mt-2 inline-flex min-h-11 shrink-0 items-center text-[15px] font-semibold text-j-tertiary underline underline-offset-4 hover:text-j-on-night"
-      >
-        {note ? "Modifica" : "Scrivi"}
-        <span className="sr-only"> la nota</span>
-      </Link>
-    </section>
+    <Note
+      label="La tua nota"
+      labelId="nota-titolo"
+      action={
+        <Button href="/my/notebook" variant="tertiary" className="font-semibold underline underline-offset-4">
+          {note ? "Modifica" : "Scrivi"}
+          <span className="sr-only"> la nota</span>
+        </Button>
+      }
+    >
+      <p className="text-[17px] leading-snug">{note ?? "Scrivi qui quello che non vuoi dimenticare."}</p>
+    </Note>
   );
 }
 
