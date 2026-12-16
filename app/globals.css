@@ -586,3 +586,136 @@ body {
     @apply relative opacity-70 cursor-not-allowed grayscale-[0.35];
   }
 }
+
+/* =====================================================================
+   KIT JOURNAL — prova sulla sola Home dello studente (16/12/2026)
+   Fonte: docs/kit-journal (README delle tavole e journal-tokens.css).
+   Prefisso --j-: convivono con i token di «BStudent Notte», che restano.
+   ===================================================================== */
+:root {
+  /* struttura */
+  --j-night: #17112d;
+  --j-sky: #3a2470;
+  --j-note: rgba(255, 255, 255, 0.08);
+  --j-note-solid: #2a2442;
+  --j-on-night: #ffffff;
+  --j-on-night-muted: #c9bfe6;
+  --j-tertiary: #a9b3e0;
+  --j-warm-white: #fff6e8;
+
+  /* carta */
+  --j-paper: #f5f0e5;
+  --j-photocopy: #fbf8f1;
+  --j-ink: #2a2140;
+  --j-ink-muted: #5a5070;
+  --j-rule: rgba(90, 110, 170, 0.18);
+  --j-margin: rgba(214, 96, 120, 0.45);
+  --j-help: #2350b8;
+  --j-correction: #c2362f;
+
+  /* accenti */
+  --j-postit: #f7e9a9;
+  --j-lavender: #dccdf2;
+  --j-latin: #bfe6f7;
+  --j-greek: #bdebd3;
+  --j-italian: #f1b9d2;
+  --j-studia: #f8e4ee;
+  --j-palestra: #dfebf7;
+
+  /* forme */
+  --j-radius-card: 44px;
+  --j-radius-note: 22px;
+  --j-radius-pill: 999px;
+}
+
+@theme inline {
+  --color-j-night: var(--j-night);
+  --color-j-sky: var(--j-sky);
+  --color-j-note: var(--j-note);
+  --color-j-note-solid: var(--j-note-solid);
+  --color-j-on-night: var(--j-on-night);
+  --color-j-on-night-muted: var(--j-on-night-muted);
+  --color-j-tertiary: var(--j-tertiary);
+  --color-j-warm-white: var(--j-warm-white);
+  --color-j-paper: var(--j-paper);
+  --color-j-photocopy: var(--j-photocopy);
+  --color-j-ink: var(--j-ink);
+  --color-j-ink-muted: var(--j-ink-muted);
+  --color-j-rule: var(--j-rule);
+  --color-j-margin: var(--j-margin);
+  --color-j-help: var(--j-help);
+  --color-j-correction: var(--j-correction);
+  --color-j-postit: var(--j-postit);
+  --color-j-lavender: var(--j-lavender);
+  --color-j-latin: var(--j-latin);
+  --color-j-greek: var(--j-greek);
+  --color-j-italian: var(--j-italian);
+  --color-j-studia: var(--j-studia);
+  --color-j-palestra: var(--j-palestra);
+
+  --radius-j-card: var(--j-radius-card);
+  --radius-j-note: var(--j-radius-note);
+  --radius-j-pill: var(--j-radius-pill);
+
+  --font-akt: var(--font-akt-loaded, system-ui, sans-serif);
+}
+
+@layer components {
+  /* Fondo: la Notte con il cielo viola in alto (niente gradienti su bottoni e barre) */
+  .j-scene {
+    background-color: var(--j-night);
+    background-image: radial-gradient(120% 420px at 50% -60px, var(--j-sky) 0%, transparent 100%);
+    background-repeat: no-repeat;
+    color: var(--j-on-night);
+    font-family: var(--font-akt-loaded), system-ui, sans-serif;
+  }
+  /* Le preferenze di lettura vincono sul font del kit */
+  html[data-reading-font="high-readability"] .j-scene,
+  html[data-reading-font="dyslexia"] .j-scene {
+    font-family: inherit;
+  }
+
+  /* Squircle dove il browser lo supporta */
+  .j-squircle {
+    border-radius: var(--j-radius-card);
+  }
+  @supports (corner-shape: squircle) {
+    .j-squircle {
+      corner-shape: squircle;
+    }
+  }
+
+  /* Trame di quaderno */
+  .j-lines {
+    background-image:
+      linear-gradient(to right, transparent 27px, var(--j-margin) 27px, var(--j-margin) 29px, transparent 29px),
+      repeating-linear-gradient(to bottom, transparent 0 27px, var(--j-rule) 27px 28px);
+  }
+  .j-grid {
+    background-image:
+      linear-gradient(to right, transparent 27px, var(--j-margin) 27px, var(--j-margin) 29px, transparent 29px),
+      repeating-linear-gradient(to bottom, transparent 0 19px, var(--j-rule) 19px 20px),
+      repeating-linear-gradient(to right, transparent 0 19px, var(--j-rule) 19px 20px);
+  }
+
+  /* Washi tape: solo decorazione */
+  .j-washi {
+    background-color: var(--j-lavender);
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(241, 185, 210, 0.75) 0 6px,
+      transparent 6px 12px
+    );
+    opacity: 0.92;
+  }
+
+  /* Focus da tastiera: bianco sul fondo, notte sulla carta */
+  .j-scene :focus-visible {
+    outline: 3px solid var(--j-on-night);
+    outline-offset: 3px;
+  }
+  /* Dentro la carta il contorno cade sulla carta: notte. La card intera resta col contorno bianco (cade sul fondo). */
+  .j-scene .j-on-paper :focus-visible {
+    outline-color: var(--j-night);
+  }
+}

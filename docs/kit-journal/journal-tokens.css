@@ -1,0 +1,36 @@
+/* Kit Journal · token proposti (16/12/2026). Riferimento, da integrare in app/globals.css. */
+:root {
+  /* struttura */
+  --j-night: #17112D;          /* fondo, primario sulla carta */
+  --j-sky: #3A2470;            /* cielo in alto (tema viola) */
+  --j-note: rgba(255,255,255,.08);  /* note tono su tono, secondario sul fondo */
+  --j-note-solid: #2A2442;
+  --j-on-night: #FFFFFF;
+  --j-on-night-muted: #C9BFE6;
+  --j-tertiary: #A9B3E0;       /* terziario, solo testo */
+  --j-warm-white: #FFF6E8;     /* barre delle skill */
+
+  /* carta */
+  --j-paper: #F5F0E5;          /* fogli grandi, pagine di quaderno */
+  --j-photocopy: #FBF8F1;      /* testi da leggere */
+  --j-ink: #2A2140;            /* testo sulla carta */
+  --j-ink-muted: #5A5070;
+  --j-rule: rgba(90,110,170,.18);   /* righe del quaderno */
+  --j-margin: rgba(214,96,120,.45); /* margine rosso */
+  --j-help: #2350B8;           /* inchiostro dell'aiuto */
+  --j-correction: #C2362F;     /* solo correzione a fine sessione */
+
+  /* accenti */
+  --j-postit: #F7E9A9;         /* cose importanti: urgenze, ripasso, capitoli */
+  --j-lavender: #DCCDF2;       /* washi, decorazioni */
+  --j-latin: #BFE6F7;
+  --j-greek: #BDEBD3;
+  --j-italian: #F1B9D2;
+  --j-studia: #F8E4EE;         /* carta di Studia (rosa) */
+  --j-palestra: #DFEBF7;       /* carta di Palestra (azzurra) */
+
+  /* forme */
+  --j-radius-card: 44px;       /* squircle: corner-shape: squircle dove supportato */
+  --j-radius-note: 22px;
+  --j-radius-pill: 999px;
+}
