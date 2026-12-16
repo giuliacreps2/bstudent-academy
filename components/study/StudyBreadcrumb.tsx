@@ -7,12 +7,12 @@ import { Fragment } from "react";
  */
 export function StudyBreadcrumb({ items, tail }: { items: { label: string; href?: string }[]; tail?: string }) {
   return (
-    <nav aria-label="Dove sei" className="text-sm text-on-scene-muted">
+    <nav aria-label="Dove sei" className="text-[15px] text-j-on-night-muted">
       {items.map((item, i) => (
         <Fragment key={i}>
           {i > 0 && <span aria-hidden="true"> › </span>}
           {item.href ? (
-            <Link href={item.href} className="hover:text-on-scene hover:underline">
+            <Link href={item.href} className="inline-flex min-h-11 items-center underline-offset-4 hover:text-j-on-night hover:underline">
               {item.label}
             </Link>
           ) : (
