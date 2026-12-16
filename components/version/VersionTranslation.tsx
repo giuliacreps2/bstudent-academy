@@ -68,6 +68,8 @@ export function VersionTranslation({
 }) {
   const [states, setStates] = useState<Record<number, RowState | undefined>>({});
   const [focused, setFocused] = useState<number | null>(null);
+  // Righe su cui l'aiuto è stato aperto toccandole: resta finché la riga è vuota
+  const [helpOpen, setHelpOpen] = useState<number[]>([]);
   const [reviewing, setReviewing] = useState<number | null>(null);
 
   const stateOf = (n: number): RowState | null => (rightRows.includes(n) ? "right" : (states[n] ?? null));
@@ -136,7 +138,7 @@ export function VersionTranslation({
             {version.rows.map((row) => {
               const state = stateOf(row.n);
               const text = answers[row.n] ?? "";
-              const showHelp = focused === row.n && !text.trim() && row.help && state !== "right";
+              const showHelp = helpOpen.includes(row.n) && !text.trim() && row.help && state !== "right";
               return (
                 <li key={row.n} className="flex flex-col">
                   <p className={`${LATIN_CLASS} text-[19px] leading-9`} lang="la">
@@ -148,7 +150,10 @@ export function VersionTranslation({
                       aria-label={`Traduzione della frase ${row.n}`}
                       aria-describedby={showHelp ? `aiuto-${row.n}` : state ? `correzione-${row.n}` : undefined}
                       value={text}
-                      onFocus={() => setFocused(row.n)}
+                      onFocus={() => {
+                        setFocused(row.n);
+                        setHelpOpen((h) => (h.includes(row.n) ? h : [...h, row.n]));
+                      }}
                       onChange={(e) => {
                         onAnswer(row.n, e.target.value);
                         if (state === "retry") setStates((s) => ({ ...s, [row.n]: undefined }));
