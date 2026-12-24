@@ -47,7 +47,7 @@ export interface HomeRhythm {
 export interface HomeReview {
   /** «Domani», «Giovedì» */
   dueLabel: string;
-  /** «compito in classe», «interrogazione» */
+  /** «verifica», «interrogazione» */
   kind: string;
   subject: string;
   /** L'argomento: «Ablativo assoluto» */
@@ -61,6 +61,8 @@ export interface HomeReview {
   };
   /** Riepilogo del Ripasso: «I prossimi giorni» */
   planHref: string;
+  /** L'evento nel Calendario: lì si scrive la nota */
+  eventHref: string;
 }
 
 /** Studia: l'argomento in corso, che si studia in 4 pezzi */
@@ -77,6 +79,26 @@ export interface HomeStudyResume {
 /** Esercizio del giorno, sull'argomento in cui molti cadono */
 export interface HomeDailyExercise {
   topic: string;
+  href: string;
+}
+
+/** Serie: la stagione in corso, a episodi */
+export interface HomeSeries {
+  /** Titolo della stagione: «Battaglie» */
+  title: string;
+  /** Il prossimo episodio da vedere, da 1 */
+  episode: number;
+  totalEpisodes: number;
+  /** Una riga che fa venire voglia di continuare */
+  teaser: string;
+  href: string;
+}
+
+/** «Consiglio di oggi»: solo quando non c'è una verifica in arrivo */
+export interface HomeTip {
+  text: string;
+  /** Testo del bottone: «Vai a Studia» */
+  cta: string;
   href: string;
 }
 
@@ -127,12 +149,15 @@ export interface HomeData {
   agenda: WeekDay[];
   review: HomeReview | null;
   studyResume: HomeStudyResume | null;
-  dailyExercise: HomeDailyExercise | null;
+  /** null finché non ha visto il primo episodio */
+  series: HomeSeries | null;
+  /** null se c'è una verifica: comanda il post-it */
+  tip: HomeTip | null;
   subjectLevel: HomeSubjectLevel;
   skills: HomeSkill[];
   videoLessons: HomeVideoLesson[];
   character: HomeCharacter | null;
-  /** «La tua nota»: il promemoria dello studente in Home */
+  /** Nota della prossima verifica o interrogazione (argomenti e cosa ha detto la prof). null: ancora da scrivere */
   note: string | null;
 }
 

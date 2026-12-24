@@ -6,5 +6,9 @@ import { isAdmin, requireUser } from "@/lib/api-server";
 // TODO: gli account solo genitore (senza studentId) avranno un'area dedicata
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  return <JournalShell showAdminLink={isAdmin(user)}>{children}</JournalShell>;
+  return (
+    <JournalShell firstName={user.firstName ?? user.username ?? ""} showAdminLink={isAdmin(user)}>
+      {children}
+    </JournalShell>
+  );
 }

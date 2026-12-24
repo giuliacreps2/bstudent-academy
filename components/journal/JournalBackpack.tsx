@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Backpack } from "@/components/journal/Backpack";
 import { Button } from "@/components/journal/Button";
 import { Note } from "@/components/journal/Note";
+import { logout } from "@/lib/auth";
 
 /* =====================================================================
-   Lo zaino della Home (tavola 08).
+   Lo zaino (tavola 08): si apre dalla Home e dalla barra, con lo stesso dialog (BackpackDialog).
    - Chiuso: una nota con lo zaino disegnato, il titolo, il testo e «Apri lo zaino →».
      Anche il disegno dello zaino apre il dialog (solo col mouse o col dito: da tastiera c'è il bottone).
    - Aperto: dialog a tutto schermo, la Home sotto scurita e sfocata; dallo zaino escono
-     il Diario e il Quaderno, che sono link: Diario → I tuoi progressi, Quaderno → il Quaderno.
+     il Diario e il Quaderno, che sono link. In alto c'è sempre «Io» (impostazioni), in fondo avatar ed esci.
    Dialog nativo (showModal): Esc e ✕ chiudono, il focus resta dentro e torna al bottone
    che ha aperto, il tocco fuori chiude, la pagina sotto non scorre.
    ===================================================================== */
@@ -139,6 +141,7 @@ function BackpackItem({
   hint,
   tilt,
   delay,
+  onOpen,
   children,
 }: {
   href: string;
@@ -147,11 +150,13 @@ function BackpackItem({
   hint: string;
   tilt: number;
   delay: number;
+  onOpen: () => void;
   children: ReactNode;
 }) {
   return (
     <Link
       href={href}
+      onClick={onOpen}
       className="j-rise pointer-events-auto flex w-[148px] flex-col items-center gap-2 rounded-j-note px-2 pb-1 pt-2 text-j-on-night hover:bg-white/5 sm:w-[170px]"
       style={{ transform: `rotate(${tilt}deg)`, ["--j-tilt" as string]: `${tilt}deg`, animationDelay: `${delay}ms` }}
     >
@@ -168,6 +173,91 @@ function BackpackItem({
 }
 
 /* ---------- Lo zaino ---------- */
+
+/** Lo zaino aperto. `showAdminLink` arriva solo dalla barra */
+export function BackpackDialog({
+  open,
+  onClose,
+  firstName,
+  showAdminLink = false,
+}: {
+  open: boolean;
+  onClose: () => void;
+  firstName: string;
+  showAdminLink?: boolean;
+}) {
+  const id = useId();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+
+  async function exit() {
+    setBusy(true);
+    try {
+      await logout();
+    } finally {
+      router.replace("/");
+      router.refresh();
+    }
+  }
+
+  return (
+    <Modal open={open} onClose={onClose} labelledBy={id}>
+      <div className="pointer-events-none mx-auto flex min-h-full w-full max-w-[560px] flex-col px-4 pb-6 pt-6">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id={id} className="pointer-events-auto text-[28px] font-extrabold leading-tight">
+            Cosa prendi?
+          </h2>
+          <CloseButton label="Chiudi lo zaino" onClick={onClose} />
+        </div>
+
+        {/* «Io» sta in alto, sempre visibile: altrimenti le impostazioni non si trovano. TODO: avatar scelto e abbonamento */}
+        <Link
+          href="/my/account"
+          onClick={onClose}
+          className="pointer-events-auto mt-5 flex min-h-16 items-center gap-4 rounded-j-note bg-j-note-solid px-4 py-3 hover:bg-j-note-solid-hover"
+        >
+          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-j-lavender text-[24px]">
+            🙂
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate text-[17px] font-extrabold leading-tight">Io · {firstName}</span>
+            <span className="text-[14px] text-j-on-night-muted">Impostazioni, account e privacy</span>
+          </span>
+          <span aria-hidden="true" className="text-[20px]">
+            →
+          </span>
+        </Link>
+
+        <div className="flex flex-1 flex-col items-center justify-end pt-8">
+          <div className="relative z-10 -mb-14 flex items-end justify-center gap-3 sm:gap-8">
+            <BackpackItem href="/my/diary" emoji="📔" name="Diario" hint="Decoralo come vuoi" tilt={-5} delay={60} onOpen={onClose}>
+              <DiaryArt firstName={firstName} />
+            </BackpackItem>
+            <BackpackItem href="/my/notebook" emoji="📓" name="Quaderno" hint="Lezioni e appunti" tilt={4} delay={120} onOpen={onClose}>
+              <BinderArt />
+            </BackpackItem>
+          </div>
+          <Backpack open className="w-60 sm:w-72" />
+        </div>
+
+        <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-x-4">
+          <Button href="/my/character" variant="tertiary" onClick={onClose}>
+            <span aria-hidden="true">✨ </span>Avatar
+          </Button>
+          {showAdminLink && (
+            <Button href="/admin" variant="tertiary" onClick={onClose}>
+              <span aria-hidden="true">🛠️ </span>Admin
+            </Button>
+          )}
+          <Button variant="tertiary" onClick={exit} disabled={busy} aria-busy={busy}>
+            <span aria-hidden="true">👋 </span>
+            {busy ? "Esco…" : "Esci"}
+          </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
 
 export function JBackpack({ firstName }: { firstName: string }) {
   const id = useId();
@@ -191,37 +281,14 @@ export function JBackpack({ firstName }: { firstName: string }) {
           <h2 id={`${id}-titolo`} className="text-[20px] font-extrabold leading-tight">
             <span aria-hidden="true">🎒&nbsp;</span>Il tuo zaino
           </h2>
-          <p className="text-[15px] leading-snug text-j-on-night-muted">Dentro ci sono il diario e il quaderno degli appunti.</p>
+          <p className="text-[15px] leading-snug text-j-on-night-muted">Dentro ci sono il diario, il quaderno e le tue impostazioni.</p>
           <Button aria-haspopup="dialog" onClick={() => setOpen(true)} className="mt-1">
             Apri lo zaino <span aria-hidden="true">→</span>
           </Button>
         </div>
       </Note>
 
-      <Modal open={open} onClose={close} labelledBy={`${id}-cosa`}>
-        <div className="pointer-events-none mx-auto flex min-h-full w-full max-w-[560px] flex-col px-4 pb-8 pt-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 id={`${id}-cosa`} className="pointer-events-auto text-[28px] font-extrabold leading-tight">
-              Cosa prendi?
-            </h2>
-            <CloseButton label="Chiudi lo zaino" onClick={close} />
-          </div>
-          <div className="flex flex-1 flex-col items-center justify-end pt-8">
-            <div className="relative z-10 -mb-14 flex items-end justify-center gap-3 sm:gap-8">
-              <BackpackItem href="/my/progress" emoji="📔" name="Diario" hint="Decoralo come vuoi" tilt={-5} delay={60}>
-                <DiaryArt firstName={firstName} />
-              </BackpackItem>
-              <BackpackItem href="/my/notebook" emoji="📓" name="Quaderno" hint="Lezioni viste e appunti" tilt={4} delay={120}>
-                <BinderArt />
-              </BackpackItem>
-            </div>
-            <Backpack open className="w-60 sm:w-72" />
-          </div>
-          <p className="pointer-events-auto mt-6 text-center text-[15px] text-j-on-night-muted">
-            Tocca un quaderno per aprirlo · tocca fuori per chiudere
-          </p>
-        </div>
-      </Modal>
+      <BackpackDialog open={open} onClose={close} firstName={firstName} />
     </>
   );
 }

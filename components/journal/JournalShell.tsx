@@ -13,15 +13,18 @@ import JournalNav from "@/components/journal/JournalNav";
 export function JournalShell({
   children,
   nav = true,
+  firstName = "",
   showAdminLink = false,
 }: {
   children: ReactNode;
   nav?: boolean;
+  /** Nome sul diario e su «Io», nello zaino della barra */
+  firstName?: string;
   showAdminLink?: boolean;
 }) {
   return (
     <div data-theme="notte" className="j-scene min-h-screen">
-      {nav && <JournalNav showAdminLink={showAdminLink} />}
+      {nav && <JournalNav firstName={firstName} showAdminLink={showAdminLink} />}
       <main
         className={
           nav

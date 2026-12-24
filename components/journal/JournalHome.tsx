@@ -6,14 +6,15 @@ import { JSearch } from "@/components/journal/JournalSearch";
 import { Note } from "@/components/journal/Note";
 import { PostIt } from "@/components/journal/PostIt";
 import { subjectColor, subjectOutline } from "@/components/journal/subject";
-import type { HomeDailyExercise, HomeReview, HomeRhythm, HomeSkill, HomeStudyResume, HomeVideoLesson } from "@/types/home";
+import { HOME_LINKS } from "@/lib/home-links";
+import type { HomeReview, HomeRhythm, HomeSeries, HomeSkill, HomeStudyResume, HomeTip, HomeVideoLesson } from "@/types/home";
 
 /* =====================================================================
    Home dello studente con il kit «Journal» (tavola 06 approvata, 16/12/2026).
    Regole in docs/kit-journal/tavole/README.md. Struttura notte, attività su carta:
    - ricerca: pillola tono su tono; 🔥 dei giorni di fila (niente XP né punti);
    - post-it giallo: l'urgenza, l'unico giallo grande della pagina;
-   - Studia (rosa, righe) e Palestra (azzurra, quadretti): card squircle 44;
+   - Studia (rosa, righe) e Serie (azzurra, quadretti): card squircle 44;
    - note tono su tono (bianco all'8%, raggio 22): calendario, nota, diario delle skill;
    - lezioni: card video 16:9 con la professoressa.
    ===================================================================== */
@@ -59,7 +60,7 @@ export function JHeader({ firstName, returning, rhythm }: { firstName: string; r
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <h1 className="order-1 min-w-0">
-        <span className="block text-[17px] text-j-on-night-muted">{returning ? "Ciao di nuovo," : "Benvenuta,"}</span>
+        <span className="block text-[17px] text-j-on-night-muted">{returning ? "Ciao di nuovo," : "Ciao,"}</span>
         <span className="block text-[40px] font-extrabold leading-[1.05] tracking-[-0.01em] md:text-[44px]">{firstName}</span>
       </h1>
       <JSearch className="order-3 w-full lg:order-2 lg:w-auto lg:flex-1" />
@@ -107,7 +108,7 @@ export function JPostit({ review }: { review: HomeReview }) {
       label={
         <>
           <span aria-hidden="true">📌 </span>
-          {review.dueLabel} · {review.kind}
+          {review.dueLabel} · {review.kind} di {review.subject.toLowerCase()}
         </>
       }
     >
@@ -118,7 +119,7 @@ export function JPostit({ review }: { review: HomeReview }) {
         <SessionDetail detail={review.todaySession.detail} subject={review.subject} />
       </div>
       <p className="mt-3 text-[15px] font-semibold text-j-ink-muted">
-        {review.subject} · sessione {n}
+        Versione · sessione {n}
         {time ? ` · ${time}` : ""}
       </p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
@@ -133,7 +134,7 @@ export function JPostit({ review }: { review: HomeReview }) {
   );
 }
 
-/* ---------- Studia e Palestra: card di quaderno ---------- */
+/* ---------- Studia e Serie: card di quaderno ---------- */
 
 /**
  * Tutta la card si tocca: il link principale copre la card (after:inset-0).
@@ -149,15 +150,15 @@ function NotebookCard({
   extra,
   progress,
 }: {
-  kind: "studia" | "palestra";
+  kind: "studia" | "serie";
   href: string;
   title: string;
   children: ReactNode;
   extra?: ReactNode;
-  progress?: { done: number; total: number; subject: string };
+  progress?: { done: number; total: number; subject: string; label: string };
 }) {
   const studia = kind === "studia";
-  const label = studia ? "Studia" : "Palestra";
+  const label = studia ? "Studia" : "Serie";
   const pct = progress ? Math.round((progress.done / progress.total) * 100) : 0;
   return (
     <article className="j-card group relative pt-4 transition-transform hover:-translate-y-0.5">
@@ -184,7 +185,7 @@ function NotebookCard({
         </span>
         <h3 className="line-clamp-2 pr-12 text-[20px] font-extrabold leading-[1.2] sm:pr-14 sm:text-[22px] sm:leading-[1.15] lg:text-[19px] xl:text-[22px]">
           <Link href={href} className="j-card-main after:absolute after:inset-0 after:rounded-[var(--j-radius-card)] after:content-['']">
-            <span aria-hidden="true">{studia ? "📚\u00a0" : "🏋️\u00a0"}</span>
+            <span aria-hidden="true">{studia ? "📚\u00a0" : "🎬\u00a0"}</span>
             <span className="sr-only">{label}: </span>
             {title}
           </Link>
@@ -195,7 +196,7 @@ function NotebookCard({
           <div className="mt-auto flex items-center gap-3 pt-4 text-[14px] font-bold">
             <span
               role="progressbar"
-              aria-label={`Pezzi fatti: ${progress.done} di ${progress.total}`}
+              aria-label={`${progress.label}: ${progress.done} di ${progress.total}`}
               aria-valuemin={0}
               aria-valuemax={progress.total}
               aria-valuenow={progress.done}
@@ -230,7 +231,7 @@ export function JStudyCard({ resume }: { resume: HomeStudyResume | null }) {
       kind="studia"
       href={resume.href}
       title={resume.topic}
-      progress={{ done: resume.pieceIndex - 1, total: 4, subject: resume.subject }}
+      progress={{ done: resume.pieceIndex - 1, total: 4, subject: resume.subject, label: "Pezzi fatti" }}
       extra={
         <Link
           href="/my/notebook"
@@ -245,37 +246,85 @@ export function JStudyCard({ resume }: { resume: HomeStudyResume | null }) {
   );
 }
 
-export function JGymCard({ exercise }: { exercise: HomeDailyExercise | null }) {
-  if (!exercise) {
+export function JSeriesCard({ series }: { series: HomeSeries | null }) {
+  if (!series) {
     return (
-      <NotebookCard kind="palestra" href="/my/exercises" title="Il primo esercizio">
-        Uno al giorno basta per tenere il ritmo.
+      <NotebookCard kind="serie" href={HOME_LINKS.series} title="La prima storia">
+        Guarda la scena, traduci tre righe e scopri come continua.
       </NotebookCard>
     );
   }
-  // TODO: titolo dal backend: «Occhio al …» va bene solo per argomenti come «participio»
   return (
-    <NotebookCard kind="palestra" href={exercise.href} title={`Occhio al ${exercise.topic}`}>
-      Qui in tanti inciampano: uno al giorno basta.
+    <NotebookCard
+      kind="serie"
+      href={series.href}
+      title={`${series.title} · episodio ${series.episode}`}
+      progress={{ done: series.episode - 1, total: series.totalEpisodes, subject: "Latino", label: "Episodi visti" }}
+    >
+      {series.teaser}
     </NotebookCard>
   );
 }
 
-/* ---------- Nota personale (il promemoria) ---------- */
+/* ---------- Senza una verifica in arrivo: la domanda e il consiglio di oggi ---------- */
 
-export function JNote({ note }: { note: string | null }) {
+/** È l'app a chiedere, perché da soli non se lo segnano (flussi 1, 2 e 9). TODO: «Non ora» la nasconde fino a domani */
+export function JAskEvent({ first }: { first: boolean }) {
+  return (
+    <Note labelId="domanda-verifica" className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h2 id="domanda-verifica" className="text-[20px] font-extrabold leading-tight">
+          {first ? "Hai una verifica di latino in arrivo?" : "Ti hanno dato una verifica di latino?"}
+        </h2>
+        <p className="mt-1 text-[15px] leading-snug text-j-on-night-muted">
+          Vale anche per un&apos;interrogazione. Al piano ci pensiamo noi.
+        </p>
+      </div>
+      <Button href={HOME_LINKS.addEvent} className="shrink-0">
+        Sì, la segno <span aria-hidden="true">→</span>
+      </Button>
+    </Note>
+  );
+}
+
+export function JTip({ tip }: { tip: HomeTip }) {
   return (
     <Note
-      label="La tua nota"
-      labelId="nota-titolo"
+      label={
+        <>
+          <span aria-hidden="true">💡 </span>Consiglio di oggi
+        </>
+      }
+      labelId="consiglio"
+    >
+      <p className="text-[17px] leading-snug">{tip.text}</p>
+      <Button href={tip.href} variant="tertiary" className="mt-2 font-semibold underline underline-offset-4">
+        {tip.cta} <span aria-hidden="true">→</span>
+      </Button>
+    </Note>
+  );
+}
+
+/* ---------- La nota della prossima verifica ---------- */
+
+/** Compare solo se c'è un evento: la nota vive dentro la verifica, nel Calendario (deciso il 22/12) */
+export function JNote({ id, note, review }: { id: string; note: string | null; review: HomeReview }) {
+  return (
+    <Note
+      label={
+        <>
+          <span aria-hidden="true">📝 </span>Nota per la {review.kind}
+        </>
+      }
+      labelId={id}
       action={
-        <Button href="/my/notebook" variant="tertiary" className="font-semibold underline underline-offset-4">
+        <Button href={review.eventHref} variant="tertiary" className="font-semibold underline underline-offset-4">
           {note ? "Modifica" : "Scrivi"}
           <span className="sr-only"> la nota</span>
         </Button>
       }
     >
-      <p className="text-[17px] leading-snug">{note ?? "Scrivi qui quello che non vuoi dimenticare."}</p>
+      <p className="text-[17px] leading-snug">{note ?? "Che argomenti ci sono? Cosa ha detto la prof?"}</p>
     </Note>
   );
 }

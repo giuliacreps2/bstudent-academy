@@ -8,13 +8,14 @@ import type {
   DayTask,
   HomeCharacter,
   HomeData,
-  HomeDailyExercise,
   HomeReview,
   HomeRhythm,
+  HomeSeries,
   HomeSkill,
   HomeState,
   HomeStudyResume,
   HomeSubjectLevel,
+  HomeTip,
   HomeVideoLesson,
   WeekDay,
 } from "@/types/home";
@@ -25,7 +26,7 @@ import { DAY_NAMES, DAY_SHORT, addDays, todayIso, weekdayIndex } from "@/lib/dat
    Reali: XP (/student/game/top-bar), giorni di studio della settimana
    (/student/progress/study-time), personaggio (/student/game/character).
    Finti, con TODO, perché il backend non li ha ancora: compito in classe e
-   sessioni del Ripasso, argomento di Studia a pezzi, esercizio del giorno,
+   sessioni del Ripasso, argomento di Studia a pezzi, Serie, consiglio di oggi,
    livello e skill della materia, giorni di studio scelti (obiettivo del Ritmo),
    video delle lezioni. La mappa del backend è nel doc della tassonomia.
    ===================================================================== */
@@ -44,12 +45,12 @@ const AGENDA_DAYS = 14;
 // TODO: obiettivo del Ritmo scelto dallo studente (blueprint Percorsi e impegni §11), oggi fisso
 const RHYTHM_TARGET = 3;
 
-/** Stato di anteprima scelto con ?stato= (solo in sviluppo, per rivedere i due wireframe) */
-export type HomePreview = "primo" | "torna" | null;
+/** Stato di anteprima scelto con ?stato= (solo in sviluppo): primo accesso, verifica in arrivo, nessuna verifica */
+export type HomePreview = "primo" | "torna" | "libero" | null;
 
 export function parseHomePreview(value: unknown): HomePreview {
   if (process.env.NODE_ENV === "production") return null;
-  return value === "primo" || value === "torna" ? value : null;
+  return value === "primo" || value === "torna" || value === "libero" ? value : null;
 }
 
 /**
@@ -61,14 +62,14 @@ function mockReview(today: string): { review: HomeReview; plan: Map<string, DayT
   const plan = new Map<string, DayTask>([
     [addDays(today, -1), { kind: "review", label: "Ripasso", detail: "sessione 1", subject: "Latino", topic: "Ablativo assoluto" }],
     [today, { kind: "review", label: "Ripasso", detail: "sessione 2", subject: "Latino", topic: "Ablativo assoluto" }],
-    [due, { kind: "due", label: "Compito", detail: "Latino", subject: "Latino", topic: "Ablativo assoluto" }],
+    [due, { kind: "due", label: "Verifica", detail: "Latino", subject: "Latino", topic: "Ablativo assoluto" }],
   ]);
   return {
     due,
     plan,
     review: {
       dueLabel: due === addDays(today, 1) ? "Domani" : DAY_NAMES[weekdayIndex(due)],
-      kind: "compito in classe",
+      kind: "verifica",
       subject: "Latino",
       topic: "Ablativo assoluto",
       todaySession: {
@@ -77,6 +78,7 @@ function mockReview(today: string): { review: HomeReview; plan: Map<string, DayT
         href: HOME_LINKS.reviewSession(2),
       },
       planHref: HOME_LINKS.reviewPlan,
+      eventHref: `/my/calendar?giorno=${due}`,
     },
   };
 }
@@ -90,8 +92,21 @@ const MOCK_STUDY_RESUME: HomeStudyResume = {
   href: HOME_LINKS.studyPiece("participio-perfetto", 2),
 };
 
-// TODO: esercizio del giorno dal backend, sull'argomento in cui molti sbagliano
-const MOCK_DAILY_EXERCISE: HomeDailyExercise = { topic: "participio", href: "/my/exercises" };
+// TODO: stagione ed episodio dal backend (flusso 8 del canvas)
+const MOCK_SERIES: HomeSeries = {
+  title: "Battaglie",
+  episode: 3,
+  totalEpisodes: 6,
+  teaser: "I nemici sono alle porte del campo. Come va a finire?",
+  href: HOME_LINKS.series,
+};
+
+// TODO: consiglio dal backend: ultimo argomento fatto in classe, ultimo errore o giorni senza tradurre (flusso 2)
+const MOCK_TIP: HomeTip = {
+  text: "Riprendi il participio perfetto: è l'ultimo argomento che hai fatto in classe.",
+  cta: "Vai a Studia",
+  href: HOME_LINKS.studyPiece("participio-perfetto", 2),
+};
 
 // TODO: livello e skill della materia dal backend
 // Ordine e livelli come nella Home Journal approvata (docs/kit-journal/tavole/06-home-completa.png)
@@ -102,7 +117,7 @@ const SKILL_NAMES: Pick<HomeSkill, "name" | "emoji">[] = [
   { name: "Analisi", emoji: "🔍" },
 ];
 
-// TODO: la nota (promemoria) dal backend: testo della Home Journal approvata
+// TODO: la nota dell'evento dal backend («Argomenti e cosa ha detto la prof»)
 const MOCK_NOTE = "Chiedere alla prof se nella verifica c'è anche il gerundivo.";
 
 /** TODO: note (promemoria) dal backend. Per ora: una oggi e una fra due giorni, come nella tavola 06 */
@@ -204,12 +219,12 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
 
   // Primo accesso: nessuna attività. Con ?stato= si forza lo stato da rivedere.
   const isFirst = xp === 0 && !started && studiedDays.size === 0;
-  const state: HomeState = preview === "primo" ? "first" : preview === "torna" ? "returning" : isFirst ? "first" : "returning";
+  const state: HomeState = preview === "primo" ? "first" : preview ? "returning" : isFirst ? "first" : "returning";
   const first = state === "first";
 
-  // Compito, Studia ed esercizio sono ancora finti: si vedono a chi torna
-  const mock = first ? null : mockReview(today);
-  const notes = first ? null : mockNotes(today);
+  // Verifica, Studia e Serie sono ancora finti: si vedono a chi torna
+  const mock = first || preview === "libero" ? null : mockReview(today);
+  const notes = mock ? mockNotes(today) : null;
 
   // Due settimane da lunedì: le prime 7 sono la settimana (Ritmo, telefono); tablet e desktop ne mostrano di più
   const agenda: WeekDay[] = Array.from({ length: AGENDA_DAYS }, (_, i) => {
@@ -240,11 +255,12 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
     agenda,
     review: mock?.review ?? null,
     studyResume: first ? null : MOCK_STUDY_RESUME,
-    dailyExercise: first ? null : MOCK_DAILY_EXERCISE,
+    series: first ? null : MOCK_SERIES,
+    tip: first || mock ? null : MOCK_TIP,
     ...mockSkills(first),
     videoLessons: first ? MOCK_FIRST_LESSONS : MOCK_VIDEO_LESSONS,
     character,
-    note: first ? null : MOCK_NOTE,
+    note: mock ? MOCK_NOTE : null,
   };
 }
 
