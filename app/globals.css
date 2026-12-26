@@ -639,6 +639,14 @@ body {
   --j-studia: #f8e4ee;
   --j-palestra: #dfebf7;
 
+  /* schermate dell'MVP (mockup del 27/12/2026) */
+  --j-control: #332b52;
+  --j-control-hover: #3f3663;
+  --j-muted-soft: #cfc4e6;
+  --j-time-up: #f0564b;
+  --j-error-mark: #ffc2b8;
+  --j-overlay: rgba(10, 6, 24, 0.78);
+
   /* forme */
   --j-radius-card: 44px;
   --j-radius-sheet: 28px;
@@ -700,6 +708,12 @@ body {
   --color-j-italian-ink: var(--j-italian-ink);
   --color-j-studia: var(--j-studia);
   --color-j-palestra: var(--j-palestra);
+  --color-j-control: var(--j-control);
+  --color-j-control-hover: var(--j-control-hover);
+  --color-j-muted-soft: var(--j-muted-soft);
+  --color-j-time-up: var(--j-time-up);
+  --color-j-error-mark: var(--j-error-mark);
+  --color-j-overlay: var(--j-overlay);
 
   --radius-j-card: var(--j-radius-card);
   --radius-j-sheet: var(--j-radius-sheet);
@@ -1013,8 +1027,23 @@ body {
 .j-rise {
   animation: j-rise-in 300ms ease-out both;
 }
+/* Lo zaino della Home si muove quando si tocca uno sticker */
+@keyframes j-wiggle {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(7deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(3deg); }
+}
+.j-wiggle {
+  animation: j-wiggle 600ms ease-in-out;
+  transform-origin: 50% 90%;
+}
 @media (prefers-reduced-motion: reduce) {
   .j-rise {
     animation: j-fade-in 300ms ease-out;
+  }
+  .j-wiggle {
+    animation: none;
   }
 }

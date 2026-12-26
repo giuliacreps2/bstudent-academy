@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { Avatar } from "@/components/journal/Avatar";
 import { BackpackDialog } from "@/components/journal/JournalBackpack";
 
 /* =====================================================================
@@ -11,6 +12,8 @@ import { BackpackDialog } from "@/components/journal/JournalBackpack";
    icone e sempre l'etichetta. Sul telefono è la barra in basso; da 768px una striscia a
    sinistra con le stesse voci. «Zaino» apre lo stesso dialog della Home: Diario, Quaderno,
    «Io» (impostazioni), avatar, Admin (solo ADMIN) ed Esci.
+   Tablet e computer (mockup-tablet e mockup-computer, 27/12/2026): «Io» con il tondino della foto
+   è una voce a sé sotto lo Zaino e «Impostazioni» sta in fondo; lo zaino non contiene «Io».
    ===================================================================== */
 
 type Item = { label: string; emoji: string; href: string; match?: string[]; exclude?: string[] };
@@ -30,6 +33,9 @@ const ITEMS: Item[] = [HOME, CALENDAR, STUDY, SERIES];
 
 /** Pagine che stanno nello zaino: tengono attiva la voce «Zaino» */
 const BACKPACK_PATHS = ["/my/notebook", "/my/diary", "/my/account", "/my/character"];
+/** Da 768px «Io» è una voce a sé: queste pagine accendono «Io» e non lo zaino */
+const ME_PATHS = ["/my/account", "/my/character"];
+const SETTINGS: Item = { label: "Impostazioni", emoji: "⚙️", href: "/my/settings" };
 
 const under = (pathname: string, p: string) => pathname === p || pathname.startsWith(`${p}/`);
 
@@ -52,6 +58,24 @@ function NavItem({ item, active, center }: { item: Item; active: boolean; center
         {item.emoji}
       </span>
       <span>{item.label}</span>
+    </Link>
+  );
+}
+
+/** «Io» su tablet e computer: il tondino con la foto al posto dell'emoji */
+function MeItem({ active }: { active: boolean }) {
+  return (
+    <Link
+      href="/my/account"
+      aria-current={active ? "page" : undefined}
+      className={`flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-j-note px-1 py-1.5 text-xs ${
+        active ? "font-bold text-j-on-night" : "text-j-on-night-muted hover:text-j-on-night"
+      }`}
+    >
+      <span aria-hidden="true" className={`flex h-11 w-12 items-center justify-center rounded-j-pill ${active ? "bg-j-note-solid" : ""}`}>
+        <Avatar size={40} border={false} />
+      </span>
+      <span>Io</span>
     </Link>
   );
 }
@@ -81,13 +105,11 @@ function BackpackButton({ active, open, onOpen }: { active: boolean; open: boole
 export default function JournalNav({ firstName, showAdminLink = false }: { firstName: string; showAdminLink?: boolean }) {
   const pathname = usePathname();
   const [backpackOpen, setBackpackOpen] = useState(false);
-  const backpack = (
-    <BackpackButton
-      active={BACKPACK_PATHS.some((p) => under(pathname, p))}
-      open={backpackOpen}
-      onOpen={() => setBackpackOpen(true)}
-    />
+  const onMe = ME_PATHS.some((p) => under(pathname, p));
+  const backpackButton = (active: boolean) => (
+    <BackpackButton active={active} open={backpackOpen} onOpen={() => setBackpackOpen(true)} />
   );
+  const inBackpack = BACKPACK_PATHS.some((p) => under(pathname, p));
   const isActive = (item: Item) =>
     (item.match ?? [item.href]).some((p) => under(pathname, p)) && !(item.exclude ?? []).some((p) => under(pathname, p));
 
@@ -102,7 +124,7 @@ export default function JournalNav({ firstName, showAdminLink = false }: { first
         <NavItem item={CALENDAR} active={isActive(CALENDAR)} />
         <NavItem item={STUDY} active={isActive(STUDY)} center />
         <NavItem item={SERIES} active={isActive(SERIES)} />
-        {backpack}
+        {backpackButton(inBackpack)}
       </nav>
 
       {/* Da 768px: striscia a sinistra */}
@@ -113,7 +135,11 @@ export default function JournalNav({ firstName, showAdminLink = false }: { first
         {ITEMS.map((item) => (
           <NavItem key={item.href} item={item} active={isActive(item)} center={item === STUDY} />
         ))}
-        {backpack}
+        {backpackButton(inBackpack && !onMe)}
+        <MeItem active={onMe} />
+        <div className="mt-auto w-full">
+          <NavItem item={SETTINGS} active={isActive(SETTINGS)} />
+        </div>
       </nav>
 
       <BackpackDialog
