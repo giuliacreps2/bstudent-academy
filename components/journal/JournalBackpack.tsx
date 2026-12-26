@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { BACKPACK_WIGGLE } from "@/components/journal/JournalStickers";
+import { Avatar } from "@/components/journal/Avatar";
 import { Backpack } from "@/components/journal/Backpack";
 import { Button } from "@/components/journal/Button";
+import { CloseButton, Modal } from "@/components/journal/Modal";
 import { Note } from "@/components/journal/Note";
 import { logout } from "@/lib/auth";
 
@@ -17,78 +20,6 @@ import { logout } from "@/lib/auth";
    Dialog nativo (showModal): Esc e ✕ chiudono, il focus resta dentro e torna al bottone
    che ha aperto, il tocco fuori chiude, la pagina sotto non scorre.
    ===================================================================== */
-
-// Blocco dello scroll condiviso fra i dialog aperti uno sopra l'altro
-let scrollLocks = 0;
-function lockScroll() {
-  if (scrollLocks++ === 0) document.documentElement.style.overflow = "hidden";
-}
-function unlockScroll() {
-  if (--scrollLocks === 0) document.documentElement.style.overflow = "";
-}
-
-/** Dialog modale nativo: montato solo da aperto. Il tocco sul fondo (fuori dal contenuto) chiude. */
-function Modal({
-  open,
-  onClose,
-  labelledBy,
-  className = "",
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  labelledBy: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!open || !dialog) return;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    if (!dialog.open) dialog.showModal();
-    lockScroll();
-    return () => {
-      if (dialog.open) dialog.close();
-      unlockScroll();
-      opener?.focus();
-    };
-  }, [open]);
-
-  if (!open) return null;
-  return (
-    // Il click sul dialog stesso arriva solo dalle zone vuote (il contenuto ha pointer-events: none
-    // tranne le parti che si toccano): è il «tocco fuori»; da tastiera si chiude con Esc o ✕.
-    <dialog
-      ref={ref}
-      aria-modal="true"
-      aria-labelledby={labelledBy}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className={`j-dialog fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-transparent p-0 text-j-on-night ${className}`}
-    >
-      {children}
-    </dialog>
-  );
-}
-
-function CloseButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="pointer-events-auto flex size-11 shrink-0 items-center justify-center rounded-full bg-j-note-solid text-[20px] font-bold text-j-on-night hover:bg-j-note-solid-hover"
-    >
-      <span aria-hidden="true">✕</span>
-    </button>
-  );
-}
 
 /* ---------- Le copertine (decorative) ---------- */
 
@@ -210,15 +141,14 @@ export function BackpackDialog({
           <CloseButton label="Chiudi lo zaino" onClick={onClose} />
         </div>
 
-        {/* «Io» sta in alto, sempre visibile: altrimenti le impostazioni non si trovano. TODO: avatar scelto e abbonamento */}
+        {/* Telefono: «Io» sta in alto, sempre visibile, altrimenti le impostazioni non si trovano.
+            Da 768px «Io» è una voce della barra e qui non c'è (mockup-tablet e mockup-computer). */}
         <Link
           href="/my/account"
           onClick={onClose}
-          className="pointer-events-auto mt-5 flex min-h-16 items-center gap-4 rounded-j-note bg-j-note-solid px-4 py-3 hover:bg-j-note-solid-hover"
+          className="pointer-events-auto mt-5 flex min-h-16 items-center gap-4 rounded-j-note bg-j-note-solid px-4 py-3 hover:bg-j-note-solid-hover md:hidden"
         >
-          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-j-lavender text-[24px]">
-            🙂
-          </span>
+          <Avatar size={44} border={false} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate text-[17px] font-extrabold leading-tight">Io · {firstName}</span>
             <span className="text-[14px] text-j-on-night-muted">Impostazioni, account e privacy</span>
@@ -240,6 +170,7 @@ export function BackpackDialog({
           <Backpack open className="w-60 sm:w-72" />
         </div>
 
+        {/* Avatar ed Esci: sul telefono qui; da 768px non ci sono nei mockup (TODO: chiesto a Giulia dove vanno, DOMANDE.md) */}
         <div className="pointer-events-auto mt-5 flex flex-wrap items-center justify-center gap-x-4">
           <Button href="/my/character" variant="tertiary" onClick={onClose}>
             <span aria-hidden="true">✨ </span>Avatar
@@ -262,7 +193,15 @@ export function BackpackDialog({
 export function JBackpack({ firstName }: { firstName: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const [wiggle, setWiggle] = useState(0);
   const close = () => setOpen(false);
+
+  // Quando si tocca uno sticker della Home lo zaino si muove (mockup/home, 27/12/2026)
+  useEffect(() => {
+    const onWiggle = () => setWiggle((n) => n + 1);
+    window.addEventListener(BACKPACK_WIGGLE, onWiggle);
+    return () => window.removeEventListener(BACKPACK_WIGGLE, onWiggle);
+  }, []);
 
   return (
     <>
@@ -275,13 +214,19 @@ export function JBackpack({ firstName }: { firstName: string }) {
           onClick={() => setOpen(true)}
           className="shrink-0 cursor-pointer rounded-j-control transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
         >
-          <Backpack className="w-24 sm:w-28" />
+          <span key={wiggle} className={`block ${wiggle ? "j-wiggle" : ""}`}>
+            <Backpack className="w-24 sm:w-28" />
+          </span>
         </button>
         <div className="flex min-w-0 flex-col items-start gap-2">
           <h2 id={`${id}-titolo`} className="text-[20px] font-extrabold leading-tight">
             <span aria-hidden="true">🎒&nbsp;</span>Il tuo zaino
           </h2>
-          <p className="text-[15px] leading-snug text-j-on-night-muted">Dentro ci sono il diario, il quaderno e le tue impostazioni.</p>
+          <p className="text-[15px] leading-snug text-j-on-night-muted">
+            {/* Da 768px le impostazioni sono nella barra («Io» e «Impostazioni») */}
+            <span className="md:hidden">Dentro ci sono il diario, il quaderno e le tue impostazioni.</span>
+            <span className="hidden md:inline">Dentro ci sono il diario e il quaderno.</span>
+          </p>
           <Button aria-haspopup="dialog" onClick={() => setOpen(true)} className="mt-1">
             Apri lo zaino <span aria-hidden="true">→</span>
           </Button>

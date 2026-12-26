@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Avatar } from "@/components/journal/Avatar";
 import { Button } from "@/components/journal/Button";
 import { Highlight } from "@/components/journal/Highlight";
 import { JSearch } from "@/components/journal/JournalSearch";
@@ -59,10 +60,14 @@ function Eyebrow({ children, className = "" }: { children: ReactNode; className?
 export function JHeader({ firstName, returning, rhythm }: { firstName: string; returning: boolean; rhythm: HomeRhythm }) {
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
-      <h1 className="order-1 min-w-0">
-        <span className="block text-[17px] text-j-on-night-muted">{returning ? "Ciao di nuovo," : "Ciao,"}</span>
-        <span className="block text-[40px] font-extrabold leading-[1.05] tracking-[-0.01em] md:text-[44px]">{firstName}</span>
-      </h1>
+      {/* Il tondino con la foto vicino al nome (mockup/home, 27/12/2026) */}
+      <div className="order-1 flex min-w-0 items-center gap-3 md:gap-4">
+        <Avatar size={62} />
+        <h1 className="min-w-0">
+          <span className="block text-[17px] text-j-on-night-muted">{returning ? "Ciao di nuovo," : "Ciao,"}</span>
+          <span className="block text-[40px] font-extrabold leading-[1.05] tracking-[-0.01em] md:text-[44px]">{firstName}</span>
+        </h1>
+      </div>
       <JSearch className="order-3 w-full lg:order-2 lg:w-auto lg:flex-1" />
       {returning && (
         <p className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-j-pill bg-j-note px-4 text-[15px] font-bold lg:order-3 lg:ml-0">
