@@ -1024,6 +1024,32 @@ body {
   backdrop-filter: blur(6px);
   animation: j-fade-in 300ms ease-out;
 }
+/* Cerchio «Pensaci / Dillo a voce» (components/flow/VoiceCircle) */
+@keyframes j-breathe {
+  0%, 100% { transform: scale(0.86); }
+  50% { transform: scale(1); }
+}
+@keyframes j-voice {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+.j-breathe {
+  animation: j-breathe 8s ease-in-out infinite;
+}
+.j-voice {
+  animation: j-voice 0.9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .j-breathe,
+  .j-voice {
+    animation: none;
+  }
+}
+/* Pop-up delle schermate dell'MVP (components/flow/Popup): fondo scurito, senza sfocatura */
+.j-popup::backdrop {
+  background: var(--j-overlay);
+  backdrop-filter: none;
+}
 .j-rise {
   animation: j-rise-in 300ms ease-out both;
 }
