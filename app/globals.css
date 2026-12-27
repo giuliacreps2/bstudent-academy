@@ -1045,6 +1045,18 @@ body {
     animation: none;
   }
 }
+/* Riflesso che scorre sulla bustina (components/journal/Bustina) */
+@keyframes j-shine {
+  to { transform: translateX(200px); }
+}
+.j-shine {
+  animation: j-shine 4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .j-shine {
+    animation: none;
+  }
+}
 /* Pop-up delle schermate dell'MVP (components/flow/Popup): fondo scurito, senza sfocatura */
 .j-popup::backdrop {
   background: var(--j-overlay);
