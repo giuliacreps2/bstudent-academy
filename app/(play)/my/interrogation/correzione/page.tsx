@@ -1,5 +1,5 @@
 import { Rich } from "@/components/flow/Correction";
-import { Cream, FlowHeader, FlowScreen, PrimaryAction, TertiaryAction } from "@/components/flow/Flow";
+import { Cream, FlowHeader, FlowScreen, PrimaryAction } from "@/components/flow/Flow";
 import { CORRECTION as T, ORAL_ROUTES as R } from "@/lib/mvp/interrogazione";
 
 // Interrogazione 3 · Correzione, un errore alla volta (mockup interrogazione/05-Interrogazione-3-Correzione)

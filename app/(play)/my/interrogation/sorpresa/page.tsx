@@ -1,5 +1,5 @@
 import { Button } from "@/components/journal/Button";
-import { FlowHeader, FlowScreen, PrimaryAction, TertiaryAction } from "@/components/flow/Flow";
+import { FlowHeader, FlowScreen, TertiaryAction } from "@/components/flow/Flow";
 import { ORAL_ROUTES as R, SURPRISE as T } from "@/lib/mvp/interrogazione";
 
 // Interrogazione 1b · Se sceglie il testo a sorpresa (mockup interrogazione/02-Interrogazione-1b-Sorpresa)
