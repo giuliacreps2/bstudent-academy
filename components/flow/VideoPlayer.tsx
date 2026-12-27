@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Prof, type ProfWho } from "@/components/journal/Prof";
 import { DarkCard, Label, StepBar } from "@/components/flow/Flow";
@@ -30,6 +31,7 @@ export function VideoPlayer({
   profWho = "prof",
   transcript,
   big = false,
+  nextHref,
   footer,
 }: {
   emoji: string;
@@ -47,6 +49,8 @@ export function VideoPlayer({
   transcript?: TranscriptLine[];
   /** Tasto play grande (76) invece di 68 */
   big?: boolean;
+  /** Come nei mockup di Studia: il tasto della pausa porta alla schermata dopo (finché non c'è il video vero) */
+  nextHref?: string;
   /** Sotto i comandi, es. «Leggi la trascrizione» */
   footer?: ReactNode;
 }) {
@@ -84,14 +88,24 @@ export function VideoPlayer({
         <button type="button" aria-label="Indietro di 10 secondi" className="min-h-11 px-2 text-[19px] font-bold">
           <span aria-hidden="true">↺ 10</span>
         </button>
-        <button
-          type="button"
-          aria-label={playing ? "Pausa" : "Riproduci"}
-          onClick={() => setPlaying((p) => !p)}
-          className={`flex items-center justify-center rounded-full bg-[#fff] text-[22px] text-j-night ${big ? "size-[76px]" : "size-[68px]"}`}
-        >
-          <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
-        </button>
+        {nextHref ? (
+          <Link
+            href={nextHref}
+            aria-label="Pausa"
+            className={`flex items-center justify-center rounded-full bg-[#fff] text-[22px] text-j-night ${big ? "size-[76px]" : "size-[68px]"}`}
+          >
+            <span aria-hidden="true">❚❚</span>
+          </Link>
+        ) : (
+          <button
+            type="button"
+            aria-label={playing ? "Pausa" : "Riproduci"}
+            onClick={() => setPlaying((p) => !p)}
+            className={`flex items-center justify-center rounded-full bg-[#fff] text-[22px] text-j-night ${big ? "size-[76px]" : "size-[68px]"}`}
+          >
+            <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>
+          </button>
+        )}
         <button type="button" aria-label="Avanti di 10 secondi" className="min-h-11 px-2 text-[19px] font-bold">
           <span aria-hidden="true">10 ↻</span>
         </button>
