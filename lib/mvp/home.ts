@@ -11,6 +11,8 @@ export interface HomeSticker {
   taken: boolean;
   /** «Preso», «1 di 3», «2 di 6» */
   status: string;
+  /** Da 0 a 1: la bustina a step al posto della sagoma (Diario · Home) */
+  fill?: number;
 }
 
 export const HOME_STICKERS: HomeSticker[] = [

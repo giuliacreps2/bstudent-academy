@@ -15,7 +15,7 @@ import {
 import { JWeek } from "@/components/journal/JournalWeek";
 import { JBackpack } from "@/components/journal/JournalBackpack";
 import { JStickers } from "@/components/journal/JournalStickers";
-import { HOME_STICKERS } from "@/lib/mvp/home";
+import { HOME_PACKS } from "@/lib/mvp/diario";
 
 // Home dello studente, kit «Journal» (tavola 06 approvata: docs/kit-journal/tavole/06-home-completa.png).
 // Stessi dati della Home «Notte» (lib/home-server, in parte finti). In sviluppo ?stato=primo|torna|libero mostra lo stato voluto.
@@ -27,7 +27,8 @@ import { HOME_STICKERS } from "@/lib/mvp/home";
 // Lo zaino (tavola 08) sta subito dopo la nota; dentro ci sono diario e quaderno. «Il tuo diario» (JDiary)
 // non è più in Home ma il componente resta in JournalHome. Nota e zaino compaiono in due punti:
 // uno solo è visibile per volta (lg:hidden / hidden lg:flex).
-// «I tuoi sticker» sta sopra lo zaino (mockup/home/sticker-*, 27/12/2026): dati di esempio in lib/mvp/home.
+// «I tuoi sticker» sta sopra lo zaino (mockup/home/sticker-*, 27/12/2026), con le bustine a step
+// (mockup diario/10-Home-Bustine): dati di esempio in lib/mvp/diario.
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ stato?: string }> }) {
   const user = await requireUser();
@@ -51,7 +52,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
           <div className="flex flex-col gap-5 lg:hidden">
             {data.review && <JNote id="nota-telefono" note={data.note} review={data.review} />}
-            <JStickers stickers={HOME_STICKERS} />
+            <JStickers stickers={HOME_PACKS} />
             <JBackpack firstName={data.firstName} />
           </div>
 
@@ -69,7 +70,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         <aside aria-label="La nota e il tuo zaino" className={`hidden min-w-0 flex-col gap-5 lg:flex ${data.review ? "lg:pt-3" : ""}`}>
           {data.review && <JNote id="nota-computer" note={data.note} review={data.review} />}
-          <JStickers stickers={HOME_STICKERS} />
+          <JStickers stickers={HOME_PACKS} />
           <JBackpack firstName={data.firstName} />
         </aside>
       </div>
