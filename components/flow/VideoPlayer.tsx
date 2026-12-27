@@ -59,7 +59,7 @@ export function VideoPlayer({
           className="relative overflow-hidden rounded-[4px] bg-[#F0B4D0] text-j-ink"
           style={{ height: coverHeight }}
         >
-          <span aria-hidden="true" className="absolute left-[14%] top-[12%] text-[104px] leading-none">
+          <span aria-hidden="true" className="absolute left-[8%] top-[10%] z-10 text-[104px] leading-none">
             {emoji}
           </span>
           <Prof who={profWho} size={Math.round(coverHeight * 0.72)} className="absolute bottom-[4%] right-[4%]" label="La prof, disegno provvisorio" />
