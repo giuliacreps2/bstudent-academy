@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pencil } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { MONTH_SHORT, dayOfMonth, isoDate, longDayLabel, monthIndex } from "@/lib/dates";
 import { EXAM_NOTE_MAX, loadExamNote, newId, saveExamNote, useExamNote } from "@/lib/examNotes";
@@ -274,6 +274,7 @@ function NoteItems({
   status,
   onEdit,
   onCleared,
+  besideClose,
 }: {
   examId: string;
   version: number;
@@ -283,6 +284,8 @@ function NoteItems({
   onEdit: () => void;
   /** Le righe fatte sono sparite; hadFocus: il focus era sul cerchietto o su «Annulla» */
   onCleared: (hadFocus: boolean) => void;
+  /** Nell'angolo c'è la X: matita e «Annulla» si spostano a sinistra */
+  besideClose: boolean;
 }) {
   const id = useId();
   const [done, setDone] = useState<number[]>([]);
@@ -354,7 +357,7 @@ function NoteItems({
         <button
           type="button"
           onClick={() => mark([])}
-          className="absolute right-5 top-3 inline-flex min-h-11 cursor-pointer items-center text-[14px] font-bold underline underline-offset-4 @min-[620px]:top-5"
+          className={`absolute top-3 inline-flex min-h-11 cursor-pointer items-center text-[14px] font-bold underline underline-offset-4 @min-[620px]:top-5 ${besideClose ? "right-13" : "right-5"}`}
         >
           Annulla
         </button>
@@ -363,7 +366,7 @@ function NoteItems({
           type="button"
           aria-label="Modifica la nota"
           onClick={onEdit}
-          className="absolute right-2.5 top-3 flex size-11 cursor-pointer items-center justify-center rounded-full text-j-ink-muted hover:bg-j-paper-sunk hover:text-j-ink @min-[620px]:top-5"
+          className={`absolute top-3 flex size-11 cursor-pointer items-center justify-center rounded-full text-j-ink-muted hover:bg-j-paper-sunk hover:text-j-ink @min-[620px]:top-5 ${besideClose ? "right-12.5" : "right-2.5"}`}
         >
           <Pencil aria-hidden="true" size={17} strokeWidth={2.25} />
         </button>
@@ -405,7 +408,18 @@ function NoteItems({
 /** «24 dic» */
 const shortDay = (iso: string) => `${dayOfMonth(iso)} ${MONTH_SHORT[monthIndex(iso)].toLowerCase()}`;
 
-export function JExamNote({ examId, title, className = "" }: { examId: string; title: string; className?: string }) {
+export function JExamNote({
+  examId,
+  title,
+  onHide,
+  className = "",
+}: {
+  examId: string;
+  title: string;
+  /** Se c'è, una X nell'angolo chiude il foglietto; quello che ha scritto si salva */
+  onHide?: () => void;
+  className?: string;
+}) {
   const id = useId();
   const { status: loaded, note } = useExamNote(examId);
   const [writing, setWriting] = useState(false);
@@ -449,6 +463,7 @@ export function JExamNote({ examId, title, className = "" }: { examId: string; t
   return (
     <section
       ref={sheet}
+      data-exam-note
       tabIndex={-1}
       aria-labelledby={id}
       // Vuota: si può toccare in qualsiasi punto del foglietto
@@ -460,9 +475,22 @@ export function JExamNote({ examId, title, className = "" }: { examId: string; t
       } ${className}`}
     >
       <div className="flex flex-col bg-[#fffdf6] bg-[linear-gradient(#ece5d6_18px,transparent_44px)] px-5 pb-4 pt-6 [clip-path:polygon(0_0,100%_0,100%_calc(100%_-_26px),calc(100%_-_26px)_100%,0_100%)] @min-[620px]:min-h-[236px] @min-[620px]:pt-8">
-        <h3 id={id} className="pr-14 text-[13px] font-semibold leading-5 text-j-ink-muted">
+        <h3 id={id} className={`text-[13px] font-semibold leading-5 text-j-ink-muted ${onHide ? "pr-22" : "pr-14"}`}>
           {title}
         </h3>
+        {onHide && (
+          <button
+            type="button"
+            aria-label="Chiudi la nota"
+            onClick={(e) => {
+              e.stopPropagation();
+              onHide();
+            }}
+            className="absolute right-1.5 top-3 flex size-11 cursor-pointer items-center justify-center rounded-full text-j-ink-muted hover:bg-j-paper-sunk hover:text-j-ink @min-[620px]:top-5"
+          >
+            <X aria-hidden="true" size={20} strokeWidth={2.5} />
+          </button>
+        )}
 
         {writing || (loaded === "ready" && empty) ? (
           <NoteEditor
@@ -491,6 +519,7 @@ export function JExamNote({ examId, title, className = "" }: { examId: string; t
                 setWriting(true);
               }}
               onCleared={close}
+              besideClose={!!onHide}
             />
             {/* Quando è stata scritta: in piccolo, in fondo, accanto all'angolo piegato */}
             <div className="mt-auto flex items-center justify-between gap-2 pr-8 pt-3 text-[12px] leading-4 text-j-ink-muted">

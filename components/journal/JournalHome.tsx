@@ -2,15 +2,12 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Lock } from "lucide-react";
 import { MeAvatar } from "@/components/navigation/MeAvatar";
-import { Button } from "@/components/journal/Button";
 import { NotificationBell } from "@/components/home/NotificationBell";
 import { PackButton } from "@/components/home/PackButton";
 import { JSearch } from "@/components/journal/JournalSearch";
-import { Note } from "@/components/journal/Note";
-import { HOME_LINKS } from "@/lib/home-links";
-import { STUDY_HREF } from "@/lib/study";
+import { LOCKED_TEXT } from "@/components/journal/LockedPill";
 import type { HomePacks } from "@/lib/mvp/home";
-import type { HomeNotices, HomeSkill, HomeTip, HomeVideoLesson } from "@/types/home";
+import type { HomeNotices, HomeSkill, HomeVideoLesson } from "@/types/home";
 
 /* =====================================================================
    Home dello studente con il kit «Journal» (tavola 06 approvata, 16/12/2026).
@@ -96,43 +93,13 @@ export function JHeader({
           </span>
         </h1>
       </div>
-      <JSearch className="order-3 w-full lg:order-2 lg:w-auto lg:flex-1" />
+      <JSearch locked={!trialActive} className="order-3 w-full lg:order-2 lg:w-auto lg:flex-1" />
       {/* La bustina al bordo: il pollice arriva prima a lei. relative: il menu della campanella si aggancia qui */}
       <div className="relative order-2 ml-auto flex shrink-0 items-center gap-2 md:gap-3 lg:order-3 lg:ml-0">
         <NotificationBell notices={notices} closeValue={closeValue} />
         <PackButton packs={packs} trialActive={trialActive} />
       </div>
     </header>
-  );
-}
-
-/* ---------- Il consiglio di oggi ---------- */
-
-/** canChoose: false se Impara è chiusa (prova non attivata) */
-export function JTip({ tip, canChoose }: { tip: HomeTip; canChoose: boolean }) {
-  return (
-    <Note
-      label={
-        <>
-          <span aria-hidden="true">💡 </span>Consiglio di oggi
-        </>
-      }
-      labelId="consiglio"
-    >
-      <p className="text-[17px] font-bold leading-snug">{tip.text}</p>
-      {tip.reason && <p className="mt-0.5 text-[15px] text-j-on-night-muted">{tip.reason}</p>}
-      <div className="mt-2 flex flex-wrap items-center gap-x-4">
-        <Button href={tip.href} variant="tertiary" className="-ml-2 font-semibold underline underline-offset-4">
-          {tip.cta} <span aria-hidden="true">→</span>
-        </Button>
-        {/* Può sempre fare altro */}
-        {canChoose && (
-          <Button href={HOME_LINKS.search} variant="tertiary" className="font-semibold">
-            Scelgo altro
-          </Button>
-        )}
-      </div>
-    </Note>
   );
 }
 
@@ -226,8 +193,6 @@ export function JLessons({ lessons, title, locked }: { lessons: HomeVideoLesson[
       <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 @min-[860px]/home:grid-cols-4">
         {lessons.map((lesson, i) => {
           const label = shortTitle(lesson.title);
-          // I video delle lezioni stanno in Impara: con la prova non attivata sono chiusi
-          const closed = locked && lesson.href.startsWith(STUDY_HREF);
           const card = "group relative flex flex-col gap-1.5 rounded-[22px]";
           const content = (
             <>
@@ -236,13 +201,17 @@ export function JLessons({ lessons, title, locked }: { lessons: HomeVideoLesson[
                 <img
                   src={lesson.thumbnailUrl ?? TEACHER_FRAMES[i % TEACHER_FRAMES.length]}
                   alt=""
-                  className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                  className={`absolute inset-0 size-full object-cover ${
+                    locked
+                      ? "brightness-[.6] grayscale"
+                      : "transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                  }`}
                 />
                 <span
                   aria-hidden="true"
                   className="absolute bottom-2.5 right-2.5 flex size-11 items-center justify-center rounded-full bg-j-photocopy text-j-ink shadow-[0_4px_12px_rgba(0,0,0,0.25)]"
                 >
-                  {closed ? (
+                  {locked ? (
                     <Lock size={18} />
                   ) : (
                     <svg viewBox="0 0 24 24" className="ml-0.5 size-5" fill="currentColor">
@@ -252,19 +221,18 @@ export function JLessons({ lessons, title, locked }: { lessons: HomeVideoLesson[
                 </span>
               </span>
               <span className="flex flex-col gap-0.5">
-                <span className="text-[17px] font-bold leading-snug text-j-on-night [a:hover_&]:underline">
+                <span className={`text-[17px] font-bold leading-snug [a:hover_&]:underline ${locked ? "text-[#b5b2be]" : "text-j-on-night"}`}>
                   {label}
-                  {closed && <span className="sr-only"> (chiusa)</span>}
                 </span>
-                <span className="text-[14px] text-j-on-night-muted">
-                  {lesson.subject ? `${lesson.subject} · ${lesson.durationLabel}` : lesson.durationLabel}
+                <span className={`text-[14px] ${locked ? "text-[#b5b2be]" : "text-j-on-night-muted"}`}>
+                  {locked ? LOCKED_TEXT : lesson.subject ? `${lesson.subject} · ${lesson.durationLabel}` : lesson.durationLabel}
                 </span>
               </span>
             </>
           );
           return (
             <li key={lesson.id} className="w-[256px] shrink-0 snap-start md:w-auto">
-              {closed ? (
+              {locked ? (
                 <div className={card}>{content}</div>
               ) : (
                 <Link href={lesson.href} className={card}>

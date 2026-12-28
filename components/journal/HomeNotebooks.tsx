@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Lock, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SERIES, STUDY } from "@/components/navigation/navItems";
+import { LOCKED_TEXT } from "@/components/journal/LockedPill";
 import { HOME_INTERROGATION, HOME_VERSION } from "@/lib/mvp/home";
 import type { HomeSeries, HomeStudyResume } from "@/types/home";
 
@@ -67,7 +68,8 @@ function NotebookCover({ title, icon: Icon, href, subtitle, footer, progress, lo
     </>
   );
   const className = "relative block h-[274px] rounded-[8px_22px_22px_8px] text-j-ink";
-  if (locked) return <div className={className}>{cover}</div>;
+  // Chiuso: tutto grigio e più spento. Il testo resta scuro su chiaro
+  if (locked) return <div className={`${className} brightness-[.85] grayscale`}>{cover}</div>;
   return (
     <Link href={href} className={`${className} transition-transform hover:-translate-y-1 motion-reduce:transition-none`}>
       {cover}
@@ -109,7 +111,7 @@ function lockAll(items: Notebook[]): Notebook[] {
   return items.map((n) =>
     n.title === SERIES.label
       ? { ...n, footer: "Primi 3 episodi", progress: undefined }
-      : { ...n, locked: true, footer: "Si apre con la prova", progress: undefined },
+      : { ...n, locked: true, footer: LOCKED_TEXT, progress: undefined },
   );
 }
 

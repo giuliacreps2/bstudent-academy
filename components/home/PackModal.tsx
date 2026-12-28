@@ -1,9 +1,9 @@
 "use client";
 
-import { Lock } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Bustina, type BustinaPalette } from "@/components/journal/Bustina";
 import { Button } from "@/components/journal/Button";
+import { LockedPill } from "@/components/journal/LockedPill";
 import { CloseButton, Modal } from "@/components/journal/Modal";
 import { HOME_LINKS } from "@/lib/home-links";
 import { openPack, usePacks } from "@/lib/homePacks";
@@ -217,9 +217,7 @@ function PackContent({
               Fai una versione <span aria-hidden="true">→</span>
             </Button>
           ) : (
-            <p className="flex min-h-12 items-center justify-center gap-2 text-[15px] font-bold">
-              <Lock aria-hidden="true" size={17} /> Si apre con la prova
-            </p>
+            <LockedPill />
           )}
         </div>
       </div>

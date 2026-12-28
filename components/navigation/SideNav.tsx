@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Lock, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
 import { Avatar } from "@/components/journal/Avatar";
 import {
   BACKPACK,
   HOME,
+  LOCKED_CLASS,
   ME,
   ORGANIZE,
   SERIES,
@@ -17,6 +18,7 @@ import {
   type NavItem,
   type NavPlaceholder,
 } from "@/components/navigation/navItems";
+import { LOCKED_TEXT } from "@/components/journal/LockedPill";
 import { MeMenu } from "@/components/navigation/MeMenu";
 import { useDismiss } from "@/hooks/useDismiss";
 import { navOpenOr, saveNavOpen } from "@/lib/navPreference";
@@ -44,31 +46,57 @@ function RowContent({
   label,
   hint,
   still = false,
+  locked = false,
   shown,
 }: {
   icon: ReactNode;
   label: string;
   hint?: string;
   still?: boolean;
+  locked?: boolean;
   shown: boolean;
 }) {
   return (
     <>
-      <span className={`flex w-13 shrink-0 items-center justify-center ${still ? "opacity-60" : ""}`}>{icon}</span>
+      <span className={`relative flex w-13 shrink-0 items-center justify-center ${still ? "opacity-60" : ""}`}>
+        {icon}
+        {locked && (
+          <Lock aria-hidden="true" size={11} strokeWidth={3} className="absolute left-[33px] top-1/2 box-content rounded-full bg-j-night p-0.5" />
+        )}
+      </span>
       <span
         className={`flex flex-col whitespace-nowrap pr-4 transition-opacity duration-150 motion-reduce:transition-none ${
           shown ? "opacity-100" : "opacity-0"
         }`}
       >
         <span className="text-[14px] font-bold leading-4">{label}</span>
-        {hint && <span className="text-[12px] leading-[14px] text-j-on-night-muted">{hint}</span>}
+        {hint && <span className={`text-[12px] leading-[14px] ${locked ? "" : "text-j-on-night-muted"}`}>{hint}</span>}
       </span>
     </>
   );
 }
 
-function Row({ item, pathname, shown, onNavigate }: { item: NavItem | NavPlaceholder; pathname: string; shown: boolean; onNavigate: () => void }) {
+function Row({
+  item,
+  pathname,
+  locked = false,
+  shown,
+  onNavigate,
+}: {
+  item: NavItem | NavPlaceholder;
+  pathname: string;
+  locked?: boolean;
+  shown: boolean;
+  onNavigate: () => void;
+}) {
   const Icon = item.icon;
+  if (locked) {
+    return (
+      <div className={`${ROW} cursor-default ${LOCKED_CLASS}`}>
+        <RowContent icon={<Icon {...ICON} />} label={item.label} hint={LOCKED_TEXT} locked shown={shown} />
+      </div>
+    );
+  }
   const content = <RowContent icon={<Icon {...ICON} />} label={item.label} hint={item.hint} still={!item.href} shown={shown} />;
   if (!item.href) return <div className={`${ROW} cursor-default`}>{content}</div>;
 
@@ -91,11 +119,13 @@ function Divider() {
 
 export function SideNav({
   pathname,
+  studyLocked,
   firstName,
   showAdminLink,
   initialOpen,
 }: {
   pathname: string;
+  studyLocked: boolean;
   firstName: string;
   showAdminLink: boolean;
   initialOpen: boolean;
@@ -165,7 +195,7 @@ export function SideNav({
   const single = (item: NavItem | NavPlaceholder) =>
     block(item.label, (shown) => <Row item={item} pathname={pathname} shown={shown} onNavigate={closePeek} />);
 
-  const group = ({ title, items }: NavGroup) => {
+  const group = ({ title, items }: NavGroup, locked = false) => {
     const titleId = `${baseId}-${title}`;
     const titleClass = "flex h-5 items-center text-[11px] font-bold text-j-on-night-muted";
     return block(title, (shown) => (
@@ -196,7 +226,7 @@ export function SideNav({
         <ul aria-labelledby={titleId}>
           {items.map((item) => (
             <li key={item.label}>
-              <Row item={item} pathname={pathname} shown={shown} onNavigate={closePeek} />
+              <Row item={item} pathname={pathname} locked={locked} shown={shown} onNavigate={closePeek} />
             </li>
           ))}
         </ul>
@@ -223,7 +253,7 @@ export function SideNav({
         <Divider />
         {group(ORGANIZE)}
         <Divider />
-        {group(STUDY)}
+        {group(STUDY, studyLocked)}
         <Divider />
         {single(SERIES)}
         <Divider />

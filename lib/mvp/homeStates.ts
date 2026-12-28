@@ -1,4 +1,6 @@
 import { addDays } from "@/lib/dates";
+import { HOME_LINKS } from "@/lib/home-links";
+import { TRIAL_ACTIVE } from "@/lib/mvp/trial";
 import { HOME_FILLING_PACK, HOME_FIRST_PACKS, HOME_ONE_PACK, HOME_PACKS } from "@/lib/mvp/home";
 import type { HomeExam, HomeFacts, HomeSession } from "@/types/home";
 
@@ -31,18 +33,19 @@ function exam(
   };
 }
 
+// TODO (Giulia): il participio perfetto non ha ancora i pezzi; quando ci sono, qui il link va al pezzo giusto
 const BASE: HomeFacts = {
   exams: [],
   firstAccess: false,
   sunday: null,
   school: "classico",
   daysWithoutTranslating: 1,
-  advice: { from: "lastTopic", topic: "il participio perfetto", slug: "participio-perfetto" },
+  advice: { from: "lastTopic", topic: "il participio perfetto", href: HOME_LINKS.studyTopic("participio-perfetto") },
   subscriptionEnds: null,
   emailVerified: null,
   missing: [],
   newEpisodes: [],
-  trialActive: true,
+  trialActive: TRIAL_ACTIVE,
   packs: HOME_PACKS,
 };
 
@@ -56,14 +59,16 @@ const STATES: Record<string, Change> = {
   oggi: (t, u) => ({ exams: [exam(t, u, { due: 3, sessions: [0, 1, 2] })] }),
   "oggi-interrogazione": (t, u) => ({ exams: [exam(t, u, { kind: "interrogazione", due: 3, sessions: [0, 1, 2] })] }),
   pausa: (t, u) => ({ exams: [exam(t, u, { due: 4, sessions: [-1, 2, 3] })] }),
+  domani: (t, u) => ({ exams: [exam(t, u, { due: 1, sessions: [-3, -2, -1] })] }),
   "senza-data": (t, u) => ({ exams: [exam(t, u, { due: null })] }),
   primo: () => FIRST_ACCESS,
   torna: () => ({}),
-  errore: () => ({ advice: { from: "lastError", topic: "l'ablativo assoluto", slug: "ablativo-assoluto" } }),
+  errore: () => ({ advice: { from: "lastError", topic: "l'ablativo assoluto", href: HOME_LINKS.studyPiece("ablativo-assoluto", 1) } }),
   domenica: () => ({ sunday: true }),
   "serie-classico": () => ({ school: "classico", daysWithoutTranslating: 3 }),
   "serie-altre": () => ({ school: "altra", daysWithoutTranslating: 4 }),
-  abbonamento: (t) => ({ subscriptionEnds: addDays(t, 12) }),
+  // Col ripasso di oggi, per vedere l'avviso sopra al post-it
+  abbonamento: (t, u) => ({ ...STATES.oggi(t, u), subscriptionEnds: addDays(t, 7) }),
   email: () => ({ emailVerified: false }),
   scuola: () => ({ missing: ["school"] }),
   avatar: () => ({ missing: ["avatar"] }),

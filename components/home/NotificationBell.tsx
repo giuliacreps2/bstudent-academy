@@ -93,16 +93,18 @@ export function NotificationBell({ notices, closeValue }: { notices: HomeNotices
                       ) : (
                         <>
                           <p className="py-1">{n.text}</p>
-                          <Link
-                            href={n.href}
-                            onClick={() => {
-                              markRead(n.id);
-                              close();
-                            }}
-                            className={`${LINE_ACTION} ml-auto`}
-                          >
-                            {n.cta}
-                          </Link>
+                          {n.href && (
+                            <Link
+                              href={n.href}
+                              onClick={() => {
+                                markRead(n.id);
+                                close();
+                              }}
+                              className={`${LINE_ACTION} ml-auto`}
+                            >
+                              {n.cta}
+                            </Link>
+                          )}
                         </>
                       )}
                     </div>

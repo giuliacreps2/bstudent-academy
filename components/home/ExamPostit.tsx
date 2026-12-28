@@ -12,12 +12,15 @@ export function ExamPostit({
   exam,
   label,
   note = true,
+  onCloseNote,
   children,
 }: {
   exam: HomeExam;
   label: ReactNode;
   /** false quando la prova è passata */
   note?: boolean;
+  /** Se c'è, la nota ha una X che la chiude */
+  onCloseNote?: () => void;
   /** Dentro, il titolo ha id="urgenza" */
   children: ReactNode;
 }) {
@@ -46,6 +49,7 @@ export function ExamPostit({
           <JExamNote
             key={exam.id}
             examId={exam.id}
+            onHide={onCloseNote}
             title={exam.kind === "interrogazione" ? "Nota per l'interrogazione" : "Nota per la verifica"}
             className="-mr-1 -mt-[52px] ml-auto w-[87%] @min-[620px]:-mr-2 @min-[620px]:mb-6 @min-[620px]:mt-[30px] @min-[620px]:w-[258px] @min-[620px]:self-start @min-[620px]:[grid-area:1/1]"
           />

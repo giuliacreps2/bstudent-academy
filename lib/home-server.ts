@@ -3,7 +3,7 @@ import { cache } from "react";
 import { serverApi } from "@/lib/api-server";
 import { HOME_LINKS } from "@/lib/home-links";
 import { READ_COOKIE, closedCookie, closedValue, type HomeClosable } from "@/lib/homeAnswers";
-import { pickNotices, pickTip, pickTop } from "@/lib/homeTop";
+import { episodeTip, pickIdeas, pickNotices, pickSubscription, pickTip, pickTop } from "@/lib/homeTop";
 import { defaultFacts, previewFacts } from "@/lib/mvp/homeStates";
 import type { LoggedUser } from "@/types/auth";
 import type { CurrentMission } from "@/types/courses";
@@ -73,6 +73,7 @@ const MOCK_SERIES: HomeSeries = {
   episode: 3,
   totalEpisodes: 12,
   teaser: "I nemici sono alle porte del campo. Come va a finire?",
+  minutes: 2,
   href: HOME_LINKS.series,
 };
 
@@ -195,11 +196,14 @@ export async function getHomeData(user: LoggedUser, preview?: unknown): Promise<
 
   // Nell'anteprima le chiusure non contano: ogni link mostra sempre il suo stato
   const closeValue = chosen ? null : closedValue(user.userId, today);
-  const [askClosed, emailClosed] = closeValue
-    ? await Promise.all([isClosed("ask", closeValue), isClosed("email", closeValue)])
-    : [false, false];
+  const [askClosed, restClosed, emailClosed] = closeValue
+    ? await Promise.all([isClosed("ask", closeValue), isClosed("rest", closeValue), isClosed("email", closeValue)])
+    : [false, false, false];
 
   const top = pickTop(facts, today, askClosed);
+  const series = first ? null : MOCK_SERIES;
+  const tip = pickTip(facts, series);
+  const episode = episodeTip(series);
   const plan = planOf(facts.exams);
   const dueDays = new Set(facts.exams.map((e) => e.dueDate));
 
@@ -225,13 +229,15 @@ export async function getHomeData(user: LoggedUser, preview?: unknown): Promise<
   return {
     first,
     top,
-    subscriptionEnds: facts.subscriptionEnds,
+    subscriptionEnds: pickSubscription(facts, today),
     notices: {
-      list: pickNotices(facts, emailClosed),
+      list: pickNotices(facts, today, emailClosed),
       readIds: chosen ? [] : await getReadNotices(user.userId),
       userId: chosen ? null : user.userId,
     },
-    tip: pickTip(facts, top),
+    tip,
+    ideas: pickIdeas(top, tip, episode, today, restClosed),
+    episode,
     trialActive: facts.trialActive,
     packs: facts.packs,
     today,
@@ -242,7 +248,7 @@ export async function getHomeData(user: LoggedUser, preview?: unknown): Promise<
     week,
     agenda,
     studyResume: first ? null : MOCK_STUDY_RESUME,
-    series: first ? null : MOCK_SERIES,
+    series,
     ...mockSkills(first),
     videoLessons: first ? MOCK_FIRST_LESSONS : MOCK_VIDEO_LESSONS,
     character,

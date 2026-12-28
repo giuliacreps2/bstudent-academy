@@ -1,6 +1,6 @@
 import { MONTH_NAMES, DAY_NAMES, addDays, dayOfMonth, monthIndex, weekdayIndex } from "@/lib/dates";
 import { HOME_LINKS } from "@/lib/home-links";
-import type { HomeExam, HomeFacts, HomeNotice, HomeTip, HomeTop } from "@/types/home";
+import type { HomeExam, HomeFacts, HomeNotice, HomeSeries, HomeTip, HomeTop } from "@/types/home";
 
 /* =====================================================================
    Cosa si vede in alto nella Home: una cosa sola, la prima che vale (28/12/2026).
@@ -32,7 +32,9 @@ export function pickTop(facts: HomeFacts, today: string, askClosed: boolean): Ho
 
   // 3. Una verifica, ma oggi niente da fare
   if (coming.length > 0) {
-    return { kind: "rest", exam: coming[0], next: coming[0].sessions.find((s) => s.date > today) ?? null };
+    const [exam] = coming;
+    const next = exam.sessions.find((s) => s.date > today) ?? null;
+    return { kind: "rest", exam, next, tomorrow: exam.dueDate === addDays(today, 1) };
   }
 
   // 4. Senza data
@@ -47,23 +49,45 @@ export function pickTop(facts: HomeFacts, today: string, askClosed: boolean): Ho
   return { kind: "ask", sunday: facts.sunday ?? weekdayIndex(today) === 6 };
 }
 
-/** Il consiglio del giorno: solo quando oggi non c'è altro da fare */
-export function pickTip(facts: HomeFacts, top: HomeTop): HomeTip | null {
-  if (top.kind === "outcome" || top.kind === "today" || top.kind === "first") return null;
-  const days = facts.daysWithoutTranslating;
-  const series = { cta: "Guarda l'episodio", href: HOME_LINKS.series };
-  if (days >= DAYS_WITHOUT_TRANSLATING[facts.school]) {
-    return { text: `Non traduci da ${days} giorni: c'è un episodio che ti aspetta.`, reason: null, ...series };
-  }
-  // Prova non attivata: Impara è chiusa, resta aperta Serie
-  if (!facts.trialActive) return { text: "C'è un episodio che ti aspetta.", reason: null, ...series };
-  const { from, topic, slug } = facts.advice;
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** L'episodio a cui è arrivato; al primo accesso (series null) il primo */
+export function episodeTip(series: HomeSeries | null): HomeTip {
+  if (!series) return { title: "Il primo episodio di Serie", reason: "Una storia breve, in latino.", cover: "series", href: HOME_LINKS.series };
   return {
-    text: `Oggi ti consiglio: ${topic}.`,
-    reason: from === "lastTopic" ? "È l'ultimo argomento fatto in classe." : "L'ultimo errore era qui.",
-    cta: "Vai a Impara",
-    href: HOME_LINKS.studyTopic(slug),
+    title: `${series.title}, episodio\u00a0${series.episode}`,
+    reason: `Riprendi · ${series.minutes} min`,
+    cover: "series",
+    href: series.href,
   };
+}
+
+/** Il consiglio del giorno: una lezione, o un episodio se non traduce da troppo */
+export function pickTip(facts: HomeFacts, series: HomeSeries | null): HomeTip {
+  const days = facts.daysWithoutTranslating;
+  if (days >= DAYS_WITHOUT_TRANSLATING[facts.school]) return { ...episodeTip(series), reason: `Non traduci da ${days} giorni.` };
+  // Prova non attivata: Impara è chiusa, resta aperta Serie
+  if (!facts.trialActive) return episodeTip(series);
+  const { from, topic, href } = facts.advice;
+  return {
+    title: capital(topic),
+    reason: from === "lastTopic" ? "È l'ultimo argomento fatto in classe." : "L'ultimo errore era qui.",
+    cover: "lesson",
+    href,
+  };
+}
+
+/** «Vuoi fare qualcosa nel frattempo?» Se la prova è oggi o domani non si propone niente. closed: ha detto «No, riposo» */
+export function pickIdeas(top: HomeTop, tip: HomeTip, episode: HomeTip, today: string, closed: boolean): HomeTip[] {
+  if (top.kind !== "rest" || top.tomorrow || top.exam.dueDate === today || closed) return [];
+  return tip.cover === "series" ? [tip] : [tip, episode];
+}
+
+/** Da quanti giorni prima si dice che l'abbonamento scade */
+const SUBSCRIPTION_DAYS = 7;
+
+export function pickSubscription({ subscriptionEnds: ends }: HomeFacts, today: string): string | null {
+  return ends && ends >= today && ends <= addDays(today, SUBSCRIPTION_DAYS) ? ends : null;
 }
 
 /** Quante notifiche si vedono al massimo. TODO (backend): decidere che fine fanno le altre */
@@ -76,8 +100,10 @@ const MISSING: Record<HomeFacts["missing"][number], HomeNotice> = {
 };
 
 /** Le notifiche della campanella, dalla più importante. emailClosed: l'ha chiusa oggi */
-export function pickNotices(facts: HomeFacts, emailClosed: boolean): HomeNotice[] {
+export function pickNotices(facts: HomeFacts, today: string, emailClosed: boolean): HomeNotice[] {
   const list: HomeNotice[] = [];
+  const ends = pickSubscription(facts, today);
+  if (ends) list.push({ id: "subscription", text: `L'abbonamento scade ${onDate(ends)}.`, cta: "", href: "" });
   if (facts.emailVerified === false && !emailClosed) {
     list.push({ id: "email", text: "Conferma la tua email.", cta: "Rinvia", href: "" });
   }
@@ -106,9 +132,12 @@ function nearDay(iso: string, today: string): string | null {
   return null;
 }
 
+/** «il 12 gennaio», «l'8 gennaio» */
+export const onDate = (iso: string) => `${vowelDay(iso) ? "l'" : "il "}${dayAndMonth(iso)}`;
+
 /** «giovedì», «il 12 gennaio» */
 export function whenDay(iso: string, today: string): string {
-  return nearDay(iso, today) ?? `${vowelDay(iso) ? "l'" : "il "}${dayAndMonth(iso)}`;
+  return nearDay(iso, today) ?? onDate(iso);
 }
 
 /** «di giovedì», «del 12 gennaio» */

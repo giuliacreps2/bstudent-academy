@@ -1,19 +1,25 @@
 "use client";
 
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Lock, Search } from "lucide-react";
 import { useRef, useState } from "react";
+import { LOCKED_TEXT } from "@/components/journal/LockedPill";
+import { CloseButton } from "@/components/journal/Modal";
+import { LOCKED_CLASS } from "@/components/navigation/navItems";
+import { GROUP_LABEL, searchTopics, studyTopicHref } from "@/lib/study";
 
 /* =====================================================================
    Ricerca della Home Journal (tavola 06): pillola tono su tono alta 48px.
-   Per ora apre solo uno stato vuoto; la ricerca vera arriva dopo.
-   TODO: collegare la ricerca di argomenti, regole e lezioni.
+   Per ora cerca solo gli argomenti, per nome. Con la prova non attivata si vedono, col lucchetto, ma non si aprono.
+   TODO: regole e lezioni.
    ===================================================================== */
 
 const PLACEHOLDER = "Cerca argomenti, regole, lezioni";
 
-export function JSearch({ className = "" }: { className?: string }) {
+export function JSearch({ locked, className = "" }: { /** Prova non attivata */ locked: boolean; className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState("");
+  const topics = searchTopics(query);
 
   return (
     <>
@@ -39,12 +45,7 @@ export function JSearch({ className = "" }: { className?: string }) {
             <h2 id="ricerca-titolo" className="text-[20px] font-extrabold">
               Cerca
             </h2>
-            <button
-              type="submit"
-              className="inline-flex min-h-11 items-center rounded-[12px] px-2 text-[15px] font-semibold text-j-tertiary underline underline-offset-4 hover:text-j-on-night"
-            >
-              Chiudi
-            </button>
+            <CloseButton label="Chiudi la ricerca" onClick={() => dialog.current?.close()} />
           </div>
           <label className="flex h-12 items-center gap-3 rounded-j-pill bg-j-note px-5 focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-white">
             <Search aria-hidden="true" size={20} className="shrink-0" />
@@ -58,15 +59,43 @@ export function JSearch({ className = "" }: { className?: string }) {
               className="min-w-0 flex-1 bg-transparent text-[16px] text-j-on-night outline-none placeholder:text-j-on-night-muted"
             />
           </label>
-          <div className="rounded-j-note bg-j-note px-5 py-6 text-center" role="status">
-            <p className="text-[28px]" aria-hidden="true">
-              📓
-            </p>
-            <p className="mt-2 text-[17px] font-bold">{query ? `Ancora niente per «${query}»` : "Qui troverai argomenti, regole e lezioni"}</p>
-            <p className="mt-1 text-[15px] text-j-on-night-muted">La ricerca arriva presto.</p>
-          </div>
+          {topics.length > 0 && (
+            <ul aria-label="Argomenti" className="-mr-2 flex max-h-[46dvh] flex-col gap-2 overflow-y-auto pr-2">
+              {topics.map((t) => (
+                <li key={t.slug}>
+                  {locked ? (
+                    <div className={`flex min-h-14 items-center justify-between gap-3 rounded-j-control bg-white/5 px-4 py-2 ${LOCKED_CLASS}`}>
+                      <TopicText title={t.title} detail={LOCKED_TEXT} />
+                      <Lock aria-hidden="true" size={18} strokeWidth={2.5} className="shrink-0" />
+                    </div>
+                  ) : (
+                    <Link
+                      href={studyTopicHref(t.slug)}
+                      className="flex min-h-14 items-center justify-between gap-3 rounded-j-control bg-j-note px-4 py-2 hover:bg-j-note-hover focus-visible:-outline-offset-3"
+                    >
+                      <TopicText title={t.title} detail={GROUP_LABEL[t.group]} />
+                      <ArrowRight aria-hidden="true" size={18} strokeWidth={2.5} className="shrink-0" />
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p role="status" className="text-[15px] text-j-on-night-muted">
+            {topics.length === 0 && <strong className="block text-[17px] text-j-on-night">Ancora niente per «{query}»</strong>}
+            Per ora trovi gli argomenti. Regole e lezioni arrivano presto.
+          </p>
         </form>
       </dialog>
     </>
+  );
+}
+
+function TopicText({ title, detail }: { title: string; detail: string }) {
+  return (
+    <span className="min-w-0">
+      <span className="block text-[16px] font-bold leading-tight">{title}</span>
+      <span className="mt-0.5 block text-[14px] leading-tight opacity-90">{detail}</span>
+    </span>
   );
 }

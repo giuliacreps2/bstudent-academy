@@ -30,6 +30,9 @@ export type NavItem = {
   exclude?: string[];
 };
 
+/** Prova non attivata: chiuso tutto il gruppo «Studia» (navigation/AppNav) */
+export const LOCKED_CLASS = "!text-[#a5a2ae]";
+
 /** Voce ferma: si vede ma non si clicca */
 export type NavPlaceholder = Omit<NavItem, "href"> & { href?: undefined };
 
@@ -83,7 +86,7 @@ export const BACKPACK: NavGroup = {
 /** «Io»: al posto dell'icona c'è il tondino con la foto; apre una lista (MeMenu) */
 export const ME = { label: "Io", href: "/my/account", match: ["/my/account", "/my/character"] };
 
-// Ferma per ora: la pagina /my/settings è vuota. Quando c'è, qui torna NavItem con href: "/my/settings"
+// Ferma per ora: /my/settings è un segnaposto. Quando c'è la pagina vera, qui torna NavItem con href: "/my/settings"
 export const SETTINGS: NavPlaceholder = { label: "Impostazioni", icon: Settings };
 
 const under = (pathname: string, path: string) => pathname === path || pathname.startsWith(`${path}/`);

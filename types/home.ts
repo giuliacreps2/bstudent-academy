@@ -76,7 +76,7 @@ export interface HomeFacts {
   school: "classico" | "altra";
   daysWithoutTranslating: number;
   /** topic con l'articolo: «l'ablativo assoluto» */
-  advice: { from: "lastTopic" | "lastError"; topic: string; slug: string };
+  advice: { from: "lastTopic" | "lastError"; topic: string; href: string };
   /** Giorno in cui l'abbonamento scade e non si rinnova, yyyy-mm-dd */
   subscriptionEnds: string | null;
   /** null: vale quello dell'utente */
@@ -93,8 +93,8 @@ export interface HomeFacts {
 export type HomeTop =
   | { kind: "outcome"; exam: HomeExam & { dueDate: string } }
   | { kind: "today"; exam: HomeExam & { dueDate: string }; session: HomeSession }
-  /** next: null se i ripassi sono finiti */
-  | { kind: "rest"; exam: HomeExam & { dueDate: string }; next: HomeSession | null }
+  /** next: null se i ripassi sono finiti; tomorrow: la prova è domani */
+  | { kind: "rest"; exam: HomeExam & { dueDate: string }; next: HomeSession | null; tomorrow: boolean }
   | { kind: "undated"; exam: HomeExam }
   | { kind: "first" }
   | { kind: "ask"; sunday: boolean }
@@ -107,6 +107,7 @@ export interface HomeNotice {
   id: string;
   text: string;
   cta: string;
+  /** Vuoto: solo da leggere */
   href: string;
 }
 
@@ -145,16 +146,19 @@ export interface HomeSeries {
   totalEpisodes: number;
   /** Una riga che fa venire voglia di continuare */
   teaser: string;
+  /** Quanto dura il prossimo episodio */
+  minutes: number;
   href: string;
 }
 
-/** «Consiglio di oggi» */
+/** Una proposta, nella card del consiglio (TipCard): apre proprio quella lezione o quell'episodio */
 export interface HomeTip {
-  text: string;
-  /** Da dove viene: «È l'ultimo argomento fatto in classe.» */
-  reason: string | null;
-  /** Testo del bottone: «Vai a Impara» */
-  cta: string;
+  /** «Il participio perfetto», «Battaglie, episodio 3» */
+  title: string;
+  /** Il perché, in una riga: «È l'ultimo argomento fatto in classe.» */
+  reason: string;
+  /** Copertina provvisoria, finché non arriva quella del video */
+  cover: "lesson" | "series";
   href: string;
 }
 
@@ -200,8 +204,12 @@ export interface HomeData {
   first: boolean;
   /** La cosa che sta in alto */
   top: HomeTop;
-  /** Giorno in cui l'abbonamento scade e non si rinnova, yyyy-mm-dd */
+  /** Quando scade l'abbonamento, yyyy-mm-dd; null se non è ancora ora di dirlo */
   subscriptionEnds: string | null;
+  /** Le proposte di quando oggi è a posto; vuoto se ha detto «No, riposo» */
+  ideas: HomeTip[];
+  /** L'episodio a cui è arrivato */
+  episode: HomeTip;
   notices: HomeNotices;
   /** false: il genitore non ha ancora attivato la prova, sono aperti solo i primi episodi di Serie */
   trialActive: boolean;
@@ -219,8 +227,8 @@ export interface HomeData {
   studyResume: HomeStudyResume | null;
   /** null finché non ha visto il primo episodio */
   series: HomeSeries | null;
-  /** null quando in alto c'è già qualcosa da fare */
-  tip: HomeTip | null;
+  /** Il consiglio del giorno; dove metterlo lo decide HomeTop */
+  tip: HomeTip;
   subjectLevel: HomeSubjectLevel;
   skills: HomeSkill[];
   videoLessons: HomeVideoLesson[];
