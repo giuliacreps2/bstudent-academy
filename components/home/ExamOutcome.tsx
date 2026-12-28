@@ -21,7 +21,7 @@ import type { HomeExam, HomeTip } from "@/types/home";
 /* =====================================================================
    «Com'è andata?», quando una prova è appena passata.
    Bene o Male → il voto, se vuole. Poi per tutti una domanda sola: c'è un'altra prova in programma?
-   Sì → Ripassa. Per ora no → l'episodio di Serie e «Vuoi che te lo richieda io domenica?».
+   Sì → Ripassa. Per ora no → l'invito ad attivare le notifiche, sul post-it, e sotto l'episodio di Serie.
    Dopo Bene e Male una parola di Giulia, legata alla prova e mai al voto o al ragazzo. Barra di colore neutro.
    ===================================================================== */
 
@@ -80,7 +80,7 @@ export function ExamOutcome({
   const [grade, setGrade] = useState(6);
   /** Il voto confermato; null se ha saltato */
   const [confirmed, setConfirmed] = useState<number | null>(null);
-  const [askOnSunday, setAskOnSunday] = useState<boolean | null>(null);
+  const [notifications, setNotifications] = useState<boolean | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const rangeId = useId();
@@ -101,7 +101,7 @@ export function ExamOutcome({
       outcome,
       grade: confirmed,
       upcoming: null,
-      askOnSunday: null,
+      notifications: null,
       ...answer,
     });
 
@@ -118,9 +118,9 @@ export function ExamOutcome({
     go("upcoming");
   };
 
-  const answerSunday = (yes: boolean) => {
-    setAskOnSunday(yes);
-    save({ upcoming: false, askOnSunday: yes });
+  const answerNotifications = (yes: boolean) => {
+    setNotifications(yes);
+    save({ upcoming: false, notifications: yes });
   };
 
   const word = step === "upcoming" ? wordAfter(outcome, exam) : null;
@@ -242,45 +242,31 @@ export function ExamOutcome({
             <Back onClick={() => go("how")} />
           </div>
         )}
-      </ExamPostit>
-      {step === "later" && (
-        <TipBox tips={[episode]}>
-          <div
-            role="status"
-            className="mt-3 flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2"
-          >
-            {askOnSunday === null ? (
+
+        {step === "later" && (
+          <div role="status">
+            {notifications === null ? (
               <>
-                <p className="text-[17px] font-bold">
-                  Vuoi che te lo richieda io domenica?
-                </p>
-                <span className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    className="!min-h-11 !bg-j-control !px-5 hover:!bg-j-control-hover"
-                    onClick={() => answerSunday(true)}
-                  >
-                    Sì
+                <h3 className="mt-4 text-balance text-[19px] font-extrabold leading-snug">Vuoi attivare le notifiche?</h3>
+                <p className={`${POSTIT_TEXT} !mt-1`}>Ogni tanto ti propongo una cosa breve, per tenerti in allenamento.</p>
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <Button surface="paper" onClick={() => answerNotifications(true)} className="!min-h-[52px]">
+                    Sì, attivale
                   </Button>
-                  <Button
-                    variant="secondary"
-                    className="!min-h-11 !bg-j-control !px-5 hover:!bg-j-control-hover"
-                    onClick={() => answerSunday(false)}
-                  >
-                    No
+                  <Button surface="paper" variant="tertiary" onClick={() => answerNotifications(false)} className="font-semibold">
+                    Non ora
                   </Button>
-                </span>
+                </div>
               </>
             ) : (
-              <p className="text-[17px] font-bold">
-                {askOnSunday
-                  ? "Va bene, te lo richiedo domenica."
-                  : "Va bene, non te lo richiedo."}
+              <p className={`${POSTIT_TEXT} !mt-4 font-bold`}>
+                {notifications ? "Va bene, ti scrivo io." : "Va bene, niente notifiche."}
               </p>
             )}
           </div>
-        </TipBox>
-      )}
+        )}
+      </ExamPostit>
+      {step === "later" && <TipBox tips={[episode]} />}
     </>
   );
 }

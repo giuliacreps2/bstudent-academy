@@ -46,7 +46,7 @@ La Home raccoglie i dati in `lib/home-server.ts` (`getHomeData`). Quale cosa mos
 |---|---|---|
 | Chiusure fino a domani | cookie `bs-home-ask`, `bs-home-rest`, `bs-home-email` | `closeUntilTomorrow` in `lib/homeAnswers.ts` |
 | Notifiche lette (ultime 40) | cookie `bs-home-read` | `saveNoticesRead` in `lib/homeAnswers.ts` |
-| «Com'è andata?»: esito, voto, altra prova in programma, «richiedimelo domenica» | localStorage `bs-exam-outcome:<id>` | `saveExamOutcome` in `lib/homeAnswers.ts` |
+| «Com'è andata?»: esito, voto, altra prova in programma, se vuole le notifiche | localStorage `bs-exam-outcome:<id>` | `saveExamOutcome` in `lib/homeAnswers.ts` |
 | Nota della verifica, con le modifiche | localStorage `bs-exam-note:<id>` | `fetchNote` e `storeNote` in `lib/examNotes.ts` |
 | Bustine aperte | da nessuna parte: solo finché non si ricarica | `openPack` in `lib/homePacks.ts` |
 | Barra laterale aperta o ridotta | cookie `bs-nav` | può restare nel browser |
@@ -54,6 +54,6 @@ La Home raccoglie i dati in `lib/home-server.ts` (`getHomeData`). Quale cosa mos
 ## Da fare o da decidere
 
 - **Prova non attivata:** il grigio e il lucchetto sono solo grafica. Il backend non deve mandare i contenuti chiusi, e gli indirizzi scritti a mano vanno bloccati. Aperti: i primi 3 episodi di Serie.
-- **«Vuoi che te lo richieda io domenica?»:** salva solo la risposta; manca la notifica sul telefono.
+- **«Vuoi attivare le notifiche?»** (dopo «Com'è andata?»): salva solo la risposta. Mancano il permesso del telefono e l'invio. Chi le ha già attive non deve più vedere la domanda.
 - **Notifiche:** se ne vedono al massimo 10 (`NOTICES_MAX` in `lib/homeTop.ts`). Da decidere che fine fanno le altre.
 - **Voto:** va da 1 a 10, a mezzi punti, e può mancare. Nei testi non si commenta mai il voto né lo si lega alla persona.

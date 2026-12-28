@@ -33,8 +33,8 @@ export interface ExamOutcomeAnswer {
   grade: number | null;
   /** Ha in programma un recupero o un'altra prova? null se non ha risposto */
   upcoming: boolean | null;
-  /** Vuole che glielo richiediamo domenica? null se non ha risposto. TODO (backend): la notifica sul telefono */
-  askOnSunday: boolean | null;
+  /** Vuole le notifiche per tenersi in allenamento? null se non ha risposto. TODO (backend): attivarle davvero */
+  notifications: boolean | null;
 }
 
 export function saveExamOutcome(answer: ExamOutcomeAnswer) {
