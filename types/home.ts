@@ -1,8 +1,5 @@
 // Dati della Home dello studente (Home rivista: Home01 primo accesso, Home02 chi torna; 8/12/2026)
 
-/** Stato della Home: primo accesso (le 2 porte) o chi torna (almeno un'attività) */
-export type HomeState = "first" | "returning";
-
 /** Una task del piano: il tipo decide l'icona dell'etichetta */
 export interface DayTask {
   kind: "review" | "study" | "gym" | "due";
@@ -43,29 +40,68 @@ export interface HomeRhythm {
   target: number;
 }
 
-/** «Per la scuola»: il compito in classe o l'interrogazione più vicini, con la sessione di oggi */
-export interface HomeReview {
-  /** Id della verifica, diverso per ogni studente: la nota (lib/examNotes) si lega a questo */
+/** Un ripasso del piano */
+export interface HomeSession {
+  /** yyyy-mm-dd */
+  date: string;
+  /** «ripasso n di total» */
+  n: number;
+  total: number;
+  /** Cosa si fa; fra quadre la parte evidenziata: «Oggi traduci le [righe 7–12] della versione di Cesare.» */
+  what: string;
+  /** «circa 1 ora» */
+  duration: string;
+}
+
+export interface HomeExam {
+  /** Diverso per ogni studente: la nota (lib/examNotes) si lega a questo */
   id: string;
-  /** Giorno della verifica, yyyy-mm-dd */
-  dueDate: string;
-  /** «Domani», «Giovedì» */
-  dueLabel: string;
-  /** «verifica», «interrogazione» */
-  kind: string;
+  kind: "verifica" | "interrogazione";
   subject: string;
   /** L'argomento: «Ablativo assoluto» */
   topic: string;
-  todaySession: {
-    /** «sessione 2» */
-    label: string;
-    /** «righe 7–12 della versione di Cesare · circa 1 ora» */
-    detail: string;
-    href: string;
-  };
-  /** Riepilogo del Ripasso: «I prossimi giorni» */
-  planHref: string;
+  /** yyyy-mm-dd; null se non sa ancora quando */
+  dueDate: string | null;
+  sessions: HomeSession[];
 }
+
+/** I fatti da cui si decide cosa mostrare (lib/homeTop) */
+export interface HomeFacts {
+  /** Verifiche e interrogazioni; quelle passate solo finché non ha detto com'è andata */
+  exams: HomeExam[];
+  firstAccess: boolean;
+  /** null: si guarda che giorno è */
+  sunday: boolean | null;
+  school: "classico" | "altra";
+  daysWithoutTranslating: number;
+  /** topic con l'articolo: «l'ablativo assoluto» */
+  advice: { from: "lastTopic" | "lastError"; topic: string; slug: string };
+  /** Giorno in cui l'abbonamento scade e non si rinnova, yyyy-mm-dd */
+  subscriptionEnds: string | null;
+  /** null: vale quello dell'utente */
+  emailVerified: boolean | null;
+  /** Saltati nella registrazione */
+  missing: ("school" | "avatar" | "cover")[];
+  trialActive: boolean;
+}
+
+/** Cosa sta in alto: una cosa sola (pickTop) */
+export type HomeTop =
+  | { kind: "outcome"; exam: HomeExam & { dueDate: string } }
+  | { kind: "today"; exam: HomeExam & { dueDate: string }; session: HomeSession }
+  /** next: null se i ripassi sono finiti */
+  | { kind: "rest"; exam: HomeExam & { dueDate: string }; next: HomeSession | null }
+  | { kind: "undated"; exam: HomeExam }
+  | { kind: "first" }
+  | { kind: "ask"; sunday: boolean }
+  /** Ha già risposto «Non oggi»: in alto resta il consiglio */
+  | { kind: "none" };
+
+/** La riga piccola sotto il calendario */
+export type HomeLine =
+  | { kind: "subscription"; date: string }
+  | { kind: "email" }
+  | { kind: "missing"; what: "school" | "avatar" | "cover" };
 
 /** Studia: l'argomento in corso, che si studia a pezzi */
 export interface HomeStudyResume {
@@ -97,10 +133,12 @@ export interface HomeSeries {
   href: string;
 }
 
-/** «Consiglio di oggi»: solo quando non c'è una verifica in arrivo */
+/** «Consiglio di oggi» */
 export interface HomeTip {
   text: string;
-  /** Testo del bottone: «Vai a Studia» */
+  /** Da dove viene: «È l'ultimo argomento fatto in classe.» */
+  reason: string | null;
+  /** Testo del bottone: «Vai a Impara» */
   cta: string;
   href: string;
 }
@@ -141,20 +179,28 @@ export interface HomeCharacter {
 }
 
 export interface HomeData {
-  state: HomeState;
+  /** Primo accesso: niente avanzamenti */
+  first: boolean;
+  /** La cosa che sta in alto */
+  top: HomeTop;
+  line: HomeLine | null;
+  /** false: il genitore non ha ancora attivato la prova, sono aperti solo i primi episodi di Serie */
+  trialActive: boolean;
+  /** yyyy-mm-dd */
+  today: string;
+  /** Valore da ricordare quando chiude qualcosa fino a domani (lib/homeAnswers); null nell'anteprima */
+  closeValue: string | null;
   firstName: string;
-  emailVerified: boolean;
   xp: number;
   rhythm: HomeRhythm;
   /** Settimana corrente, da lunedì a domenica (Ritmo e «La tua settimana» sul telefono) */
   week: WeekDay[];
   /** Questa settimana e la prossima: «La tua organizzazione» su tablet e desktop */
   agenda: WeekDay[];
-  review: HomeReview | null;
   studyResume: HomeStudyResume | null;
   /** null finché non ha visto il primo episodio */
   series: HomeSeries | null;
-  /** null se c'è una verifica: comanda il post-it */
+  /** null quando in alto c'è già qualcosa da fare */
   tip: HomeTip | null;
   subjectLevel: HomeSubjectLevel;
   skills: HomeSkill[];

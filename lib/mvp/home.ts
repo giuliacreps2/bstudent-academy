@@ -10,10 +10,10 @@ export const HOME_INTERROGATION = { subtitle: "La prof ti fa le domande", footer
 export interface HomePacks {
   /** Bustine di figurine vinte e non ancora aperte */
   toOpen: number;
-  /** Quanto manca alla prossima: «1 versione su 3» */
-  next: string;
+  /** Quanto manca alla prossima: «1 versione su 3»; null se non ha ancora cominciato */
+  next: string | null;
 }
 
 export const HOME_PACKS: HomePacks = { toOpen: 2, next: "1 versione su 3" };
-/** Primo accesso: ancora nessuna bustina */
-export const HOME_FIRST_PACKS: HomePacks = { toOpen: 0, next: "0 versioni su 3" };
+/** Primo accesso: ancora nessuna bustina, e nessun conto a zero */
+export const HOME_FIRST_PACKS: HomePacks = { toOpen: 0, next: null };

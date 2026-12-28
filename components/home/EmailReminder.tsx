@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import { X } from "lucide-react";
+import { LINE_ACTION, LINE_CLASS } from "@/components/home/lineStyle";
 import { requestEmailVerification } from "@/lib/auth";
+import { closeUntilTomorrow } from "@/lib/homeAnswers";
 
 // Promemoria «Conferma la tua email» (blueprint Percorsi e impegni §7.1): si può chiudere e rinviare.
-// TODO: ricordare la chiusura fra le visite (oggi torna al prossimo caricamento).
-export function EmailReminder() {
+// Chiusa, torna domani. closeValue null (anteprima con ?stato=): la chiusura non si ricorda.
+export function EmailReminder({ closeValue }: { closeValue: string | null }) {
   const [closed, setClosed] = useState(false);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
@@ -23,33 +25,36 @@ export function EmailReminder() {
   }
 
   return (
-    <div className="bs-paper flex flex-wrap items-center justify-between gap-3 border-2 border-dashed border-control px-4 py-3">
-      <p className="text-sm text-ink" role="status">
+    <div className={LINE_CLASS}>
+      <p role="status">
         {status === "sent"
           ? "Ti abbiamo scritto di nuovo: controlla anche lo spam."
           : status === "error"
             ? "Non siamo riusciti a inviarla. Riprova fra poco."
-            : "Conferma la tua email: ti abbiamo scritto un messaggio."}
+            : "Conferma la tua email."}
       </p>
-      <div className="flex items-center gap-2">
+      <div className="ml-auto flex items-center">
         {status !== "sent" && (
           <button
             type="button"
             onClick={resend}
             disabled={status === "sending"}
             aria-busy={status === "sending"}
-            className="min-h-11 px-2 text-sm font-bold text-accent underline underline-offset-4"
+            className={LINE_ACTION}
           >
             {status === "sending" ? "Invio…" : "Rinvia"}
           </button>
         )}
         <button
           type="button"
-          onClick={() => setClosed(true)}
+          onClick={() => {
+            setClosed(true);
+            if (closeValue) closeUntilTomorrow("email", closeValue);
+          }}
           aria-label="Chiudi il promemoria"
-          className="flex size-11 items-center justify-center rounded-row text-ink-muted hover:bg-paper-sunk"
+          className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-j-note-hover hover:text-j-on-night"
         >
-          <XMarkIcon aria-hidden="true" className="size-5" strokeWidth={2} />
+          <X aria-hidden="true" size={18} />
         </button>
       </div>
     </div>

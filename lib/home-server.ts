@@ -1,6 +1,10 @@
+import { cookies } from "next/headers";
 import { cache } from "react";
 import { serverApi } from "@/lib/api-server";
 import { HOME_LINKS } from "@/lib/home-links";
+import { closedCookie, closedValue, type HomeClosable } from "@/lib/homeAnswers";
+import { pickLine, pickTip, pickTop } from "@/lib/homeTop";
+import { defaultFacts, previewFacts } from "@/lib/mvp/homeStates";
 import type { LoggedUser } from "@/types/auth";
 import type { CurrentMission } from "@/types/courses";
 import type { StudyTime } from "@/types/progress";
@@ -8,14 +12,12 @@ import type {
   DayTask,
   HomeCharacter,
   HomeData,
-  HomeReview,
+  HomeExam,
   HomeRhythm,
   HomeSeries,
   HomeSkill,
-  HomeState,
   HomeStudyResume,
   HomeSubjectLevel,
-  HomeTip,
   HomeVideoLesson,
   WeekDay,
 } from "@/types/home";
@@ -25,8 +27,8 @@ import { DAY_NAMES, DAY_SHORT, addDays, todayIso, weekdayIndex } from "@/lib/dat
    Dati della Home dello studente (Home rivista: Home01 e Home02).
    Reali: XP (/student/game/top-bar), giorni di studio della settimana
    (/student/progress/study-time), personaggio (/student/game/character).
-   Finti, con TODO, perché il backend non li ha ancora: compito in classe e
-   sessioni del Ripasso, argomento di Studia a pezzi, Serie, consiglio di oggi,
+   Finti, con TODO, perché il backend non li ha ancora: verifiche, ripassi, consiglio e
+   righe piccole (lib/mvp/homeStates; cosa si vede lo decide lib/homeTop), argomento di Studia a pezzi, Serie,
    livello e skill della materia, giorni di studio scelti (obiettivo del Ritmo),
    video delle lezioni. La mappa del backend è nel doc della tassonomia.
    ===================================================================== */
@@ -45,44 +47,14 @@ const AGENDA_DAYS = 14;
 // TODO: obiettivo del Ritmo scelto dallo studente (blueprint Percorsi e impegni §11), oggi fisso
 const RHYTHM_TARGET = 3;
 
-/** Stato di anteprima scelto con ?stato= (solo in sviluppo): primo accesso, verifica in arrivo, nessuna verifica */
-export type HomePreview = "primo" | "torna" | "libero" | null;
-
-export function parseHomePreview(value: unknown): HomePreview {
-  if (process.env.NODE_ENV === "production") return null;
-  return value === "primo" || value === "torna" || value === "libero" ? value : null;
-}
-
-/**
- * TODO: compito in classe e sessioni del Ripasso dal backend.
- * Per ora come nel wireframe Home02: compito domani sull'ablativo assoluto, sessione 1 ieri e sessione 2 oggi.
- */
-function mockReview(today: string, userId: number): { review: HomeReview; plan: Map<string, DayTask>; due: string } {
-  const due = addDays(today, 1);
-  const plan = new Map<string, DayTask>([
-    [addDays(today, -1), { kind: "review", label: "Ripasso", detail: "sessione 1", subject: "Latino", topic: "Ablativo assoluto" }],
-    [today, { kind: "review", label: "Ripasso", detail: "sessione 2", subject: "Latino", topic: "Ablativo assoluto" }],
-    [due, { kind: "due", label: "Verifica", detail: "Latino", subject: "Latino", topic: "Ablativo assoluto" }],
-  ]);
-  return {
-    due,
-    plan,
-    review: {
-      // Un id per studente e per giorno: domani è un'altra verifica, con la sua nota
-      id: `mock-${userId}-${due}`,
-      dueDate: due,
-      dueLabel: due === addDays(today, 1) ? "Domani" : DAY_NAMES[weekdayIndex(due)],
-      kind: "verifica",
-      subject: "Latino",
-      topic: "Ablativo assoluto",
-      todaySession: {
-        label: "sessione 2",
-        detail: "righe 7–12 della versione di Cesare · circa 1 ora",
-        href: HOME_LINKS.reviewSession(2),
-      },
-      planHref: HOME_LINKS.reviewPlan,
-    },
-  };
+/** I segni nel calendario: i ripassi e il giorno della prova */
+function planOf(exams: HomeExam[]): Map<string, DayTask> {
+  const plan = new Map<string, DayTask>();
+  for (const { kind, subject, topic, dueDate, sessions } of exams) {
+    for (const s of sessions) plan.set(s.date, { kind: "review", label: "Ripasso", detail: `${s.n} di ${s.total}`, subject, topic });
+    if (dueDate) plan.set(dueDate, { kind: "due", label: kind === "verifica" ? "Verifica" : "Interrogazione", detail: subject, subject, topic });
+  }
+  return plan;
 }
 
 // TODO: argomento di Studia in corso dal backend (argomenti a 4 pezzi)
@@ -104,13 +76,6 @@ const MOCK_SERIES: HomeSeries = {
   href: HOME_LINKS.series,
 };
 
-// TODO: consiglio dal backend: ultimo argomento fatto in classe, ultimo errore o giorni senza tradurre (flusso 2)
-const MOCK_TIP: HomeTip = {
-  text: "Riprendi il participio perfetto: è l'ultimo argomento che hai fatto in classe.",
-  cta: "Vai a Studia",
-  href: HOME_LINKS.studyPiece("participio-perfetto", 2),
-};
-
 // TODO: livello e skill della materia dal backend
 // Ordine e livelli come nella Home Journal approvata (docs/kit-journal/tavole/06-home-completa.png)
 const SKILL_NAMES: Pick<HomeSkill, "name" | "emoji">[] = [
@@ -119,13 +84,6 @@ const SKILL_NAMES: Pick<HomeSkill, "name" | "emoji">[] = [
   { name: "Grammatica", emoji: "🧩" },
   { name: "Analisi", emoji: "🔍" },
 ];
-
-/** TODO: note (promemoria) dal backend. Per ora: una fra due giorni, come nel mockup della Home */
-function mockNotes(today: string): Map<string, number> {
-  return new Map([
-    [addDays(today, 2), 1],
-  ]);
-}
 
 function mockSkills(first: boolean): { subjectLevel: HomeSubjectLevel; skills: HomeSkill[] } {
   if (first) {
@@ -201,7 +159,13 @@ export async function getTopStats(): Promise<{ rhythm: HomeRhythm; xp: number }>
   };
 }
 
-export async function getHomeData(user: LoggedUser, preview: HomePreview = null): Promise<HomeData> {
+/** Cosa ha chiuso oggi («Non oggi», riga dell'email) */
+async function isClosed(what: HomeClosable, value: string): Promise<boolean> {
+  return (await cookies()).get(closedCookie(what))?.value === value;
+}
+
+/** preview: il valore di ?stato=, che vale solo in sviluppo (lib/mvp/homeStates) */
+export async function getHomeData(user: LoggedUser, preview?: unknown): Promise<HomeData> {
   const today = todayIso();
   const monday = addDays(today, -weekdayIndex(today));
 
@@ -216,14 +180,22 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
   const xp = Number(topBar.xp) || 0;
   const started = current.some((m) => m.status === "active" || m.status === "saved");
 
-  // Primo accesso: nessuna attività. Con ?stato= si forza lo stato da rivedere.
+  // Primo accesso: nessuna attività
   const isFirst = xp === 0 && !started && studiedDays.size === 0;
-  const state: HomeState = preview === "primo" ? "first" : preview ? "returning" : isFirst ? "first" : "returning";
-  const first = state === "first";
+  const chosen = previewFacts(preview, today, user.userId);
+  const base = chosen ?? defaultFacts(isFirst, today, user.userId);
+  const facts = { ...base, emailVerified: base.emailVerified ?? user.emailVerified };
+  const first = facts.firstAccess;
 
-  // Verifica, Studia e Serie sono ancora finti: si vedono a chi torna
-  const mock = first || preview === "libero" ? null : mockReview(today, user.userId);
-  const notes = mock ? mockNotes(today) : null;
+  // Nell'anteprima le chiusure non contano: ogni link mostra sempre il suo stato
+  const closeValue = chosen ? null : closedValue(user.userId, today);
+  const [askClosed, emailClosed] = closeValue
+    ? await Promise.all([isClosed("ask", closeValue), isClosed("email", closeValue)])
+    : [false, false];
+
+  const top = pickTop(facts, today, askClosed);
+  const plan = planOf(facts.exams);
+  const dueDays = new Set(facts.exams.map((e) => e.dueDate));
 
   // Due settimane da lunedì: le prime 7 sono la settimana (Ritmo, telefono); tablet e desktop ne mostrano di più
   const agenda: WeekDay[] = Array.from({ length: AGENDA_DAYS }, (_, i) => {
@@ -234,31 +206,33 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
       short: DAY_SHORT[i % 7],
       isToday: date === today,
       isPast: date < today,
-      // In anteprima i giorni del ripasso già passati contano come studiati, come nel wireframe
-      studied: first ? false : studiedDays.has(date) || (preview === "torna" && date < today && !!mock?.plan.has(date)),
-      task: mock?.plan.get(date) ?? null,
-      isDue: !!mock && date === mock.due,
-      notes: notes?.get(date) ?? 0,
+      studied: !first && studiedDays.has(date),
+      task: plan.get(date) ?? null,
+      isDue: dueDays.has(date),
+      // TODO: note (promemoria) dal backend
+      notes: 0,
     };
   });
 
   const week = agenda.slice(0, 7);
 
   return {
-    state,
+    first,
+    top,
+    line: pickLine(facts, emailClosed),
+    tip: pickTip(facts, top),
+    trialActive: facts.trialActive,
+    today,
+    closeValue,
     firstName: user.firstName ?? user.username ?? "",
-    emailVerified: preview === "primo" ? false : user.emailVerified,
     xp: first ? 0 : xp,
     rhythm: { done: week.filter((d) => d.studied).length, target: RHYTHM_TARGET },
     week,
     agenda,
-    review: mock?.review ?? null,
     studyResume: first ? null : MOCK_STUDY_RESUME,
     series: first ? null : MOCK_SERIES,
-    tip: first || mock ? null : MOCK_TIP,
     ...mockSkills(first),
     videoLessons: first ? MOCK_FIRST_LESSONS : MOCK_VIDEO_LESSONS,
     character,
   };
 }
-

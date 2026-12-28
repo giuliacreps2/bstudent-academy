@@ -10,10 +10,14 @@ export const HOME_LINKS = {
   setupStudy: "/my/review/setup",
   /** Riepilogo del Ripasso: «I prossimi giorni» */
   reviewPlan: "/my/review",
-  /** Una sessione del Ripasso */
-  reviewSession: (n: number) => `/my/review/session/${n}`,
+  /** Il ripasso di oggi per una verifica */
+  version: "/my/version",
+  /** Il ripasso di oggi per un'interrogazione */
+  interrogation: "/my/interrogation",
   /** «Che cosa ha ripetuto di più la prof?» (artboard Torna02): riceve l'argomento in ?argomento= */
   lastTopic: "/my/study/last-topic",
+  /** Un argomento di Studia, dall'inizio */
+  studyTopic: (topic: string) => `/my/study/${topic}`,
   /** Un argomento di Studia, aperto al pezzo indicato */
   studyPiece: (topic: string, piece: number) => `/my/study/${topic}/pezzo/${piece}`,
   /** Serie: la storia a episodi (al posto della Palestra) */

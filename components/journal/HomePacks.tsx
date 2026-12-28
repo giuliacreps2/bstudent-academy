@@ -8,6 +8,8 @@ import type { HomePacks } from "@/lib/mvp/home";
    dopo una riga, e la prossima bustina va sotto.
    ===================================================================== */
 
+const FIRST = "La prima arriva dopo 3 versioni.";
+
 export function JPacks({ packs }: { packs: HomePacks }) {
   const some = packs.toOpen > 0;
   return (
@@ -23,7 +25,7 @@ export function JPacks({ packs }: { packs: HomePacks }) {
         <h2 id="bustine" className="text-[18px] font-extrabold leading-tight @min-[860px]/home:text-[17px] @min-[860px]/home:leading-[1.25]">
           {some ? `${packs.toOpen} ${packs.toOpen === 1 ? "bustina" : "bustine"} da aprire` : "Le tue figurine"}
         </h2>
-        <p className="mt-1 text-[15px] leading-[1.3] text-j-on-night-muted @min-[860px]/home:hidden">Prossima: {packs.next}</p>
+        <p className="mt-1 text-[15px] leading-[1.3] text-j-on-night-muted @min-[860px]/home:hidden">{packs.next ? `Prossima: ${packs.next}` : FIRST}</p>
         <Button
           href="/my/diary"
           variant="secondary"
@@ -34,7 +36,7 @@ export function JPacks({ packs }: { packs: HomePacks }) {
         </Button>
       </div>
       <p className="col-span-2 mt-2.5 hidden text-[14px] font-semibold text-j-on-night-muted @min-[860px]/home:block">
-        Prossima bustina: {packs.next}
+        {packs.next ? `Prossima bustina: ${packs.next}` : FIRST}
       </p>
     </section>
   );

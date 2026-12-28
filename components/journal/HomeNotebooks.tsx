@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SERIES, STUDY } from "@/components/navigation/navItems";
@@ -21,24 +21,24 @@ type Notebook = {
   subtitle: string;
   footer?: string;
   progress?: { done: number; total: number };
+  /** Prova non attivata: si vede ma non si apre */
+  locked?: boolean;
 };
 
 const RINGS = [32, 71, 110, 149, 188, 227];
 
-function NotebookCover({ title, icon: Icon, href, subtitle, footer, progress }: Notebook) {
-  return (
-    <Link
-      href={href}
-      className="group relative block h-[274px] rounded-[8px_22px_22px_8px] text-j-ink transition-transform hover:-translate-y-1 motion-reduce:transition-none"
-    >
+function NotebookCover({ title, icon: Icon, href, subtitle, footer, progress, locked = false }: Notebook) {
+  const cover = (
+    <>
       {/* Le pagine che spuntano a destra e sotto */}
       <span
         aria-hidden="true"
         className="absolute bottom-0 left-3.5 right-0 top-2 rounded-[8px_20px_16px_8px] bg-[repeating-linear-gradient(90deg,#dedbcd_0_2px,#b3b0a1_2px_3px)] shadow-j-paper"
       />
       <span className="absolute bottom-1.5 left-0 right-1.5 top-0 flex flex-col rounded-[8px_20px_20px_8px] bg-[#b79be0] bg-[linear-gradient(90deg,#8163ab_26px,transparent_26px)] pb-3.5 pl-[37px] pr-[11px] pt-4">
-        <span className="flex min-h-[74px] flex-col rounded-[8px] bg-[#fffdf6] px-[9px] pb-2.5 pt-2.5">
+        <span className="relative flex min-h-[74px] flex-col rounded-[8px] bg-[#fffdf6] px-[9px] pb-2.5 pt-2.5">
           <span className="text-[16px] font-extrabold leading-[1.3]">{title}</span>
+          {locked && <Lock role="img" aria-label="Chiuso" size={14} strokeWidth={2.75} className="absolute bottom-2 right-2" />}
           <span className="line-clamp-2 text-[15px] font-medium leading-5 text-j-ink-muted">{subtitle}</span>
         </span>
         <span aria-hidden="true" className="flex flex-1 items-center justify-center text-white">
@@ -64,6 +64,13 @@ function NotebookCover({ title, icon: Icon, href, subtitle, footer, progress }: 
           style={{ top }}
         />
       ))}
+    </>
+  );
+  const className = "relative block h-[274px] rounded-[8px_22px_22px_8px] text-j-ink";
+  if (locked) return <div className={className}>{cover}</div>;
+  return (
+    <Link href={href} className={`${className} transition-transform hover:-translate-y-1 motion-reduce:transition-none`}>
+      {cover}
     </Link>
   );
 }
@@ -97,7 +104,25 @@ function notebooks(resume: HomeStudyResume | null, series: HomeSeries | null): N
   ];
 }
 
-export function JNotebooks({ resume, series }: { resume: HomeStudyResume | null; series: HomeSeries | null }) {
+/** Prova non attivata: chiusi tutti tranne Serie, di cui sono aperti i primi 3 episodi */
+function lockAll(items: Notebook[]): Notebook[] {
+  return items.map((n) =>
+    n.title === SERIES.label
+      ? { ...n, footer: "Primi 3 episodi", progress: undefined }
+      : { ...n, locked: true, footer: "Si apre con la prova", progress: undefined },
+  );
+}
+
+export function JNotebooks({
+  resume,
+  series,
+  locked,
+}: {
+  resume: HomeStudyResume | null;
+  series: HomeSeries | null;
+  locked: boolean;
+}) {
+  const items = notebooks(resume, series);
   const list = useRef<HTMLUListElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
 
@@ -158,7 +183,7 @@ export function JNotebooks({ resume, series }: { resume: HomeStudyResume | null;
         ref={list}
         className="-mx-4 flex snap-x scroll-pl-6 gap-5 overflow-x-auto scroll-smooth pb-8 pl-6 pr-4 pt-2 [scrollbar-width:none] motion-reduce:scroll-auto md:-mr-2.5 md:scroll-pl-4 md:pl-4 md:pr-2.5 -mb-8"
       >
-        {notebooks(resume, series).map((n) => (
+        {(locked ? lockAll(items) : items).map((n) => (
           <li key={n.title} className="w-[196px] shrink-0 snap-start @min-[700px]:w-[calc((100cqw-60px)/4)]">
             <NotebookCover {...n} />
           </li>
