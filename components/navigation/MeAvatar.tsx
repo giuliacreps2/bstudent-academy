@@ -20,9 +20,9 @@ export function MeAvatar({ showAdminLink = false }: { showAdminLink?: boolean })
 
   const className =
     "relative cursor-pointer rounded-full transition-opacity hover:opacity-85 motion-reduce:transition-none";
-  const face = (
+  const face = (size: number) => (
     <>
-      <Avatar size={62} />
+      <Avatar size={size} />
       {/* La freccetta dice che il tondino si apre: solo sul telefono */}
       <span
         aria-hidden="true"
@@ -42,7 +42,7 @@ export function MeAvatar({ showAdminLink = false }: { showAdminLink?: boolean })
         onClick={() => setOpen("panel")}
         className={`${className} block md:hidden`}
       >
-        {face}
+        {face(62)}
       </button>
       <button
         type="button"
@@ -52,7 +52,7 @@ export function MeAvatar({ showAdminLink = false }: { showAdminLink?: boolean })
         onClick={() => setOpen(open === "menu" ? null : "menu")}
         className={`${className} hidden md:block`}
       >
-        {face}
+        {face(70)}
       </button>
       {open === "menu" && (
         <MeMenu id={menuId} showAdminLink={showAdminLink} onClose={close} className="absolute left-0 top-full z-30 mt-3" />

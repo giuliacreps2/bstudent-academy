@@ -7,7 +7,7 @@ import { highlightColor } from "@/components/journal/subject";
 export function Highlight({ subject, yellow = false, children }: { subject?: string | null; yellow?: boolean; children: ReactNode }) {
   return (
     <mark
-      className="rounded-[4px] px-1 text-j-ink [box-decoration-break:clone]"
+      className="rounded-[6px] px-1.5 py-0.5 text-j-ink [box-decoration-break:clone]"
       style={{ background: yellow ? "var(--j-highlight)" : highlightColor(subject) }}
     >
       {children}

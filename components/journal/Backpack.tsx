@@ -42,8 +42,6 @@ export function Backpack({ open = false, className = "" }: { open?: boolean; cla
         <path d="M28 92 Q28 58 62 58 H138 Q172 58 172 92 V120 Q172 136 156 136 H44 Q28 136 28 120 Z" fill={FLAP} />
         <rect x="60" y="124" width="16" height="24" rx="5" fill={NIGHT} />
         <rect x="124" y="124" width="16" height="24" rx="5" fill={NIGHT} />
-        <rect x="64" y="130" width="8" height="6" rx="2" fill={FLAP} />
-        <rect x="128" y="130" width="8" height="6" rx="2" fill={FLAP} />
       </g>
 
       {/* adesivi con il bordo bianco */}

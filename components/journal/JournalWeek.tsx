@@ -1,5 +1,6 @@
 "use client";
 
+import { StickyNote } from "lucide-react";
 import { Button } from "@/components/journal/Button";
 import { useState } from "react";
 import { dayOfMonth, monthLabel } from "@/lib/dates";
@@ -9,7 +10,7 @@ import type { WeekDay } from "@/types/home";
 /* =====================================================================
    Calendario della Home Journal (tavola 06).
    - Sotto ogni giorno al massimo un segno: giallo per verifica o compito,
-     pallino nel colore della materia per un ripasso, 📝 per una nota. Vince il giallo.
+     pallino nel colore della materia per un ripasso, un foglietto per una nota. Vince il giallo.
    - Oggi resta bianco pieno. I giorni sono bottoni (aria-pressed): il giorno scelto
      apre sotto la riga una striscia tono su tono con i dettagli. All'inizio è scelto oggi.
    ===================================================================== */
@@ -35,7 +36,7 @@ function DayMark({ day }: { day: WeekDay }) {
       />
     );
   if (mark === "note")
-    return <span className="block text-[11px] leading-none">📝</span>;
+    return <StickyNote size={13} />;
   return null;
 }
 
@@ -83,8 +84,8 @@ function DayDetails({ day }: { day: WeekDay }) {
   }
   if (day.notes > 0) {
     items.push(
-      <span key="notes">
-        <span aria-hidden="true">📝 </span>
+      <span key="notes" className="inline-flex items-center gap-1.5">
+        <StickyNote aria-hidden="true" size={14} />
         {notesLabel(day.notes)}
       </span>,
     );
@@ -95,9 +96,9 @@ function DayDetails({ day }: { day: WeekDay }) {
       role="region"
       aria-live="polite"
       aria-label={`Dettagli di ${day.name} ${dayOfMonth(day.date)}`}
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-j-note bg-j-note py-2 pl-4 pr-2 text-[15px] text-j-on-night"
+      className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-j-note bg-j-note py-1.5 pl-4 pr-2 text-[16px] md:pl-5 md:pr-3 text-j-on-night"
     >
-      <span className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-on-night-muted">
+      <span className="hidden text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-on-night-muted md:inline">
         {day.short} {dayOfMonth(day.date)}
       </span>
       {items.length > 0 ? (
@@ -114,8 +115,11 @@ function DayDetails({ day }: { day: WeekDay }) {
           variant="tertiary"
           className="ml-auto text-[14px] font-semibold underline underline-offset-4"
         >
-          <span aria-hidden="true">✏️ </span>
-          {day.isToday ? "Cambia gli impegni" : "Modifica gli impegni"}
+          {/* Sul telefono si vede solo il verbo */}
+          <span>
+            {day.isToday ? "Cambia" : "Modifica"}
+            <span className="sr-only md:not-sr-only"> gli impegni</span>
+          </span>
         </Button>
       )}
     </div>
@@ -138,9 +142,9 @@ export function JWeek({ days }: { days: WeekDay[] }) {
         <Button
           href="/my/calendar"
           variant="tertiary"
-          className="text-[15px] font-semibold underline underline-offset-4"
+          className="-mr-2 text-[15px] font-semibold underline underline-offset-4"
         >
-          <span aria-hidden="true">📅 </span>Vedi il calendario
+          Vedi il calendario
         </Button>
       </div>
       <ol className="grid grid-cols-7 gap-1.5 md:gap-2">
@@ -154,7 +158,7 @@ export function JWeek({ days }: { days: WeekDay[] }) {
                 aria-controls="giorno-dettagli"
                 aria-label={dayAria(day)}
                 onClick={() => setSelected(day.date)}
-                className={`flex min-h-[64px] w-full flex-col items-center justify-center gap-0.5 rounded-[16px] py-2 md:min-h-[72px] ${
+                className={`flex min-h-[67px] w-full flex-col items-center justify-center gap-0.5 rounded-[16px] py-2 md:min-h-[76px] ${
                   day.isToday
                     ? "bg-j-photocopy text-j-ink"
                     : pressed

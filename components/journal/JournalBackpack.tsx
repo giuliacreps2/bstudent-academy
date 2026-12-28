@@ -1,16 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type ReactNode } from "react";
-import { BACKPACK_WIGGLE } from "@/components/journal/JournalStickers";
+import { useId, useState, type ReactNode } from "react";
 import { Backpack } from "@/components/journal/Backpack";
 import { Button } from "@/components/journal/Button";
 import { CloseButton, Modal } from "@/components/journal/Modal";
-import { Note } from "@/components/journal/Note";
 
 /* =====================================================================
    Lo zaino (tavola 08): si apre dalla Home e dalla barra, con lo stesso dialog (BackpackDialog).
-   - Chiuso: una nota con lo zaino disegnato, il titolo, il testo e «Apri lo zaino →».
+   - Chiuso: lo zaino disegnato, il titolo, il testo e «Apri lo zaino»: affiancati sul telefono,
+     uno sotto l'altro quando la Home è a due colonne (la card la dà la pagina).
      Anche il disegno dello zaino apre il dialog (solo col mouse o col dito: da tastiera c'è il bottone).
    - Aperto: dialog a tutto schermo, la Home sotto scurita e sfocata; dallo zaino escono
      il Diario e il Quaderno, che sono link. Avatar, Admin ed Esci stanno nella pagina «Io» (AccountActions).
@@ -144,43 +143,42 @@ export function BackpackDialog({
 export function JBackpack({ firstName }: { firstName: string }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [wiggle, setWiggle] = useState(0);
   const close = () => setOpen(false);
-
-  // Quando si tocca uno sticker della Home lo zaino si muove (mockup/home, 27/12/2026)
-  useEffect(() => {
-    const onWiggle = () => setWiggle((n) => n + 1);
-    window.addEventListener(BACKPACK_WIGGLE, onWiggle);
-    return () => window.removeEventListener(BACKPACK_WIGGLE, onWiggle);
-  }, []);
 
   return (
     <>
-      <Note labelId={`${id}-titolo`} className="flex items-center gap-4 md:gap-6">
+      <section
+        aria-labelledby={`${id}-titolo`}
+        className="flex min-h-[152px] items-center gap-4 rounded-j-note bg-j-note p-4 text-j-on-night @min-[860px]/home:min-h-0 @min-[860px]/home:flex-col @min-[860px]/home:gap-0 @min-[860px]/home:rounded-none @min-[860px]/home:bg-transparent @min-[860px]/home:px-6 @min-[860px]/home:pb-6 @min-[860px]/home:pt-0"
+      >
+        {/* Una colonna: stesse misure della card delle bustine (HomePacks), disegno in uno spazio di 132px */}
         {/* Doppione del bottone per chi tocca il disegno: fuori dal Tab e nascosto agli screen reader */}
         <button
           type="button"
           tabIndex={-1}
           aria-hidden="true"
           onClick={() => setOpen(true)}
-          className="shrink-0 cursor-pointer rounded-j-control transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
+          className="flex w-[132px] shrink-0 cursor-pointer justify-center transition-transform @min-[860px]/home:w-auto hover:-translate-y-0.5 motion-reduce:transition-none"
         >
-          <span key={wiggle} className={`block ${wiggle ? "j-wiggle" : ""}`}>
-            <Backpack className="w-24 sm:w-28" />
-          </span>
+          <Backpack className="-my-2 w-[112px] @min-[860px]/home:mb-0 @min-[860px]/home:-mt-1.5 @min-[860px]/home:w-[271px]" />
         </button>
-        <div className="flex min-w-0 flex-col items-start gap-2">
-          <h2 id={`${id}-titolo`} className="text-[20px] font-extrabold leading-tight">
-            <span aria-hidden="true">🎒&nbsp;</span>Il tuo zaino
+        <div className="flex min-w-0 flex-1 flex-col items-start @min-[860px]/home:mt-4 @min-[860px]/home:w-full @min-[860px]/home:items-center @min-[860px]/home:text-center">
+          <h2 id={`${id}-titolo`} className="text-[18px] font-extrabold leading-tight @min-[860px]/home:text-[25px]">
+            Il tuo zaino
           </h2>
-          <p className="text-[15px] leading-snug text-j-on-night-muted">
-            Dentro ci sono il diario e il quaderno.
+          <p className="mt-1 text-[15px] leading-[1.3] text-j-on-night-muted @min-[860px]/home:text-[15px]">
+            Dentro ci sono il diario e gli appunti.
           </p>
-          <Button aria-haspopup="dialog" onClick={() => setOpen(true)} className="mt-1">
-            Apri lo zaino <span aria-hidden="true">→</span>
+          <Button
+            aria-haspopup="dialog"
+            variant="secondary"
+            onClick={() => setOpen(true)}
+            className="mt-2.5 !min-h-11 !bg-j-control !px-5 hover:!bg-j-control-hover @min-[860px]/home:mt-3 @min-[860px]/home:!min-h-[52px] @min-[860px]/home:w-full"
+          >
+            Apri lo zaino
           </Button>
         </div>
-      </Note>
+      </section>
 
       <BackpackDialog open={open} onClose={close} firstName={firstName} />
     </>

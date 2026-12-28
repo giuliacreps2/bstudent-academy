@@ -45,6 +45,10 @@ export interface HomeRhythm {
 
 /** «Per la scuola»: il compito in classe o l'interrogazione più vicini, con la sessione di oggi */
 export interface HomeReview {
+  /** Id della verifica, diverso per ogni studente: la nota (lib/examNotes) si lega a questo */
+  id: string;
+  /** Giorno della verifica, yyyy-mm-dd */
+  dueDate: string;
   /** «Domani», «Giovedì» */
   dueLabel: string;
   /** «verifica», «interrogazione» */
@@ -61,17 +65,16 @@ export interface HomeReview {
   };
   /** Riepilogo del Ripasso: «I prossimi giorni» */
   planHref: string;
-  /** L'evento nel Calendario: lì si scrive la nota */
-  eventHref: string;
 }
 
-/** Studia: l'argomento in corso, che si studia in 4 pezzi */
+/** Studia: l'argomento in corso, che si studia a pezzi */
 export interface HomeStudyResume {
   topic: string;
   /** Materia dell'argomento: dà il colore alla barra */
   subject: string;
-  /** Da 1 a 4 */
+  /** Il pezzo a cui è arrivato, da 1 */
   pieceIndex: number;
+  totalPieces: number;
   pieceTitle: string;
   href: string;
 }
@@ -157,7 +160,5 @@ export interface HomeData {
   skills: HomeSkill[];
   videoLessons: HomeVideoLesson[];
   character: HomeCharacter | null;
-  /** Nota della prossima verifica o interrogazione (argomenti e cosa ha detto la prof). null: ancora da scrivere */
-  note: string | null;
 }
 

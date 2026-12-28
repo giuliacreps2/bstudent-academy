@@ -1,22 +1,24 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Pin } from "lucide-react";
+import { JExamNote } from "@/components/journal/ExamNote";
 import { MeAvatar } from "@/components/navigation/MeAvatar";
 import { Button } from "@/components/journal/Button";
 import { Highlight } from "@/components/journal/Highlight";
 import { JSearch } from "@/components/journal/JournalSearch";
 import { Note } from "@/components/journal/Note";
 import { PostIt } from "@/components/journal/PostIt";
-import { subjectColor, subjectOutline } from "@/components/journal/subject";
+import { todayIso } from "@/lib/dates";
 import { HOME_LINKS } from "@/lib/home-links";
-import type { HomeReview, HomeRhythm, HomeSeries, HomeSkill, HomeStudyResume, HomeTip, HomeVideoLesson } from "@/types/home";
+import type { HomeReview, HomeRhythm, HomeSkill, HomeTip, HomeVideoLesson } from "@/types/home";
 
 /* =====================================================================
    Home dello studente con il kit «Journal» (tavola 06 approvata, 16/12/2026).
    Regole in docs/kit-journal/tavole/README.md. Struttura notte, attività su carta:
    - ricerca: pillola tono su tono; 🔥 dei giorni di fila (niente XP né punti);
    - post-it giallo: l'urgenza, l'unico giallo grande della pagina;
-   - Studia (rosa, righe) e Serie (azzurra, quadretti): card squircle 44;
-   - note tono su tono (bianco all'8%, raggio 22): calendario, nota, diario delle skill;
+   - sul post-it la nota della verifica; i quaderni del carosello stanno in HomeNotebooks;
+   - note tono su tono (bianco all'8%, raggio 22): calendario, diario delle skill;
    - lezioni: card video 16:9 con la professoressa.
    ===================================================================== */
 
@@ -31,7 +33,7 @@ const DIARY_STICKERS = ["🦉", "⭐", "🎧"];
 export function JSectionTitle({ id, children, link }: { id: string; children: ReactNode; link?: { href: string; label: string } }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
-      <h2 id={id} className="text-[20px] font-extrabold leading-tight text-j-on-night md:text-[22px]">
+      <h2 id={id} className="text-[22px] font-extrabold leading-tight text-j-on-night">
         {children}
       </h2>
       {link && (
@@ -100,7 +102,7 @@ function SessionDetail({ detail, subject }: { detail: string; subject: string })
   const [what] = detail.split(" · ");
   const match = what.match(/^(righe\s+[\d–-]+)(.*)$/);
   return (
-    <p className="text-[17px] leading-relaxed text-j-ink">
+    <p className="text-[17px] leading-relaxed text-j-ink @min-[620px]:text-[18.5px]">
       Oggi traduci le{" "}
       {match ? (
         <>
@@ -115,170 +117,58 @@ function SessionDetail({ detail, subject }: { detail: string; subject: string })
   );
 }
 
+/**
+ * Il post-it con la nota attaccata sopra (28/12/2026). Conta la larghezza della colonna, non dello schermo:
+ * da 620px la nota sta a destra dentro il post-it, che si allunga con lei; sotto spunta dal bordo in basso.
+ * Passata la verifica, la nota non si vede più.
+ */
 export function JPostit({ review }: { review: HomeReview }) {
   const n = Number(review.todaySession.label.match(/\d+/)?.[0] ?? 1);
   const time = review.todaySession.detail.split(" · ")[1];
   return (
-    <PostIt
-      labelledBy="urgenza"
-      label={
-        <>
-          <span aria-hidden="true">📌 </span>
-          {review.dueLabel} · {review.kind} di {review.subject.toLowerCase()}
-        </>
-      }
-    >
-      <h2 id="urgenza" className="text-[28px] font-extrabold leading-tight md:text-[32px]">
-        {review.topic}
-      </h2>
-      <div className="mt-2">
-        <SessionDetail detail={review.todaySession.detail} subject={review.subject} />
-      </div>
-      <p className="mt-3 text-[15px] font-semibold text-j-ink-muted">
-        Versione · sessione {n}
-        {time ? ` · ${time}` : ""}
-      </p>
-      <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-5">
-        <Button href={review.todaySession.href} surface="paper" size="lg" className="sm:min-w-64">
-          Inizia la sessione {n} <span aria-hidden="true">→</span>
-        </Button>
-        <Button href={review.planHref} surface="paper" variant="tertiary" className="font-semibold">
-          I prossimi giorni
-        </Button>
-      </div>
-    </PostIt>
-  );
-}
-
-/* ---------- Studia e Serie: card di quaderno ---------- */
-
-/**
- * Tutta la card si tocca: il link principale copre la card (after:inset-0).
- * Un link secondario (es. «📝 Ultimo appunto») sta sopra, con z-10: niente link dentro un link.
- * Sotto md le due card stanno una sopra l'altra a tutta larghezza, con il sottotitolo visibile;
- * da md in su affiancate. Titolo su massimo 2 righe, l'emoji sulla stessa riga del titolo.
- */
-function NotebookCard({
-  kind,
-  href,
-  title,
-  children,
-  extra,
-  progress,
-}: {
-  kind: "studia" | "serie";
-  href: string;
-  title: string;
-  children: ReactNode;
-  extra?: ReactNode;
-  progress?: { done: number; total: number; subject: string; label: string };
-}) {
-  const studia = kind === "studia";
-  const label = studia ? "Studia" : "Serie";
-  const pct = progress ? Math.round((progress.done / progress.total) * 100) : 0;
-  return (
-    <article className="j-card group relative pt-4 transition-transform hover:-translate-y-0.5">
-      {/* Etichetta del quaderno */}
-      <span
-        aria-hidden="true"
-        className={`absolute left-6 top-0 z-10 rounded-t-[10px] px-3 pb-1 pt-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-j-ink sm:left-8 ${
-          studia ? "bg-j-italian" : "bg-j-latin"
-        }`}
-      >
-        {label}
-      </span>
-      <div
-        className={`j-squircle j-card-surface j-on-paper flex h-full min-h-[168px] flex-col py-5 pl-8 pr-3 text-j-ink shadow-[0_12px_28px_rgba(0,0,0,0.3)] md:min-h-[220px] sm:py-6 sm:pl-10 sm:pr-5 ${
-          studia ? "j-lines bg-j-studia" : "j-grid bg-j-palestra"
-        }`}
-      >
-        {/* Cerchio-bottone notte */}
-        <span
-          aria-hidden="true"
-          className="absolute right-3 top-8 flex size-11 items-center justify-center rounded-full bg-j-night text-[20px] text-j-on-night group-hover:bg-[#2a2140] sm:right-5 sm:top-9 sm:size-12"
+    <div className="@container">
+      <div className="@min-[620px]:grid @min-[620px]:grid-cols-1">
+        <PostIt
+          labelledBy="urgenza"
+          className="@min-[620px]:flex @min-[620px]:flex-col @min-[620px]:[grid-area:1/1] @min-[620px]:[&>div]:flex-1"
+          label={
+            <span className="flex items-center gap-2 text-[13px] tracking-[0.04em] @min-[620px]:text-[14px]">
+              <Pin aria-hidden="true" size={17} className="shrink-0" />
+              {review.dueLabel} · {review.kind} di {review.subject.toLowerCase()}
+            </span>
+          }
         >
-          →
-        </span>
-        <h3 className="line-clamp-2 pr-12 text-[20px] font-extrabold leading-[1.2] sm:pr-14 sm:text-[22px] sm:leading-[1.15] lg:text-[19px] xl:text-[22px]">
-          <Link href={href} className="j-card-main after:absolute after:inset-0 after:rounded-[var(--j-radius-card)] after:content-['']">
-            <span aria-hidden="true">{studia ? "📚\u00a0" : "🎬\u00a0"}</span>
-            <span className="sr-only">{label}: </span>
-            {title}
-          </Link>
-        </h3>
-        <p className="mt-2 pr-12 text-[15px] leading-snug text-j-ink-muted">{children}</p>
-        {extra && <div className="relative z-10 mt-2 self-start">{extra}</div>}
-        {progress && (
-          <div className="mt-auto flex items-center gap-3 pt-4 text-[14px] font-bold">
-            <span
-              role="progressbar"
-              aria-label={`${progress.label}: ${progress.done} di ${progress.total}`}
-              aria-valuemin={0}
-              aria-valuemax={progress.total}
-              aria-valuenow={progress.done}
-              className="block h-2.5 flex-1 overflow-hidden rounded-full border bg-[rgba(255,255,255,0.55)]"
-              style={{ borderColor: subjectOutline(progress.subject) }}
-            >
-              <span
-                className="block h-full rounded-full"
-                style={{ width: `${pct}%`, background: subjectColor(progress.subject), boxShadow: `inset -1px 0 0 ${subjectOutline(progress.subject)}` }}
-              />
-            </span>
-            <span aria-hidden="true">
-              {progress.done}/{progress.total}
-            </span>
+          <div className="pb-11 @min-[620px]:flex @min-[620px]:min-h-[202px] @min-[620px]:flex-col @min-[620px]:pb-0 @min-[620px]:pr-[236px]">
+            <h2 id="urgenza" className="text-[30px] font-extrabold leading-tight @min-[620px]:text-[36px]">
+              {review.topic}
+            </h2>
+            <div className="mt-2">
+              <SessionDetail detail={review.todaySession.detail} subject={review.subject} />
+            </div>
+            <p className="mt-3 text-[15px] font-semibold text-j-ink-muted">
+              Versione · sessione {n}
+              {time ? ` · ${time}` : ""}
+            </p>
+            <div className="mt-5 flex flex-col gap-2 @min-[620px]:mt-auto @min-[620px]:flex-row @min-[620px]:items-center @min-[620px]:gap-4 @min-[620px]:pt-5">
+              <Button href={review.todaySession.href} surface="paper" className="!min-h-[52px]">
+                Inizia la sessione {n} <span aria-hidden="true">→</span>
+              </Button>
+              <Button href={review.planHref} surface="paper" variant="tertiary" className="font-semibold">
+                I prossimi giorni
+              </Button>
+            </div>
           </div>
+        </PostIt>
+        {review.dueDate >= todayIso() && (
+          <JExamNote
+            key={review.id}
+            examId={review.id}
+            title={review.kind === "interrogazione" ? "Nota per l'interrogazione" : `Nota per la ${review.kind}`}
+            className="-mr-1 -mt-[52px] ml-auto w-[87%] @min-[620px]:-mr-2 @min-[620px]:mb-6 @min-[620px]:mt-[30px] @min-[620px]:w-[258px] @min-[620px]:self-start @min-[620px]:[grid-area:1/1]"
+          />
         )}
       </div>
-    </article>
-  );
-}
-
-export function JStudyCard({ resume }: { resume: HomeStudyResume | null }) {
-  if (!resume) {
-    return (
-      <NotebookCard kind="studia" href="/my/study" title="Scegli un argomento">
-        L&apos;ultimo argomento fatto in classe, in 4 pezzi.
-      </NotebookCard>
-    );
-  }
-  return (
-    <NotebookCard
-      kind="studia"
-      href={resume.href}
-      title={resume.topic}
-      progress={{ done: resume.pieceIndex - 1, total: 4, subject: resume.subject, label: "Pezzi fatti" }}
-      extra={
-        <Link
-          href="/my/notebook"
-          className="inline-flex min-h-11 items-center text-[14px] font-bold text-j-ink underline underline-offset-4"
-        >
-          <span aria-hidden="true">📝&nbsp;</span>Ultimo appunto
-        </Link>
-      }
-    >
-      Riprendi dal pezzo {resume.pieceIndex}: {resume.pieceTitle.charAt(0).toLowerCase() + resume.pieceTitle.slice(1)}
-    </NotebookCard>
-  );
-}
-
-export function JSeriesCard({ series }: { series: HomeSeries | null }) {
-  if (!series) {
-    return (
-      <NotebookCard kind="serie" href={HOME_LINKS.series} title="La prima storia">
-        Guarda la scena, traduci tre righe e scopri come continua.
-      </NotebookCard>
-    );
-  }
-  return (
-    <NotebookCard
-      kind="serie"
-      href={series.href}
-      title={`${series.title} · episodio ${series.episode}`}
-      progress={{ done: series.episode - 1, total: series.totalEpisodes, subject: "Latino", label: "Episodi visti" }}
-    >
-      {series.teaser}
-    </NotebookCard>
+    </div>
   );
 }
 
@@ -317,30 +207,6 @@ export function JTip({ tip }: { tip: HomeTip }) {
       <Button href={tip.href} variant="tertiary" className="mt-2 font-semibold underline underline-offset-4">
         {tip.cta} <span aria-hidden="true">→</span>
       </Button>
-    </Note>
-  );
-}
-
-/* ---------- La nota della prossima verifica ---------- */
-
-/** Compare solo se c'è un evento: la nota vive dentro la verifica, nel Calendario (deciso il 22/12) */
-export function JNote({ id, note, review }: { id: string; note: string | null; review: HomeReview }) {
-  return (
-    <Note
-      label={
-        <>
-          <span aria-hidden="true">📝 </span>Nota per la {review.kind}
-        </>
-      }
-      labelId={id}
-      action={
-        <Button href={review.eventHref} variant="tertiary" className="font-semibold underline underline-offset-4">
-          {note ? "Modifica" : "Scrivi"}
-          <span className="sr-only"> la nota</span>
-        </Button>
-      }
-    >
-      <p className="text-[17px] leading-snug">{note ?? "Che argomenti ci sono? Cosa ha detto la prof?"}</p>
     </Note>
   );
 }
@@ -419,12 +285,12 @@ export function JDiary({ id, firstName, skills }: { id: string; firstName: strin
 
 /* ---------- Lezioni ---------- */
 
-/** Titolo breve per l'etichetta: «Ablativo assoluto in 2 minuti» → «Ablativo assoluto» */
+/** Titolo breve: «Ablativo assoluto in 2 minuti» → «Ablativo assoluto» */
 function shortTitle(title: string): string {
   return title.replace(/\s+in \d+ minut[oi]$/i, "");
 }
 
-/** Telefono: scorrono in orizzontale. Da 768px 3 per riga, da 1024px 4. */
+/** Telefono: scorrono in orizzontale. Da 768px 3 per riga, 4 quando la Home è a due colonne. */
 export function JLessons({ lessons, title }: { lessons: HomeVideoLesson[]; title: string }) {
   if (lessons.length === 0) return null;
   return (
@@ -432,12 +298,12 @@ export function JLessons({ lessons, title }: { lessons: HomeVideoLesson[]; title
       <JSectionTitle id="lezioni" link={{ href: "/my/study", label: "Tutte" }}>
         {title}
       </JSectionTitle>
-      <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-4">
+      <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 @min-[860px]/home:grid-cols-4">
         {lessons.map((lesson, i) => {
           const label = shortTitle(lesson.title);
           return (
-            <li key={lesson.id} className="w-[272px] shrink-0 snap-start md:w-auto">
-              <Link href={lesson.href} className="group flex flex-col gap-3 rounded-[22px]">
+            <li key={lesson.id} className="w-[256px] shrink-0 snap-start md:w-auto">
+              <Link href={lesson.href} className="group flex flex-col gap-1.5 rounded-[22px]">
                 <span className="relative block aspect-video w-full overflow-hidden rounded-[22px] bg-j-note-solid">
                   {/* eslint-disable-next-line @next/next/no-img-element -- fotogrammi di riferimento, poi dal catalogo */}
                   <img
@@ -445,12 +311,6 @@ export function JLessons({ lessons, title }: { lessons: HomeVideoLesson[]; title
                     alt=""
                     className="absolute inset-0 size-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
                   />
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-2.5 left-2.5 max-w-[calc(100%-64px)] truncate rounded-[10px] bg-j-photocopy px-2.5 py-1 text-[13px] md:text-[12px] xl:text-[13px] font-bold text-j-ink"
-                  >
-                    {label}
-                  </span>
                   <span
                     aria-hidden="true"
                     className="absolute bottom-2.5 right-2.5 flex size-11 items-center justify-center rounded-full bg-j-photocopy text-j-ink shadow-[0_4px_12px_rgba(0,0,0,0.25)]"

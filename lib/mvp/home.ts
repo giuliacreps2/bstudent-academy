@@ -1,20 +1,19 @@
 /* =====================================================================
-   Dati di esempio della Home (mockup/home, 27/12/2026), in un file solo.
-   Il backend si collega dopo: per ora la card «I tuoi sticker» legge da qui.
+   Dati di esempio della Home (home-computer-icone e home-telefono-icone, 28/12/2026), in un file solo.
+   Il backend si collega dopo: per ora i quaderni senza un'attività in corso e le bustine leggono da qui.
    ===================================================================== */
 
-export interface HomeSticker {
-  /** Argomento o serie da cui arriva lo sticker */
-  name: string;
-  emoji: string;
-  /** Già preso: si vede pieno. Altrimenti sagoma tratteggiata e il conto */
-  taken: boolean;
-  /** «Preso», «1 di 3», «2 di 6» */
-  status: string;
+/** Copertine di Versione e Interrogazione: cosa trovi dentro e quanto è lungo */
+export const HOME_VERSION = { subtitle: "Una versione nuova", footer: "3 frasi · 30 min" };
+export const HOME_INTERROGATION = { subtitle: "La prof ti fa le domande", footer: "8 domande" };
+
+export interface HomePacks {
+  /** Bustine di figurine vinte e non ancora aperte */
+  toOpen: number;
+  /** Quanto manca alla prossima: «1 versione su 3» */
+  next: string;
 }
 
-export const HOME_STICKERS: HomeSticker[] = [
-  { name: "Participio", emoji: "🦉", taken: true, status: "Preso" },
-  { name: "Ablativo", emoji: "🏺", taken: false, status: "1 di 3" },
-  { name: "Battaglie", emoji: "🛡️", taken: false, status: "2 di 6" },
-];
+export const HOME_PACKS: HomePacks = { toOpen: 2, next: "1 versione su 3" };
+/** Primo accesso: ancora nessuna bustina */
+export const HOME_FIRST_PACKS: HomePacks = { toOpen: 0, next: "0 versioni su 3" };

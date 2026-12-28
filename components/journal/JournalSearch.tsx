@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useRef, useState } from "react";
 
 /* =====================================================================
@@ -23,7 +24,7 @@ export function JSearch({ className = "" }: { className?: string }) {
         onClick={() => dialog.current?.showModal()}
         className={`flex h-12 min-w-0 items-center gap-3 rounded-j-pill bg-j-note px-5 text-left text-[16px] text-j-on-night-muted hover:bg-j-note-solid ${className}`}
       >
-        <span aria-hidden="true">🔍</span>
+        <Search aria-hidden="true" size={20} className="shrink-0" />
         <span className="truncate">{PLACEHOLDER}</span>
       </button>
 
@@ -46,7 +47,7 @@ export function JSearch({ className = "" }: { className?: string }) {
             </button>
           </div>
           <label className="flex h-12 items-center gap-3 rounded-j-pill bg-j-note px-5 focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-white">
-            <span aria-hidden="true">🔍</span>
+            <Search aria-hidden="true" size={20} className="shrink-0" />
             <span className="sr-only">Cerca argomenti, regole e lezioni</span>
             <input
               type="search"

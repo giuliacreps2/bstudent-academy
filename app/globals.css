@@ -1065,23 +1065,8 @@ body {
 .j-rise {
   animation: j-rise-in 300ms ease-out both;
 }
-/* Lo zaino della Home si muove quando si tocca uno sticker */
-@keyframes j-wiggle {
-  0%, 100% { transform: rotate(0); }
-  20% { transform: rotate(-8deg); }
-  40% { transform: rotate(7deg); }
-  60% { transform: rotate(-5deg); }
-  80% { transform: rotate(3deg); }
-}
-.j-wiggle {
-  animation: j-wiggle 600ms ease-in-out;
-  transform-origin: 50% 90%;
-}
 @media (prefers-reduced-motion: reduce) {
   .j-rise {
     animation: j-fade-in 300ms ease-out;
-  }
-  .j-wiggle {
-    animation: none;
   }
 }

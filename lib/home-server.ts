@@ -57,7 +57,7 @@ export function parseHomePreview(value: unknown): HomePreview {
  * TODO: compito in classe e sessioni del Ripasso dal backend.
  * Per ora come nel wireframe Home02: compito domani sull'ablativo assoluto, sessione 1 ieri e sessione 2 oggi.
  */
-function mockReview(today: string): { review: HomeReview; plan: Map<string, DayTask>; due: string } {
+function mockReview(today: string, userId: number): { review: HomeReview; plan: Map<string, DayTask>; due: string } {
   const due = addDays(today, 1);
   const plan = new Map<string, DayTask>([
     [addDays(today, -1), { kind: "review", label: "Ripasso", detail: "sessione 1", subject: "Latino", topic: "Ablativo assoluto" }],
@@ -68,6 +68,9 @@ function mockReview(today: string): { review: HomeReview; plan: Map<string, DayT
     due,
     plan,
     review: {
+      // Un id per studente e per giorno: domani è un'altra verifica, con la sua nota
+      id: `mock-${userId}-${due}`,
+      dueDate: due,
       dueLabel: due === addDays(today, 1) ? "Domani" : DAY_NAMES[weekdayIndex(due)],
       kind: "verifica",
       subject: "Latino",
@@ -78,7 +81,6 @@ function mockReview(today: string): { review: HomeReview; plan: Map<string, DayT
         href: HOME_LINKS.reviewSession(2),
       },
       planHref: HOME_LINKS.reviewPlan,
-      eventHref: `/my/calendar?giorno=${due}`,
     },
   };
 }
@@ -88,6 +90,7 @@ const MOCK_STUDY_RESUME: HomeStudyResume = {
   topic: "Participio perfetto",
   subject: "Latino",
   pieceIndex: 2,
+  totalPieces: 5,
   pieceTitle: "Come si forma in latino?",
   href: HOME_LINKS.studyPiece("participio-perfetto", 2),
 };
@@ -96,7 +99,7 @@ const MOCK_STUDY_RESUME: HomeStudyResume = {
 const MOCK_SERIES: HomeSeries = {
   title: "Battaglie",
   episode: 3,
-  totalEpisodes: 6,
+  totalEpisodes: 12,
   teaser: "I nemici sono alle porte del campo. Come va a finire?",
   href: HOME_LINKS.series,
 };
@@ -117,13 +120,9 @@ const SKILL_NAMES: Pick<HomeSkill, "name" | "emoji">[] = [
   { name: "Analisi", emoji: "🔍" },
 ];
 
-// TODO: la nota dell'evento dal backend («Argomenti e cosa ha detto la prof»)
-const MOCK_NOTE = "Chiedere alla prof se nella verifica c'è anche il gerundivo.";
-
-/** TODO: note (promemoria) dal backend. Per ora: una oggi e una fra due giorni, come nella tavola 06 */
+/** TODO: note (promemoria) dal backend. Per ora: una fra due giorni, come nel mockup della Home */
 function mockNotes(today: string): Map<string, number> {
   return new Map([
-    [today, 1],
     [addDays(today, 2), 1],
   ]);
 }
@@ -223,7 +222,7 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
   const first = state === "first";
 
   // Verifica, Studia e Serie sono ancora finti: si vedono a chi torna
-  const mock = first || preview === "libero" ? null : mockReview(today);
+  const mock = first || preview === "libero" ? null : mockReview(today, user.userId);
   const notes = mock ? mockNotes(today) : null;
 
   // Due settimane da lunedì: le prime 7 sono la settimana (Ritmo, telefono); tablet e desktop ne mostrano di più
@@ -260,7 +259,6 @@ export async function getHomeData(user: LoggedUser, preview: HomePreview = null)
     ...mockSkills(first),
     videoLessons: first ? MOCK_FIRST_LESSONS : MOCK_VIDEO_LESSONS,
     character,
-    note: mock ? MOCK_NOTE : null,
   };
 }
 

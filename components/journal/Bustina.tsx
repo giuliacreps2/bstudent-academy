@@ -7,13 +7,14 @@ import { useId } from "react";
    Olografica, con il riflesso che scorre, i bordi zigrinati, il «?» e la scritta BStudent.
    Due pezzi: il corpo e la striscia in alto, che si strappa (Diario 3). Per l'animazione
    dello strappo chi la usa passa una classe a `top`.
-   - palette: holo (viola e giallo, quella dei mockup Diario) o mint (verde e azzurro, Serie);
+   - palette: holo (viola e giallo, quella dei mockup Diario) o mint (verde e azzurro, Serie) o coral (rosa e arancio, Home);
    - fill: bustina a step (Versione 6b, «1 versione su 3»): sotto la bustina grigia, sopra
      solo la parte colorata dal basso; 1 = tutta colorata.
    ===================================================================== */
 
 const PALETTES = {
   holo: ["#7B3FF2", "#B07CFF", "#FFE45C", "#C78BFF", "#8A4DF5", "#FFD93B", "#9A5CFF"],
+  coral: ["#FF5CA8", "#FFB45C", "#FF8AC4", "#FF7A5C", "#FFC27A", "#FF6FB5", "#FF8A5C"],
   mint: ["#12C98B", "#7CF0C4", "#4CC9FF", "#8DF5D0", "#23B5F5", "#5CF2B0", "#2FA8FF"],
 } as const;
 
