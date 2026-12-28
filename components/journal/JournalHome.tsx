@@ -1,18 +1,21 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Lock } from "lucide-react";
 import { MeAvatar } from "@/components/navigation/MeAvatar";
 import { Button } from "@/components/journal/Button";
+import { NotificationBell } from "@/components/home/NotificationBell";
+import { PackButton } from "@/components/home/PackButton";
 import { JSearch } from "@/components/journal/JournalSearch";
 import { Note } from "@/components/journal/Note";
 import { HOME_LINKS } from "@/lib/home-links";
 import { STUDY_HREF } from "@/lib/study";
-import type { HomeRhythm, HomeSkill, HomeTip, HomeVideoLesson } from "@/types/home";
+import type { HomePacks } from "@/lib/mvp/home";
+import type { HomeNotices, HomeSkill, HomeTip, HomeVideoLesson } from "@/types/home";
 
 /* =====================================================================
    Home dello studente con il kit «Journal» (tavola 06 approvata, 16/12/2026).
    Regole in docs/kit-journal/tavole/README.md. Struttura notte, attività su carta:
-   - ricerca: pillola tono su tono; 🔥 dei giorni di fila (niente XP né punti);
+   - ricerca: pillola tono su tono; accanto al nome la bustina (components/home/PackButton);
    - in alto la cosa di oggi (components/home/HomeTop); i quaderni del carosello stanno in HomeNotebooks;
    - note tono su tono (bianco all'8%, raggio 22): calendario, diario delle skill;
    - lezioni: card video 16:9 con la professoressa.
@@ -49,44 +52,56 @@ function Eyebrow({ children, className = "" }: { children: ReactNode; className?
   return <p className={`text-[11px] font-extrabold uppercase tracking-[0.12em] ${className}`}>{children}</p>;
 }
 
-/* ---------- Saluto, ricerca e giorni di fila ---------- */
+/* ---------- Saluto, ricerca, bustina e notifiche ---------- */
 
 /**
- * Telefono e tablet verticale: saluto e 🔥 sulla prima riga, la ricerca va a capo a tutta larghezza.
- * Da 1024px la ricerca sta nella riga del saluto, fra il nome e la 🔥 (a 768 non ci sta, come nella tavola 06).
+ * Telefono e tablet verticale: saluto, campanella e bustina sulla prima riga, la ricerca va a capo a tutta larghezza.
+ * Da 1024px la ricerca sta nella riga del saluto, fra il nome e la bustina (a 768 non ci sta, come nella tavola 06).
  */
 export function JHeader({
   firstName,
   returning,
-  rhythm,
+  packs,
+  trialActive,
+  notices,
+  closeValue,
   showAdminLink = false,
 }: {
   firstName: string;
   returning: boolean;
-  rhythm: HomeRhythm;
+  packs: HomePacks;
+  trialActive: boolean;
+  notices: HomeNotices;
+  closeValue: string | null;
   /** «Admin» nel pannello «Io» del telefono */
   showAdminLink?: boolean;
 }) {
+  // Sul telefono tutto sta su una riga: il nome si stringe quanto serve. 232px = margini, tondino, spazi, bustina e campanella;
+  // una lettera è larga circa mezzo carattere
+  const letters = Math.max(1, ...firstName.split(/\s+/).map((w) => w.length));
+  const nameSize = `clamp(16px, calc((100vw - 232px) / ${(letters * 0.55).toFixed(2)}), 32px)`;
+
   return (
-    <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-4 md:gap-x-6">
       {/* Il tondino con la foto vicino al nome porta a «Io»: sul telefono è la strada per arrivarci */}
-      <div className="order-1 flex min-w-0 items-center gap-3 md:gap-4">
+      <div className="order-1 flex min-w-0 flex-1 items-center gap-3 md:flex-none md:gap-4">
         <MeAvatar showAdminLink={showAdminLink} />
         <h1 className="min-w-0">
-          <span className="block text-[17px] text-j-on-night-muted">{returning ? "Ciao di nuovo," : "Ciao,"}</span>
-          <span className="block text-[40px] font-extrabold leading-[1.05] tracking-[-0.01em] md:text-[44px]">{firstName}</span>
+          <span className="block whitespace-nowrap text-[15px] text-j-on-night-muted md:text-[17px]">{returning ? "Ciao di nuovo," : "Ciao,"}</span>
+          <span
+            style={{ "--name-size": nameSize } as CSSProperties}
+            className="block text-[length:var(--name-size)] font-extrabold leading-[1.05] tracking-[-0.01em] md:text-[44px]"
+          >
+            {firstName}
+          </span>
         </h1>
       </div>
       <JSearch className="order-3 w-full lg:order-2 lg:w-auto lg:flex-1" />
-      {returning && (
-        <p className="order-2 ml-auto inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-j-pill bg-j-note px-4 text-[15px] font-bold lg:order-3 lg:ml-0">
-          <span aria-hidden="true">🔥</span>
-          <span>
-            {rhythm.done} {rhythm.done === 1 ? "giorno" : "giorni"}
-            <span className="sr-only"> di studio questa settimana</span>
-          </span>
-        </p>
-      )}
+      {/* La bustina al bordo: il pollice arriva prima a lei. relative: il menu della campanella si aggancia qui */}
+      <div className="relative order-2 ml-auto flex shrink-0 items-center gap-2 md:gap-3 lg:order-3 lg:ml-0">
+        <NotificationBell notices={notices} closeValue={closeValue} />
+        <PackButton packs={packs} trialActive={trialActive} />
+      </div>
     </header>
   );
 }

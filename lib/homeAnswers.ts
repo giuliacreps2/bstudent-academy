@@ -1,7 +1,8 @@
 /* =====================================================================
    Le risposte date nella Home: l'unico punto che le salva.
    TODO (backend): qui le chiamate vere. Per ora:
-   - «Non oggi» e la chiusura della riga dell'email in un cookie, che la Home legge sul server: valgono fino a domani;
+   - «Non oggi» e la chiusura dell'avviso dell'email in un cookie, che la Home legge sul server: valgono fino a domani;
+   - le notifiche lette in un cookie;
    - «Com'è andata?» in localStorage.
    ===================================================================== */
 
@@ -14,6 +15,13 @@ export const closedValue = (userId: number, today: string) => `${userId}.${today
 
 export function closeUntilTomorrow(what: HomeClosable, value: string) {
   document.cookie = `${closedCookie(what)}=${value}; path=/; max-age=172800; samesite=lax`;
+}
+
+export const READ_COOKIE = "bs-home-read";
+
+/** Le notifiche lette da questo studente. Ne bastano poche: quelle vecchie non si vedono più */
+export function saveNoticesRead(userId: number, ids: string[]) {
+  document.cookie = `${READ_COOKIE}=${[userId, ...ids.slice(-40)].join(".")}; path=/; max-age=31536000; samesite=lax`;
 }
 
 export type ExamOutcome = "good" | "bad" | "absent" | "skipped";

@@ -1,6 +1,6 @@
 import { MONTH_NAMES, DAY_NAMES, addDays, dayOfMonth, monthIndex, weekdayIndex } from "@/lib/dates";
 import { HOME_LINKS } from "@/lib/home-links";
-import type { HomeExam, HomeFacts, HomeLine, HomeTip, HomeTop } from "@/types/home";
+import type { HomeExam, HomeFacts, HomeNotice, HomeTip, HomeTop } from "@/types/home";
 
 /* =====================================================================
    Cosa si vede in alto nella Home: una cosa sola, la prima che vale (28/12/2026).
@@ -66,12 +66,29 @@ export function pickTip(facts: HomeFacts, top: HomeTop): HomeTip | null {
   };
 }
 
-/** La riga piccola: una alla volta. emailClosed: l'ha chiusa oggi */
-export function pickLine(facts: HomeFacts, emailClosed: boolean): HomeLine | null {
-  if (facts.subscriptionEnds) return { kind: "subscription", date: facts.subscriptionEnds };
-  if (facts.emailVerified === false && !emailClosed) return { kind: "email" };
-  const what = (["school", "avatar", "cover"] as const).find((w) => facts.missing.includes(w));
-  return what ? { kind: "missing", what } : null;
+/** Quante notifiche si vedono al massimo. TODO (backend): decidere che fine fanno le altre */
+const NOTICES_MAX = 10;
+
+const MISSING: Record<HomeFacts["missing"][number], HomeNotice> = {
+  school: { id: "school", text: "Non hai ancora detto che scuola fai.", cta: "Aggiungila", href: "/my/account" },
+  avatar: { id: "avatar", text: "Non hai ancora scelto l'avatar.", cta: "Sceglilo", href: "/my/character" },
+  cover: { id: "cover", text: "Ti manca la copertina del diario.", cta: "Sceglila", href: HOME_LINKS.diary },
+};
+
+/** Le notifiche della campanella, dalla più importante. emailClosed: l'ha chiusa oggi */
+export function pickNotices(facts: HomeFacts, emailClosed: boolean): HomeNotice[] {
+  const list: HomeNotice[] = [];
+  if (facts.emailVerified === false && !emailClosed) {
+    list.push({ id: "email", text: "Conferma la tua email.", cta: "Rinvia", href: "" });
+  }
+  // Prova non attivata: sono aperti solo i primi episodi, uno nuovo non si può guardare
+  if (facts.trialActive) {
+    for (const n of facts.newEpisodes) {
+      list.push({ id: `episode-${n}`, text: `È uscito l'episodio ${n} di Serie.`, cta: "Guardalo", href: HOME_LINKS.series });
+    }
+  }
+  for (const what of ["school", "avatar", "cover"] as const) if (facts.missing.includes(what)) list.push(MISSING[what]);
+  return list.slice(0, NOTICES_MAX);
 }
 
 /* ---------- Le parole per i giorni ---------- */

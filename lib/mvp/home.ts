@@ -7,13 +7,37 @@
 export const HOME_VERSION = { subtitle: "Una versione nuova", footer: "3 frasi · 30 min" };
 export const HOME_INTERROGATION = { subtitle: "La prof ti fa le domande", footer: "8 domande" };
 
-export interface HomePacks {
-  /** Bustine di figurine vinte e non ancora aperte */
-  toOpen: number;
-  /** Quanto manca alla prossima: «1 versione su 3»; null se non ha ancora cominciato */
-  next: string | null;
+export interface HomeSticker {
+  id: string;
+  emoji: string;
+  /** Con l'articolo: «il tempio» */
+  name: string;
 }
 
-export const HOME_PACKS: HomePacks = { toOpen: 2, next: "1 versione su 3" };
-/** Primo accesso: ancora nessuna bustina, e nessun conto a zero */
-export const HOME_FIRST_PACKS: HomePacks = { toOpen: 0, next: null };
+/** Le bustine e la collezione. Quelle strappate adesso le aggiunge lib/homePacks */
+export interface HomePacks {
+  id: string;
+  /** Bustine vinte e non ancora aperte: per ognuna, lo sticker che c'è dentro */
+  toOpen: HomeSticker[];
+  /** Versioni fatte per la prossima bustina, su total */
+  done: number;
+  total: number;
+  /** Sticker già trovati, l'ultimo in fondo */
+  found: HomeSticker[];
+}
+
+const TEMPLE: HomeSticker = { id: "tempio", emoji: "🏛️", name: "il tempio" };
+const WOLF: HomeSticker = { id: "lupa", emoji: "🐺", name: "la lupa" };
+const FOUND: HomeSticker[] = [
+  { id: "stella", emoji: "⭐", name: "la stella" },
+  { id: "scudo", emoji: "🛡️", name: "lo scudo" },
+  { id: "anfora", emoji: "🏺", name: "l'anfora" },
+  { id: "aquila", emoji: "🦅", name: "l'aquila" },
+  { id: "civetta", emoji: "🦉", name: "la civetta" },
+];
+
+export const HOME_PACKS: HomePacks = { id: "due", toOpen: [TEMPLE, WOLF], done: 1, total: 3, found: FOUND };
+export const HOME_ONE_PACK: HomePacks = { ...HOME_PACKS, id: "una", toOpen: [TEMPLE] };
+export const HOME_FILLING_PACK: HomePacks = { ...HOME_PACKS, id: "riempimento", toOpen: [] };
+/** Primo accesso: ancora niente */
+export const HOME_FIRST_PACKS: HomePacks = { id: "primo", toOpen: [], done: 0, total: 3, found: [] };

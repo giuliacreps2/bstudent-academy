@@ -1,4 +1,5 @@
 // Dati della Home dello studente (Home rivista: Home01 primo accesso, Home02 chi torna; 8/12/2026)
+import type { HomePacks } from "@/lib/mvp/home";
 
 /** Una task del piano: il tipo decide l'icona dell'etichetta */
 export interface DayTask {
@@ -82,7 +83,10 @@ export interface HomeFacts {
   emailVerified: boolean | null;
   /** Saltati nella registrazione */
   missing: ("school" | "avatar" | "cover")[];
+  /** Episodi di Serie appena usciti, dal più recente */
+  newEpisodes: number[];
   trialActive: boolean;
+  packs: HomePacks;
 }
 
 /** Cosa sta in alto: una cosa sola (pickTop) */
@@ -97,11 +101,22 @@ export type HomeTop =
   /** Ha già risposto «Non oggi»: in alto resta il consiglio */
   | { kind: "none" };
 
-/** La riga piccola sotto il calendario */
-export type HomeLine =
-  | { kind: "subscription"; date: string }
-  | { kind: "email" }
-  | { kind: "missing"; what: "school" | "avatar" | "cover" };
+/** Una notifica della campanella: cose che possono aspettare */
+export interface HomeNotice {
+  /** «email» ha i suoi bottoni (EmailReminder); niente punti, separano gli id nel cookie */
+  id: string;
+  text: string;
+  cta: string;
+  href: string;
+}
+
+export interface HomeNotices {
+  /** Dalla più importante, al massimo NOTICES_MAX (lib/homeTop) */
+  list: HomeNotice[];
+  readIds: string[];
+  /** Per chi ricordare quelle lette; null nell'anteprima */
+  userId: number | null;
+}
 
 /** Studia: l'argomento in corso, che si studia a pezzi */
 export interface HomeStudyResume {
@@ -179,11 +194,15 @@ export interface HomeCharacter {
 }
 
 export interface HomeData {
+  /** Bustine e sticker */
+  packs: HomePacks;
   /** Primo accesso: niente avanzamenti */
   first: boolean;
   /** La cosa che sta in alto */
   top: HomeTop;
-  line: HomeLine | null;
+  /** Giorno in cui l'abbonamento scade e non si rinnova, yyyy-mm-dd */
+  subscriptionEnds: string | null;
+  notices: HomeNotices;
   /** false: il genitore non ha ancora attivato la prova, sono aperti solo i primi episodi di Serie */
   trialActive: boolean;
   /** yyyy-mm-dd */

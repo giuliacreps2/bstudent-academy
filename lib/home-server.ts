@@ -2,8 +2,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { serverApi } from "@/lib/api-server";
 import { HOME_LINKS } from "@/lib/home-links";
-import { closedCookie, closedValue, type HomeClosable } from "@/lib/homeAnswers";
-import { pickLine, pickTip, pickTop } from "@/lib/homeTop";
+import { READ_COOKIE, closedCookie, closedValue, type HomeClosable } from "@/lib/homeAnswers";
+import { pickNotices, pickTip, pickTop } from "@/lib/homeTop";
 import { defaultFacts, previewFacts } from "@/lib/mvp/homeStates";
 import type { LoggedUser } from "@/types/auth";
 import type { CurrentMission } from "@/types/courses";
@@ -159,9 +159,15 @@ export async function getTopStats(): Promise<{ rhythm: HomeRhythm; xp: number }>
   };
 }
 
-/** Cosa ha chiuso oggi («Non oggi», riga dell'email) */
+/** Cosa ha chiuso oggi («Non oggi», avviso dell'email) */
 async function isClosed(what: HomeClosable, value: string): Promise<boolean> {
   return (await cookies()).get(closedCookie(what))?.value === value;
+}
+
+/** Le notifiche già lette da questo studente */
+async function getReadNotices(userId: number): Promise<string[]> {
+  const [id, ...read] = ((await cookies()).get(READ_COOKIE)?.value ?? "").split(".");
+  return id === String(userId) ? read : [];
 }
 
 /** preview: il valore di ?stato=, che vale solo in sviluppo (lib/mvp/homeStates) */
@@ -219,9 +225,15 @@ export async function getHomeData(user: LoggedUser, preview?: unknown): Promise<
   return {
     first,
     top,
-    line: pickLine(facts, emailClosed),
+    subscriptionEnds: facts.subscriptionEnds,
+    notices: {
+      list: pickNotices(facts, emailClosed),
+      readIds: chosen ? [] : await getReadNotices(user.userId),
+      userId: chosen ? null : user.userId,
+    },
     tip: pickTip(facts, top),
     trialActive: facts.trialActive,
+    packs: facts.packs,
     today,
     closeValue,
     firstName: user.firstName ?? user.username ?? "",

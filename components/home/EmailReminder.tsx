@@ -2,19 +2,26 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
-import { LINE_ACTION, LINE_CLASS } from "@/components/home/lineStyle";
+import { LINE_ACTION } from "@/components/home/lineStyle";
 import { requestEmailVerification } from "@/lib/auth";
 import { closeUntilTomorrow } from "@/lib/homeAnswers";
 
-// Promemoria «Conferma la tua email» (blueprint Percorsi e impegni §7.1): si può chiudere e rinviare.
+// Notifica «Conferma la tua email» (blueprint Percorsi e impegni §7.1): si può chiudere e rinviare.
 // Chiusa, torna domani. closeValue null (anteprima con ?stato=): la chiusura non si ricorda.
-export function EmailReminder({ closeValue }: { closeValue: string | null }) {
-  const [closed, setClosed] = useState(false);
+export function EmailReminder({
+  closeValue,
+  onAct,
+  onClose,
+}: {
+  closeValue: string | null;
+  /** Ha chiesto di rimandarla */
+  onAct: () => void;
+  onClose: () => void;
+}) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  if (closed) return null;
-
   async function resend() {
+    onAct();
     setStatus("sending");
     try {
       await requestEmailVerification();
@@ -25,8 +32,8 @@ export function EmailReminder({ closeValue }: { closeValue: string | null }) {
   }
 
   return (
-    <div className={LINE_CLASS}>
-      <p role="status">
+    <>
+      <p role="status" className="py-1">
         {status === "sent"
           ? "Ti abbiamo scritto di nuovo: controlla anche lo spam."
           : status === "error"
@@ -48,8 +55,8 @@ export function EmailReminder({ closeValue }: { closeValue: string | null }) {
         <button
           type="button"
           onClick={() => {
-            setClosed(true);
             if (closeValue) closeUntilTomorrow("email", closeValue);
+            onClose();
           }}
           aria-label="Chiudi il promemoria"
           className="flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-j-note-hover hover:text-j-on-night"
@@ -57,6 +64,6 @@ export function EmailReminder({ closeValue }: { closeValue: string | null }) {
           <X aria-hidden="true" size={18} />
         </button>
       </div>
-    </div>
+    </>
   );
 }

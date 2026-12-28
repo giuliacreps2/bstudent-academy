@@ -1057,6 +1057,45 @@ body {
     animation: none;
   }
 }
+/* La bustina che si strappa (components/home/PackModal). --pull: quanto è tirata la striscia, da 0 a 1 */
+.j-pack-top {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(calc(var(--pull, 0) * 76px), calc(var(--pull, 0) * -74px)) rotate(calc(var(--pull, 0) * 24deg));
+}
+.j-pack[data-held="false"] .j-pack-top {
+  transition: transform 200ms ease-out;
+}
+/* Un piccolo tremito ogni tanto: dice che si tocca */
+@keyframes j-pack-wiggle {
+  0%, 70%, 100% { rotate: -3deg; }
+  76%, 88% { rotate: 2deg; }
+  82%, 94% { rotate: -6deg; }
+}
+.j-pack[data-held="false"] {
+  animation: j-pack-wiggle 2.4s ease-in-out infinite;
+}
+@keyframes j-pack-top-off {
+  to { opacity: 0; transform: translate(150px, -150px) rotate(50deg); }
+}
+@keyframes j-pack-body-off {
+  30% { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(260px); }
+}
+@keyframes j-pack-sticker {
+  0%, 15% { transform: translateY(40px) scale(0.5); }
+  60% { transform: translateY(-50px) scale(1.15); }
+}
+.j-pack-top-off { animation: j-pack-top-off 550ms ease-in forwards; }
+.j-pack-body-off { animation: j-pack-body-off 900ms ease-in forwards; }
+.j-pack-sticker { animation: j-pack-sticker 900ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .j-pack[data-held="false"] .j-pack-top { transition: none; }
+  .j-pack[data-held="false"],
+  .j-pack-top-off,
+  .j-pack-body-off,
+  .j-pack-sticker { animation: none; }
+}
 /* Pop-up delle schermate dell'MVP (components/flow/Popup): fondo scurito, senza sfocatura */
 .j-popup::backdrop {
   background: var(--j-overlay);

@@ -10,6 +10,7 @@ export const HOME_LINKS = {
   setupStudy: "/my/review/setup",
   /** Riepilogo del Ripasso: «I prossimi giorni» */
   reviewPlan: "/my/review",
+  diary: "/my/diary",
   /** Il ripasso di oggi per una verifica */
   version: "/my/version",
   /** Il ripasso di oggi per un'interrogazione */

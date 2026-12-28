@@ -1,4 +1,5 @@
 import { addDays } from "@/lib/dates";
+import { HOME_FILLING_PACK, HOME_FIRST_PACKS, HOME_ONE_PACK, HOME_PACKS } from "@/lib/mvp/home";
 import type { HomeExam, HomeFacts, HomeSession } from "@/types/home";
 
 /* =====================================================================
@@ -40,8 +41,12 @@ const BASE: HomeFacts = {
   subscriptionEnds: null,
   emailVerified: null,
   missing: [],
+  newEpisodes: [],
   trialActive: true,
+  packs: HOME_PACKS,
 };
+
+const FIRST_ACCESS: Partial<HomeFacts> = { firstAccess: true, packs: HOME_FIRST_PACKS };
 
 type Change = (today: string, userId: number) => Partial<HomeFacts>;
 
@@ -52,7 +57,7 @@ const STATES: Record<string, Change> = {
   "oggi-interrogazione": (t, u) => ({ exams: [exam(t, u, { kind: "interrogazione", due: 3, sessions: [0, 1, 2] })] }),
   pausa: (t, u) => ({ exams: [exam(t, u, { due: 4, sessions: [-1, 2, 3] })] }),
   "senza-data": (t, u) => ({ exams: [exam(t, u, { due: null })] }),
-  primo: () => ({ firstAccess: true }),
+  primo: () => FIRST_ACCESS,
   torna: () => ({}),
   errore: () => ({ advice: { from: "lastError", topic: "l'ablativo assoluto", slug: "ablativo-assoluto" } }),
   domenica: () => ({ sunday: true }),
@@ -63,7 +68,18 @@ const STATES: Record<string, Change> = {
   scuola: () => ({ missing: ["school"] }),
   avatar: () => ({ missing: ["avatar"] }),
   copertina: () => ({ missing: ["cover"] }),
+  episodio: () => ({ newEpisodes: [4] }),
+  notifiche: () => ({ emailVerified: false, newEpisodes: [4], missing: ["school", "avatar", "cover"] }),
+  // 13 in tutto: se ne vedono 10
+  "notifiche-tante": () => ({
+    emailVerified: false,
+    newEpisodes: [12, 11, 10, 9, 8, 7, 6, 5, 4],
+    missing: ["school", "avatar", "cover"],
+  }),
   prova: () => ({ trialActive: false }),
+  riempimento: () => ({ packs: HOME_FILLING_PACK }),
+  bustina: () => ({ packs: HOME_ONE_PACK }),
+  bustine: () => ({ packs: HOME_PACKS }),
 };
 
 /** I fatti scelti con ?stato=, solo in sviluppo; null se non c'è o non è valido */
@@ -88,5 +104,5 @@ export function previewFacts(value: unknown, today: string, userId: number): Hom
 
 /** Senza ?stato=: chi non ha mai fatto niente è al primo accesso, gli altri vedono la verifica di esempio */
 export function defaultFacts(first: boolean, today: string, userId: number): HomeFacts {
-  return { ...BASE, ...(first ? { firstAccess: true } : STATES.oggi(today, userId)) };
+  return { ...BASE, ...(first ? FIRST_ACCESS : STATES.oggi(today, userId)) };
 }
