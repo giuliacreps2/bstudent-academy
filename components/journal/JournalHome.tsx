@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Avatar } from "@/components/journal/Avatar";
+import { MeAvatar } from "@/components/navigation/MeAvatar";
 import { Button } from "@/components/journal/Button";
 import { Highlight } from "@/components/journal/Highlight";
 import { JSearch } from "@/components/journal/JournalSearch";
@@ -57,12 +57,23 @@ function Eyebrow({ children, className = "" }: { children: ReactNode; className?
  * Telefono e tablet verticale: saluto e 🔥 sulla prima riga, la ricerca va a capo a tutta larghezza.
  * Da 1024px la ricerca sta nella riga del saluto, fra il nome e la 🔥 (a 768 non ci sta, come nella tavola 06).
  */
-export function JHeader({ firstName, returning, rhythm }: { firstName: string; returning: boolean; rhythm: HomeRhythm }) {
+export function JHeader({
+  firstName,
+  returning,
+  rhythm,
+  showAdminLink = false,
+}: {
+  firstName: string;
+  returning: boolean;
+  rhythm: HomeRhythm;
+  /** «Admin» nel pannello «Io» del telefono */
+  showAdminLink?: boolean;
+}) {
   return (
     <header className="flex flex-wrap items-center gap-x-6 gap-y-4">
-      {/* Il tondino con la foto vicino al nome (mockup/home, 27/12/2026) */}
+      {/* Il tondino con la foto vicino al nome porta a «Io»: sul telefono è la strada per arrivarci */}
       <div className="order-1 flex min-w-0 items-center gap-3 md:gap-4">
-        <Avatar size={62} />
+        <MeAvatar showAdminLink={showAdminLink} />
         <h1 className="min-w-0">
           <span className="block text-[17px] text-j-on-night-muted">{returning ? "Ciao di nuovo," : "Ciao,"}</span>
           <span className="block text-[40px] font-extrabold leading-[1.05] tracking-[-0.01em] md:text-[44px]">{firstName}</span>

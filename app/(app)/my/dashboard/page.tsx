@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/api-server";
+import { isAdmin, requireUser } from "@/lib/api-server";
 import { getHomeData, parseHomePreview } from "@/lib/home-server";
 import { EmailReminder } from "@/components/home/EmailReminder";
 import {
@@ -38,7 +38,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-8">
       <div className="flex flex-col gap-5">
-        <JHeader firstName={data.firstName} returning={!first} rhythm={data.rhythm} />
+        <JHeader firstName={data.firstName} returning={!first} rhythm={data.rhythm} showAdminLink={isAdmin(user)} />
         <JWeek days={data.week} />
       </div>
 

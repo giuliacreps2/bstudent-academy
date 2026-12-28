@@ -1,0 +1,66 @@
+"use client";
+
+import { ChevronDown } from "lucide-react";
+import { useId, useState } from "react";
+import { Avatar } from "@/components/journal/Avatar";
+import { BottomPanel } from "@/components/navigation/BottomPanel";
+import { MeItems, MeMenu } from "@/components/navigation/MeMenu";
+import { ME } from "@/components/navigation/navItems";
+import { useDismiss } from "@/hooks/useDismiss";
+
+/**
+ * Il tondino con la foto nella Home: apre la lista «Io».
+ * Sul telefono sale dal basso, come «Studia»; da 768px è un menu sotto il tondino.
+ */
+export function MeAvatar({ showAdminLink = false }: { showAdminLink?: boolean }) {
+  const menuId = useId();
+  const [open, setOpen] = useState<"panel" | "menu" | null>(null);
+  const close = () => setOpen(null);
+  const ref = useDismiss<HTMLDivElement>(open === "menu", close);
+
+  const className =
+    "relative cursor-pointer rounded-full transition-opacity hover:opacity-85 motion-reduce:transition-none";
+  const face = (
+    <>
+      <Avatar size={62} />
+      {/* La freccetta dice che il tondino si apre: solo sul telefono */}
+      <span
+        aria-hidden="true"
+        className="absolute -bottom-1 -right-1 flex size-6 items-center justify-center rounded-full border-2 border-j-night bg-j-on-night text-j-night md:hidden"
+      >
+        <ChevronDown size={14} strokeWidth={3} />
+      </span>
+    </>
+  );
+
+  return (
+    <div ref={ref} className="relative shrink-0">
+      <button
+        type="button"
+        aria-label="Io, il tuo account"
+        aria-haspopup="dialog"
+        onClick={() => setOpen("panel")}
+        className={`${className} block md:hidden`}
+      >
+        {face}
+      </button>
+      <button
+        type="button"
+        aria-label="Io, il tuo account"
+        aria-expanded={open === "menu"}
+        aria-controls={menuId}
+        onClick={() => setOpen(open === "menu" ? null : "menu")}
+        className={`${className} hidden md:block`}
+      >
+        {face}
+      </button>
+      {open === "menu" && (
+        <MeMenu id={menuId} showAdminLink={showAdminLink} onClose={close} className="absolute left-0 top-full z-30 mt-3" />
+      )}
+
+      <BottomPanel open={open === "panel"} onClose={close} title={ME.label}>
+        <MeItems showAdminLink={showAdminLink} onSelect={close} />
+      </BottomPanel>
+    </div>
+  );
+}

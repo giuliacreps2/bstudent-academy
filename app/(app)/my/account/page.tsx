@@ -1,6 +1,7 @@
 import { getAccountData } from "@/lib/account";
-import { requireUser } from "@/lib/api-server";
+import { isAdmin, requireUser } from "@/lib/api-server";
 import { defaultAccountSection, isAccountSection } from "@/constants/account";
+import { AccountActions } from "@/components/account/AccountActions";
 import { AccountNav } from "@/components/account/AccountNav";
 import { ProfileSection } from "@/components/account/ProfileSection";
 import { SecuritySection } from "@/components/account/SecuritySection";
@@ -36,6 +37,9 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           Gestisci i tuoi dati, la sicurezza e il modo in cui vuoi usare
           BStudent.
         </p>
+        <div className="mt-5 md:hidden">
+          <AccountActions showAdminLink={isAdmin(user)} />
+        </div>
       </header>
 
       <div className="space-y-6 xl:grid xl:grid-cols-[240px_1fr] xl:items-start xl:gap-8 xl:space-y-0">

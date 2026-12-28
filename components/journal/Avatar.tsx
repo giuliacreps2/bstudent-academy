@@ -11,12 +11,15 @@ export function Avatar({
   src,
   size = 60,
   border = true,
+  initial,
   className = "",
 }: {
   /** Foto dello studente, se c'è */
   src?: string | null;
   /** Diametro in px */
   size?: number;
+  /** Nome: senza foto mostra l'iniziale al posto dell'emoji (barra di navigazione) */
+  initial?: string;
   /** Bordo bianco (Home); senza nella barra e nello zaino */
   border?: boolean;
   className?: string;
@@ -32,6 +35,8 @@ export function Avatar({
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element -- foto caricata dallo studente
         <img src={src} alt="" className="size-full object-cover" />
+      ) : initial ? (
+        <span className="text-[0.8em] font-extrabold text-j-ink">{initial.charAt(0).toUpperCase()}</span>
       ) : (
         <span className="translate-y-[6%]">{AVATAR_PLACEHOLDER}</span>
       )}

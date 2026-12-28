@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
-import JournalNav from "@/components/journal/JournalNav";
+import { AppNav } from "@/components/navigation/AppNav";
 
 /* =====================================================================
    Guscio comune dell'area studente (kit «Journal»): layout (app), (mission) e (play).
    - Fondo notte con il cielo viola in alto, font Akt e ruoli del kit Notte rimappati (.j-scene).
      data-theme="notte" tiene validi i token di ruolo dei componenti non ancora rifatti.
-   - Navigazione con le emoji e sempre l'etichetta: barra in basso sul telefono, barra laterale da md.
-   - Margini della Home: px-4; md:pl-[128px] md:pr-10; xl:pl-[152px] xl:pr-16; contenuto max 1120px.
+   - Navigazione (components/navigation/AppNav): barra in basso sul telefono, barra laterale da md.
+   - Margini della Home: px-4; da md 32px dopo la barra e 40px a destra; da xl 56px e 64px; contenuto max 1120px.
+     La barra è larga 84px ridotta e 304px aperta: main segue data-open della barra (peer/nav).
    - nav={false}: pagina a tutto schermo per concentrarsi (svolgimento in (play)); restano fondo e margini.
    ===================================================================== */
 
@@ -15,20 +16,23 @@ export function JournalShell({
   nav = true,
   firstName = "",
   showAdminLink = false,
+  navOpen = false,
 }: {
   children: ReactNode;
   nav?: boolean;
-  /** Nome sul diario e su «Io», nello zaino della barra */
+  /** Nome sul diario nello zaino e iniziale su «Io» */
   firstName?: string;
   showAdminLink?: boolean;
+  /** Barra laterale aperta all'arrivo */
+  navOpen?: boolean;
 }) {
   return (
     <div data-theme="notte" className="j-scene min-h-screen">
-      {nav && <JournalNav firstName={firstName} showAdminLink={showAdminLink} />}
+      {nav && <AppNav firstName={firstName} showAdminLink={showAdminLink} initialOpen={navOpen} />}
       <main
         className={
           nav
-            ? "px-4 pb-28 pt-8 md:pb-12 md:pl-[128px] md:pr-10 md:pt-10 xl:pl-[152px] xl:pr-16"
+            ? "px-4 pb-28 pt-8 transition-[padding] duration-200 motion-reduce:transition-none md:pb-12 md:pl-[116px] md:pr-10 md:pt-10 md:peer-data-[open=true]/nav:pl-[336px] xl:pl-[140px] xl:pr-16 xl:peer-data-[open=true]/nav:pl-[360px]"
             : "px-4 pb-12 pt-8 md:px-10 md:pt-10 xl:px-16"
         }
       >
