@@ -1,6 +1,16 @@
-import { ComingSoon } from "@/components/journal/ComingSoon";
+import { AccountPackBar } from "@/components/navigation/PageBar";
+import { SubjectChoice } from "@/components/version/SubjectChoice";
+import { isAdmin, requireUser } from "@/lib/api-server";
+import { getHomeData } from "@/lib/home-server";
 
-// Versione: segnaposto. Le schermate del flusso sono in feature/versione-development, sotto /my/version/…
-export default function VersionPage() {
-  return <ComingSoon emoji="✍️" title="Versione" text="Qui traduci una versione con il timer. Ci stiamo lavorando." />;
+// Versione: prima si sceglie la materia
+export default async function VersionPage() {
+  const user = await requireUser();
+  const { packs, trialActive } = await getHomeData(user);
+  return (
+    <div className="-mt-4 flex flex-col gap-4 md:mt-0 md:gap-6">
+      <AccountPackBar showAdminLink={isAdmin(user)} packs={packs} trialActive={trialActive} />
+      <SubjectChoice />
+    </div>
+  );
 }

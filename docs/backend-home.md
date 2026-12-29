@@ -32,6 +32,7 @@ La Home raccoglie i dati in `lib/home-server.ts` (`getHomeData`). Quale cosa mos
 | Data in cui scade l'abbonamento, solo se non si rinnova. Mai il prezzo | `lib/mvp/homeStates.ts` |
 | Cose saltate nella registrazione (scuola, avatar, copertina) e nuovi episodi | `lib/mvp/homeStates.ts` |
 | Prova attivata o no, per la Home e per la barra | `lib/mvp/trial.ts` |
+| Ancora nei 7 giorni di prova gratuita o già abbonato, per la finestra delle bustine (`docs/backend-versione.md`) | `lib/mvp/trial.ts` |
 | Bustine da aprire, avanzamento, sticker trovati | `lib/mvp/home.ts` |
 | Righe dei quaderni Versione e Interrogazione | `lib/mvp/home.ts` |
 | Argomento in corso, serie ed episodio con i minuti, video delle lezioni, livelli, obiettivo della settimana, promemoria del calendario | `lib/home-server.ts` |

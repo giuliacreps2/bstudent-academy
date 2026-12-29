@@ -3,6 +3,9 @@
 
 export const TRIAL_ACTIVE = true;
 
+/** Attivata, è ancora nei 7 giorni gratuiti? false: è già abbonato */
+export const FREE_TRIAL = true;
+
 /** Per la barra, che non riceve i dati della Home: in sviluppo ?stato=prova la mostra chiusa */
 export function isTrialActive(stato: string | null): boolean {
   if (process.env.NODE_ENV !== "production" && stato?.split(",").includes("prova")) return false;

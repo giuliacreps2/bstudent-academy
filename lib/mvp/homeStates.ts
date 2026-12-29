@@ -1,6 +1,6 @@
 import { addDays } from "@/lib/dates";
 import { HOME_LINKS } from "@/lib/home-links";
-import { TRIAL_ACTIVE } from "@/lib/mvp/trial";
+import { FREE_TRIAL, TRIAL_ACTIVE } from "@/lib/mvp/trial";
 import { HOME_FILLING_PACK, HOME_FIRST_PACKS, HOME_ONE_PACK, HOME_PACKS } from "@/lib/mvp/home";
 import type { HomeExam, HomeFacts, HomeSession } from "@/types/home";
 
@@ -46,6 +46,7 @@ const BASE: HomeFacts = {
   missing: [],
   newEpisodes: [],
   trialActive: TRIAL_ACTIVE,
+  freeTrial: FREE_TRIAL,
   packs: HOME_PACKS,
 };
 
@@ -81,7 +82,8 @@ const STATES: Record<string, Change> = {
     newEpisodes: [12, 11, 10, 9, 8, 7, 6, 5, 4],
     missing: ["school", "avatar", "cover"],
   }),
-  prova: () => ({ trialActive: false }),
+  prova: () => ({ trialActive: false, freeTrial: false }),
+  abbonato: () => ({ freeTrial: false }),
   riempimento: () => ({ packs: HOME_FILLING_PACK }),
   bustina: () => ({ packs: HOME_ONE_PACK }),
   bustine: () => ({ packs: HOME_PACKS }),

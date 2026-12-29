@@ -86,6 +86,8 @@ export interface HomeFacts {
   /** Episodi di Serie appena usciti, dal più recente */
   newEpisodes: number[];
   trialActive: boolean;
+  /** Nei 7 giorni di prova gratuita, non ancora abbonato */
+  freeTrial: boolean;
   packs: HomePacks;
 }
 
@@ -213,6 +215,8 @@ export interface HomeData {
   notices: HomeNotices;
   /** false: il genitore non ha ancora attivato la prova, sono aperti solo i primi episodi di Serie */
   trialActive: boolean;
+  /** Sulla versione consigliata si spiegano le bustine (showsPackIntro) */
+  packIntro: boolean;
   /** yyyy-mm-dd */
   today: string;
   /** Valore da ricordare quando chiude qualcosa fino a domani (lib/homeAnswers); null nell'anteprima */

@@ -3,7 +3,7 @@ import { cache } from "react";
 import { serverApi } from "@/lib/api-server";
 import { HOME_LINKS } from "@/lib/home-links";
 import { READ_COOKIE, closedCookie, closedValue, type HomeClosable } from "@/lib/homeAnswers";
-import { episodeTip, pickIdeas, pickNotices, pickSubscription, pickTip, pickTop } from "@/lib/homeTop";
+import { episodeTip, pickIdeas, pickNotices, pickSubscription, pickTip, pickTop, showsPackIntro } from "@/lib/homeTop";
 import { defaultFacts, previewFacts } from "@/lib/mvp/homeStates";
 import type { LoggedUser } from "@/types/auth";
 import type { CurrentMission } from "@/types/courses";
@@ -239,6 +239,7 @@ export async function getHomeData(user: LoggedUser, preview?: unknown): Promise<
     ideas: pickIdeas(top, tip, episode, today, restClosed),
     episode,
     trialActive: facts.trialActive,
+    packIntro: showsPackIntro(facts),
     packs: facts.packs,
     today,
     closeValue,

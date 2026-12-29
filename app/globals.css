@@ -51,6 +51,13 @@ html[data-reading-size="sm"] .reading-area {
 html[data-reading-size="lg"] .reading-area {
   zoom: 1.2;
 }
+/* Lo zoom cambia anche 100vh: senza compenso, con A− il fondo scuro finisce prima dello schermo e sotto resta bianco */
+html[data-reading-size="sm"] .j-scene {
+  min-height: calc(100vh / 0.9);
+}
+html[data-reading-size="lg"] .j-scene {
+  min-height: calc(100vh / 1.2);
+}
 
 /* SPAZIATURA — valori in linea con i criteri WCAG 1.4.12 */
 html[data-reading-spacing="wide"] .reading-area {

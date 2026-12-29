@@ -12,7 +12,7 @@ import { useDismiss } from "@/hooks/useDismiss";
  * Il tondino con la foto nella Home: apre la lista «Io».
  * Sul telefono sale dal basso, come «Studia»; da 768px è un menu sotto il tondino.
  */
-export function MeAvatar({ showAdminLink = false }: { showAdminLink?: boolean }) {
+export function MeAvatar({ showAdminLink = false, size }: { showAdminLink?: boolean; /** Diametro in px; senza, le misure della Home */ size?: number }) {
   const menuId = useId();
   const [open, setOpen] = useState<"panel" | "menu" | null>(null);
   const close = () => setOpen(null);
@@ -42,7 +42,7 @@ export function MeAvatar({ showAdminLink = false }: { showAdminLink?: boolean })
         onClick={() => setOpen("panel")}
         className={`${className} block md:hidden`}
       >
-        {face(62)}
+        {face(size ?? 62)}
       </button>
       <button
         type="button"
@@ -52,7 +52,7 @@ export function MeAvatar({ showAdminLink = false }: { showAdminLink?: boolean })
         onClick={() => setOpen(open === "menu" ? null : "menu")}
         className={`${className} hidden md:block`}
       >
-        {face(70)}
+        {face(size ?? 70)}
       </button>
       {open === "menu" && (
         <MeMenu id={menuId} showAdminLink={showAdminLink} onClose={close} className="absolute left-0 top-full z-30 mt-3" />

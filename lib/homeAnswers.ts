@@ -3,6 +3,7 @@
    TODO (backend): qui le chiamate vere. Per ora:
    - «Non oggi», «No, riposo» e la chiusura dell'avviso dell'email in un cookie, che la Home legge sul server: valgono fino a domani;
    - le notifiche lette in un cookie;
+   - «Ho capito, non mostrarmelo più» delle bustine (Versione) in un cookie;
    - «Com'è andata?» in localStorage.
    ===================================================================== */
 
@@ -23,6 +24,15 @@ export const READ_COOKIE = "bs-home-read";
 export function saveNoticesRead(userId: number, ids: string[]) {
   document.cookie = `${READ_COOKIE}=${[userId, ...ids.slice(-40)].join(".")}; path=/; max-age=31536000; samesite=lax`;
 }
+
+const PACK_INTRO_COOKIE = "bs-pack-intro-off";
+
+/** «Ho capito, non mostrarmelo più»: la finestra che spiega le bustine non torna */
+export function hidePackIntro(userId: number) {
+  document.cookie = `${PACK_INTRO_COOKIE}=${userId}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export const isPackIntroHidden = (userId: number) => document.cookie.split("; ").includes(`${PACK_INTRO_COOKIE}=${userId}`);
 
 export type ExamOutcome = "good" | "bad" | "absent" | "skipped";
 

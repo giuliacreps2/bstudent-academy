@@ -81,7 +81,7 @@ export function FlowHeader({
   aa?: boolean;
 }) {
   return (
-    <header className="flex items-center gap-3.5">
+    <header className="relative flex items-center gap-3.5">
       {lead && <RoundButton {...lead} />}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {center}

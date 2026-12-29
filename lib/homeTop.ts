@@ -83,6 +83,9 @@ export function pickIdeas(top: HomeTop, tip: HomeTip, episode: HomeTip, today: s
   return tip.cover === "series" ? [tip] : [tip, episode];
 }
 
+/** La finestra che spiega le bustine: solo al primo accesso o nei 7 giorni di prova gratuita */
+export const showsPackIntro = ({ firstAccess, freeTrial }: HomeFacts) => firstAccess || freeTrial;
+
 /** Da quanti giorni prima si dice che l'abbonamento scade */
 const SUBSCRIPTION_DAYS = 7;
 
