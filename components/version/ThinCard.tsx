@@ -1,0 +1,47 @@
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ArrowRight, Play } from "lucide-react";
+
+/** Copertina quadrata della card sottile */
+export const THIN_COVER = "size-[92px] shrink-0 rounded-j-control @min-[960px]:size-[104px]";
+
+/** Card sottile, si tocca tutta: copertina piccola, titolo, testo sotto. Altre versioni e video consigliati */
+export function ThinCard({
+  href,
+  cover,
+  title,
+  text,
+  video = false,
+  children,
+}: {
+  href: string;
+  /** Con THIN_COVER */
+  cover: ReactNode;
+  title: string;
+  text: string;
+  /** Il triangolo del play al posto della freccia */
+  video?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex items-center gap-3.5 rounded-j-note bg-j-note-solid p-2.5 pr-4 transition-colors hover:bg-j-note-solid-hover motion-reduce:transition-none"
+    >
+      {/* flex-wrap: col testo grande («Aa»), se le parole non ci stanno accanto vanno sotto la copertina */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-2">
+        {cover}
+        <div className="flex-[1_1_110px]">
+          <h3 className="text-[17px] font-extrabold leading-snug">{title}</h3>
+          <p className="text-[15px] leading-normal text-j-on-night-muted">{text}</p>
+          {children}
+        </div>
+      </div>
+      {video ? (
+        <Play aria-hidden="true" size={18} fill="currentColor" className="shrink-0" />
+      ) : (
+        <ArrowRight aria-hidden="true" size={20} strokeWidth={2.75} className="shrink-0" />
+      )}
+    </Link>
+  );
+}

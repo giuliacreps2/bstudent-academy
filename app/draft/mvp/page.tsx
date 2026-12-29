@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { AiNotice, Cream, FlowHeader, FlowTitle, PrimaryAction, TertiaryAction } from "@/components/flow/Flow";
 import { AnswerField, WhyCard, WrittenCard } from "@/components/flow/Correction";
-import { VideoPlayer } from "@/components/flow/VideoPlayer";
 import { VoiceCircle } from "@/components/flow/VoiceCircle";
 import { Avatar } from "@/components/journal/Avatar";
 import { Prof, PROF_BG } from "@/components/journal/Prof";
+import { BoardScene, EmojiCover } from "@/components/version/VideoScenes";
+import { VideoStep } from "@/components/version/VideoStep";
 import { PopupDemo } from "./PopupDemo";
 
 // Vetrina dei pezzi comuni delle schermate dell'MVP (feature/base-development, 27/12/2026).
@@ -50,7 +51,7 @@ export default function MvpPiecesPage() {
         </Block>
 
         <Block title="Correzione, un errore alla volta">
-          <FlowTitle size="md" lead={<AiNotice />}>
+          <FlowTitle lead={<AiNotice />}>
             Partiamo dal più importante
           </FlowTitle>
           <WrittenCard
@@ -67,19 +68,16 @@ export default function MvpPiecesPage() {
         </Block>
 
         <Block title="Video">
-          <VideoPlayer
-            emoji="🔎"
+          <VideoStep
+            header={null}
             title="Come si affronta"
-            subtitle="Cosa guardare e come dividere il tempo"
-            elapsed="0:46"
-            total="2:00"
-            progress={38}
-            big
-            transcript={[
-              { text: "Prima di tradurre leggi tutto il testo, fino in fondo." },
-              { text: "Poi cerca il verbo: ti dice chi fa l’azione.", current: true },
-              { text: "Dai dieci minuti a ogni frase, non di più." },
-            ]}
+            lead="Cosa guardare e come dividere il tempo"
+            video={{ title: "Come si affronta", seconds: 120 }}
+            cover={<EmojiCover emoji="🔎" color="#F0B4D0" />}
+            scene={<BoardScene verb />}
+            next="#"
+            cta="Avanti"
+            skip="Salta"
           />
         </Block>
 

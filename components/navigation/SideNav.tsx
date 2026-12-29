@@ -21,13 +21,15 @@ import {
 import { LOCKED_TEXT } from "@/components/journal/LockedPill";
 import { MeMenu } from "@/components/navigation/MeMenu";
 import { useDismiss } from "@/hooks/useDismiss";
-import { navOpenOr, saveNavOpen } from "@/lib/navPreference";
+import { saveNavOpen, useNavOpen } from "@/hooks/useNavOpen";
 
 /* =====================================================================
    Barra laterale, da 768px.
    - Ridotta (84px): solo icone. Col cursore o da tastiera il blocco si allarga SOPRA la pagina e
      mostra nomi e spiegazioni; al tocco lo apre il nome del gruppo. Esc o un tocco fuori lo chiudono.
    - Aperta (304px): nomi e spiegazioni sempre visibili, la pagina si sposta (JournalShell legge data-open).
+   Nella Home sta sotto la barra in alto, la comanda ☰ e ha il fondo scuro (FADE), che tiene insieme le icone.
+   Nelle altre pagine è senza fondo.
    Altezza: le righe si stringono con lo spazio (--nav-row, da 48 a 28px), così le voci ci stanno senza
    scorrere. Conto fisso di 121px: 3 titoli da 20, 5 linee da 9, 16 di margine; poi 13 righe.
    Sotto i 485px (telefono in orizzontale, zoom forte) la barra scorre.
@@ -37,6 +39,10 @@ const ROW_HEIGHT = "[--nav-row:clamp(28px,calc((100cqh-121px)/13),48px)]";
 
 const ROW =
   "mx-4 flex h-(--nav-row) w-[calc(100%-2rem)] items-center rounded-j-control text-left text-j-on-night focus-visible:-outline-offset-3";
+
+/** Il fondo scuro della Home e la sua linea a destra: in alto nascono dal nulla, così non c'è spigolo con la barra sopra */
+const FADE =
+  "bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.1)_220px),linear-gradient(to_bottom,transparent,var(--j-night)_220px)] bg-[length:1px_100%,100%_100%] bg-[position:right_top,left_top] bg-no-repeat";
 
 const ICON = { size: 20, strokeWidth: 2, "aria-hidden": true } as const;
 
@@ -133,7 +139,9 @@ export function SideNav({
   const baseId = useId();
   const navRef = useRef<HTMLElement>(null);
   const lastPointer = useRef("");
-  const [open, setOpen] = useState(() => navOpenOr(initialOpen));
+  const open = useNavOpen(initialOpen);
+  /** Nella Home sopra c'è la barra in alto (TopBar): la apre e la riduce ☰ */
+  const underBar = pathname === HOME.href;
   /** Blocco allargato sopra la pagina, a barra ridotta */
   const [peek, setPeek] = useState<string | null>(null);
   const closePeek = () => setPeek(null);
@@ -158,7 +166,6 @@ export function SideNav({
   }, [peek]);
 
   function toggle() {
-    setOpen(!open);
     saveNavOpen(!open);
     setPeek(null);
   }
@@ -242,9 +249,9 @@ export function SideNav({
       ref={navRef}
       aria-label="Navigazione principale"
       data-open={open}
-      className={`peer/nav fixed inset-y-0 left-0 z-40 hidden border-r border-white/10 bg-j-night transition-[width] duration-200 [container-type:size] motion-reduce:transition-none md:block ${
+      className={`peer/nav fixed bottom-0 left-0 z-40 hidden transition-[width] duration-200 [container-type:size] motion-reduce:transition-none md:block ${
         open ? "w-76" : "w-21"
-      }`}
+      } ${underBar ? `top-[85px] ${FADE}` : "top-0"}`}
     >
       <div
         className={`flex h-full flex-col py-2 *:shrink-0 [@container_(max-height:484px)]:overflow-y-auto [@container_(max-height:484px)]:overflow-x-hidden ${ROW_HEIGHT}`}
@@ -292,11 +299,12 @@ export function SideNav({
         </div>
 
         <div className="mt-auto">
-          {block("toggle", (shown) => (
-            <button type="button" onClick={toggle} className={`${ROW} cursor-pointer hover:bg-j-note-hover`}>
-              <RowContent icon={<ToggleIcon {...ICON} />} label={open ? "Riduci la barra" : "Apri la barra"} shown={shown} />
-            </button>
-          ))}
+          {!underBar &&
+            block("toggle", (shown) => (
+              <button type="button" onClick={toggle} className={`${ROW} cursor-pointer hover:bg-j-note-hover`}>
+                <RowContent icon={<ToggleIcon {...ICON} />} label={open ? "Riduci la barra" : "Apri la barra"} shown={shown} />
+              </button>
+            ))}
           {single(SETTINGS)}
         </div>
       </div>

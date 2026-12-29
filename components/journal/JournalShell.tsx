@@ -8,18 +8,21 @@ import { AppNav } from "@/components/navigation/AppNav";
    - Navigazione (components/navigation/AppNav): barra in basso sul telefono, barra laterale da md.
    - Margini della Home: px-4; da md 32px dopo la barra e 40px a destra; da xl 56px e 64px; contenuto max 1120px.
      La barra è larga 84px ridotta e 304px aperta: main segue data-open della barra (peer/nav).
+   - bar: barra in alto a tutta larghezza (components/navigation/TopBar), al posto della navigazione.
    - nav={false}: pagina a tutto schermo per concentrarsi (svolgimento in (play)); restano fondo e margini.
    ===================================================================== */
 
 export function JournalShell({
   children,
   nav = true,
+  bar,
   firstName = "",
   showAdminLink = false,
   navOpen = false,
 }: {
   children: ReactNode;
   nav?: boolean;
+  bar?: ReactNode;
   /** Nome sul diario nello zaino e iniziale su «Io» */
   firstName?: string;
   showAdminLink?: boolean;
@@ -29,11 +32,12 @@ export function JournalShell({
   return (
     <div data-theme="notte" className="j-scene min-h-screen">
       {nav && <AppNav firstName={firstName} showAdminLink={showAdminLink} initialOpen={navOpen} />}
+      {bar}
       <main
         className={
           nav
             ? "px-4 pb-28 pt-8 transition-[padding] duration-200 motion-reduce:transition-none md:pb-12 md:pl-[116px] md:pr-10 md:pt-10 md:peer-data-[open=true]/nav:pl-[336px] xl:pl-[140px] xl:pr-16 xl:peer-data-[open=true]/nav:pl-[360px]"
-            : "px-4 pb-12 pt-8 md:px-10 md:pt-10 xl:px-16"
+            : `px-4 pb-12 md:px-10 xl:px-16 ${bar ? "pt-[92px] md:pt-[125px]" : "pt-8 md:pt-10"}`
         }
       >
         <div className="mx-auto w-full max-w-[1120px]">{children}</div>

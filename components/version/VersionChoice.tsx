@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/journal/Button";
 import { CampScene } from "@/components/journal/CampScene";
 import { DifficultyAndLines, VersionCard } from "@/components/version/VersionCard";
+import { FLOW_ROUTES } from "@/lib/mvp/versionFlow";
 import type { AlternativeVersion, RecommendedVersion } from "@/lib/mvp/version";
 
 /* =====================================================================
@@ -64,7 +65,8 @@ export function VersionChoice({
             <p className="mt-2 text-[17px] leading-normal">{recommended.hook}</p>
             <DifficultyAndLines version={recommended} className="mt-4 text-[17px]" />
           </div>
-          <Button href={`/my/version/${recommended.id}`} size="lg" className="mt-5 w-full md:mt-0 md:w-[187px] md:shrink-0">
+          {/* TODO (backend): il flusso è uno solo, con la versione di esempio; poi l'indirizzo porta l'id */}
+          <Button href={FLOW_ROUTES.video} className="mt-5 w-full md:mt-0 md:w-auto md:shrink-0">
             Inizia
             <ArrowRight aria-hidden="true" size={18} strokeWidth={2.75} />
           </Button>

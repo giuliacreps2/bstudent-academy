@@ -9,7 +9,7 @@ import { LOCKED_CLASS } from "@/components/navigation/navItems";
 import { GROUP_LABEL, searchTopics, studyTopicHref } from "@/lib/study";
 
 /* =====================================================================
-   Ricerca della Home Journal (tavola 06): pillola tono su tono alta 48px.
+   Ricerca della Home Journal (tavola 06): pillola tono su tono alta 48px; sotto 1024px solo la lente.
    Per ora cerca solo gli argomenti, per nome. Con la prova non attivata si vedono, col lucchetto, ma non si aprono.
    TODO: regole e lezioni.
    ===================================================================== */
@@ -28,10 +28,10 @@ export function JSearch({ locked, className = "" }: { /** Prova non attivata */ 
         aria-haspopup="dialog"
         aria-label="Cerca argomenti, regole e lezioni"
         onClick={() => dialog.current?.showModal()}
-        className={`flex h-12 min-w-0 items-center gap-3 rounded-j-pill bg-j-note px-5 text-left text-[16px] text-j-on-night-muted hover:bg-j-note-solid ${className}`}
+        className={`flex h-12 min-w-12 cursor-pointer items-center justify-center gap-3 rounded-j-pill bg-j-note text-left text-[16px] text-j-on-night hover:bg-j-note-solid lg:justify-start lg:px-5 lg:text-j-on-night-muted ${className}`}
       >
         <Search aria-hidden="true" size={20} className="shrink-0" />
-        <span className="truncate">{PLACEHOLDER}</span>
+        <span className="truncate max-lg:hidden">{PLACEHOLDER}</span>
       </button>
 
       <dialog

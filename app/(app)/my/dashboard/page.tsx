@@ -1,12 +1,18 @@
+import { cookies } from "next/headers";
 import { isAdmin, requireUser } from "@/lib/api-server";
 import { getHomeData } from "@/lib/home-server";
 import { SubscriptionAlert } from "@/components/home/SubscriptionAlert";
+import { NotificationBell } from "@/components/home/NotificationBell";
+import { PackButton } from "@/components/home/PackButton";
 import { HomeTop } from "@/components/home/HomeTop";
 import { JHeader, JLessons } from "@/components/journal/JournalHome";
+import { JSearch } from "@/components/journal/JournalSearch";
 import { JWeek } from "@/components/journal/JournalWeek";
 import { JBackpack } from "@/components/journal/JournalBackpack";
 import { JNotebooks } from "@/components/journal/HomeNotebooks";
 import { JPacks } from "@/components/journal/HomePacks";
+import { TopBar } from "@/components/navigation/TopBar";
+import { NAV_COOKIE, NAV_OPEN } from "@/lib/navPreference";
 
 // Home dello studente, kit «Journal» (mockup definitivi: home-computer-icone.png e home-telefono-icone.png, 28/12/2026).
 // Stessi dati della Home «Notte» (lib/home-server, in parte finti). In sviluppo ?stato= mostra lo stato voluto (elenco in lib/mvp/homeStates).
@@ -21,32 +27,40 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const { stato } = await searchParams;
   const data = await getHomeData(user, stato);
   const { first, trialActive } = data;
+  const navOpen = (await cookies()).get(NAV_COOKIE)?.value === NAV_OPEN;
 
   return (
-    <div className="@container/home flex flex-col gap-8 xl:-mx-5">
-      <div className="flex flex-col gap-5 md:gap-7">
-        <JHeader firstName={data.firstName} returning={!first} packs={data.packs} trialActive={trialActive} notices={data.notices} closeValue={data.closeValue} showAdminLink={isAdmin(user)} />
-        <JWeek days={data.week} />
-      </div>
-
-      {data.subscriptionEnds && <SubscriptionAlert date={data.subscriptionEnds} />}
-
-      <div className="grid grid-cols-1 gap-8 @min-[860px]/home:grid-cols-[minmax(0,1fr)_330px] @min-[860px]/home:gap-10">
-        <div className="flex min-w-0 flex-col gap-8">
-          <HomeTop key={data.top.kind} data={data} />
-          <JNotebooks resume={data.studyResume} series={data.series} locked={!trialActive} />
+    <>
+      {/* Fuori da @container/home: lì dentro non sarebbe larga quanto lo schermo */}
+      <TopBar menu="sidebar" navOpen={navOpen} search={<JSearch locked={!trialActive} className="lg:w-full" />}>
+        <NotificationBell notices={data.notices} closeValue={data.closeValue} />
+        <PackButton packs={data.packs} trialActive={trialActive} />
+      </TopBar>
+      <div className="@container/home flex flex-col gap-8 pt-[56px] md:pt-[72px] xl:-mx-5">
+        <div className="flex flex-col gap-5 md:gap-7">
+          <JHeader firstName={data.firstName} returning={!first} showAdminLink={isAdmin(user)} />
+          <JWeek days={data.week} />
         </div>
 
-        <aside
-          aria-label="Il tuo zaino e la tua collezione"
-          className="flex min-w-0 flex-col gap-3 @min-[860px]/home:mt-3 @min-[860px]/home:gap-0 @min-[860px]/home:self-start @min-[860px]/home:rounded-[32px] @min-[860px]/home:bg-j-note"
-        >
-          <JBackpack firstName={data.firstName} />
-          <JPacks packs={data.packs} />
-        </aside>
-      </div>
+        {data.subscriptionEnds && <SubscriptionAlert date={data.subscriptionEnds} />}
 
-      <JLessons lessons={data.videoLessons} title={first ? "Lezioni brevi per cominciare" : "Riguarda le lezioni"} locked={!trialActive} />
-    </div>
+        <div className="grid grid-cols-1 gap-8 @min-[860px]/home:grid-cols-[minmax(0,1fr)_330px] @min-[860px]/home:gap-10">
+          <div className="flex min-w-0 flex-col gap-8">
+            <HomeTop key={data.top.kind} data={data} />
+            <JNotebooks resume={data.studyResume} series={data.series} locked={!trialActive} />
+          </div>
+
+          <aside
+            aria-label="Il tuo zaino e la tua collezione"
+            className="flex min-w-0 flex-col gap-3 @min-[860px]/home:mt-3 @min-[860px]/home:gap-0 @min-[860px]/home:self-start @min-[860px]/home:rounded-[32px] @min-[860px]/home:bg-j-note"
+          >
+            <JBackpack firstName={data.firstName} />
+            <JPacks packs={data.packs} />
+          </aside>
+        </div>
+
+        <JLessons lessons={data.videoLessons} title={first ? "Lezioni brevi per cominciare" : "Riguarda le lezioni"} locked={!trialActive} />
+      </div>
+    </>
   );
 }

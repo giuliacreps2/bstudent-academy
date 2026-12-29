@@ -1,6 +1,6 @@
 # Versione: cosa si aspetta dal backend
 
-Aggiornato il 29 dicembre 2026. Pagine: `/my/version` (materia), `/my/version/latino` (versione consigliata).
+Aggiornato il 29 dicembre 2026. Pagine: `/my/version` (materia), `/my/version/latino` (versione consigliata), poi il flusso: `video`, `contesto`, `regola`, `traduce`, `rilegge`, `correzione`, `visti`, `voto`, `griglia`, `adesso`.
 
 ## Da aggiungere
 
@@ -11,6 +11,11 @@ Aggiornato il 29 dicembre 2026. Pagine: `/my/version` (materia), `/my/version/la
 - **Greco:** si vede con «Arriva presto» e non si apre. Quando ci sono le versioni, il backend dice che la materia è aperta.
 - **Finestra delle bustine:** si apre sopra la versione consigliata, solo al primo accesso o nei 7 giorni di prova gratuita. Il primo accesso si capisce già (`docs/backend-home.md`). Serve sapere se lo studente è ancora nei 7 giorni o già abbonato: oggi è fisso su «in prova». La regola è `showsPackIntro` in `lib/homeTop.ts`. Con «Ho capito, non mostrarmelo più» non torna: oggi sta nel cookie `bs-pack-intro-off`, quindi su un altro telefono o computer ricompare. Da salvare nel backend (`hidePackIntro` in `lib/homeAnswers.ts`).
 
+- **Flusso della versione:** oggi è solo grafica, con una versione di esempio. Servono: il testo diviso in frasi e gli indizi sulle parole, la traduzione salvata mentre si scrive (oggi passando da una schermata all'altra si perde), il tempo rimasto, la correzione, il voto con la griglia della scuola, l'argomento da rivedere in Studia.
+- **Traduce:** oltre al testo vanno salvati i segni sulle parole (evidenziatore, sottolineatura, nota) e gli aiuti usati, 3 per versione. I minuti a disposizione li decide il backend; finito il tempo si può continuare e l'anello conta i minuti in più.
+- **Righe in bianco:** «Ho finito» apre l'avviso se una frase è vuota. Oggi il controllo lo fa la pagina (`TranslateScreen`); il backend lo ripete alla consegna e risponde con le frasi vuote.
+- **Video:** file del video in più qualità, copertina e trascrizione con i secondi di ogni frase (serve anche per i sottotitoli). I video consigliati accanto: elenco in ordine, scelto dal backend.
+
 ## Dati finti, da sostituire
 
 | Dato | Dove sta oggi |
@@ -18,5 +23,6 @@ Aggiornato il 29 dicembre 2026. Pagine: `/my/version` (materia), `/my/version/la
 | Autori della ricerca (oggi ricavati dalle quattro versioni di esempio) | `lib/mvp/version.ts` |
 | Materie, autori e versioni di esempio di ogni materia (quelle di greco sono inventate per l'esempio) | `lib/mvp/version.ts` |
 | Versione consigliata e tre alternative: titolo, autore, opera, frase, difficoltà da 1 a 3, righe, copertina | `lib/mvp/version.ts` |
+| Tutto il flusso dopo «Inizia»: video, frasi, indizi, errori, voto, griglia | `lib/mvp/versionFlow.ts` |
 
 Le bustine della barra sono le stesse della Home: vedi `docs/backend-home.md`.

@@ -1,0 +1,43 @@
+import { COLS_4_2, DarkCard, FlowHeader, FlowScreen, Label, PrimaryAction, StepBar } from "@/components/flow/Flow";
+import { FLOW_ROUTES as R, GRID } from "@/lib/mvp/versionFlow";
+
+// Versione 6a · La griglia (mockup 17), con il totale accanto. Voci e punti sono un esempio: li dà Giulia
+export default function VersionGridPage() {
+  return (
+    <FlowScreen
+      header={<FlowHeader lead={{ kind: "back", label: "Indietro", href: R.grade }} eyebrow={GRID.eyebrow} />}
+      title={GRID.title}
+      actions={
+        <PrimaryAction href={R.next} arrow>
+          {GRID.cta}
+        </PrimaryAction>
+      }
+    >
+      <div className={`${COLS_4_2} items-start`}>
+        <DarkCard as="section" labelledBy="griglia" className="flex flex-col gap-5 p-5 md:p-6">
+          <Label>
+            <span id="griglia">{GRID.label}</span>
+          </Label>
+          <ul className="flex flex-col gap-6">
+            {GRID.rows.map((r) => (
+              <li key={r.item} className="flex flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-[17px] font-extrabold leading-snug">{r.item}</h2>
+                  <p className="shrink-0 text-[15px] text-j-on-night-muted">
+                    <b className="text-[17px] text-white">{r.score}</b> su {r.max}
+                  </p>
+                </div>
+                <StepBar value={r.value} max={r.of} label={`${r.item} ${r.score} su ${r.max}`} />
+                <p className="text-[15px] leading-snug text-j-on-night-muted">{r.note}</p>
+              </li>
+            ))}
+          </ul>
+        </DarkCard>
+        <DarkCard as="section" className="flex flex-col gap-1 p-5 md:p-6">
+          <h2 className="text-[17px] font-extrabold">Totale</h2>
+          <p className="text-[38px] font-extrabold leading-[1.05] tracking-[-0.01em]">{GRID.total}</p>
+        </DarkCard>
+      </div>
+    </FlowScreen>
+  );
+}

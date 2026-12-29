@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Cream, DarkCard, Label } from "@/components/flow/Flow";
+import { DarkCard } from "@/components/flow/Flow";
+import { LINE, LINE_LABEL, LinedSheet } from "@/components/flow/LinedSheet";
 
 /* =====================================================================
    Correzione, un errore alla volta: lo stesso schema in Versione, Serie, Studia e Interrogazione
@@ -64,19 +65,19 @@ export function WrittenCard({
   children?: ReactNode;
 }) {
   return (
-    <Cream className="flex flex-col gap-2 px-[22px] pb-[22px] pt-5">
-      <Label tone="paper">{label}</Label>
-      <p className="text-[19px] leading-[1.45]">
+    <LinedSheet as="div" className="pl-[52px] pr-5">
+      <p className={LINE_LABEL}>{label}</p>
+      <p className={LINE}>
         <Rich text={written} />
       </p>
       {correction && (
-        <div className="mt-2">
-          <Label tone="red">Correzione</Label>
-          <p className="mt-1 text-[25px] font-extrabold leading-tight text-j-correction">{correction}</p>
+        <div>
+          <p className={`${LINE_LABEL} !text-j-correction`}>Correzione</p>
+          <p className="mb-0! text-[22px] font-extrabold leading-[40px]! text-j-correction">{correction}</p>
         </div>
       )}
       {children && <div className="mt-2">{children}</div>}
-    </Cream>
+    </LinedSheet>
   );
 }
 
@@ -84,7 +85,7 @@ export function WrittenCard({
 export function WhyCard({ why, title = "Perché" }: { why: RichText; title?: string }) {
   return (
     <DarkCard className="flex flex-col gap-1.5 px-5 py-[18px]">
-      <h2 className="text-[18px] font-extrabold">{title}</h2>
+      <h2 className="text-[17px] font-extrabold">{title}</h2>
       <p className="text-[17px] leading-snug">
         <Rich text={why} />
       </p>

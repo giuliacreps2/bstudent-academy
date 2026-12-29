@@ -12,7 +12,7 @@ import type { HomeNotices } from "@/types/home";
 /* =====================================================================
    La campanella in alto nella Home. Dentro ci va quello che può aspettare: quello che c'è da fare oggi resta nella Home.
    Si apre in un menu vicino all'icona, su telefono e computer. Il menu si aggancia al gruppo campanella + bustina
-   (JHeader), che arriva al bordo destro: così sul telefono occupa tutta la larghezza.
+   (TopBar), che arriva al bordo destro: così sul telefono occupa tutta la larghezza.
    Il pallino di ogni notifica dice se è da leggere, e toccandolo cambia. Seguire una notifica la segna come letta.
    ===================================================================== */
 
