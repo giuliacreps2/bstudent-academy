@@ -1,5 +1,7 @@
 // Dati di esempio della pagina «Versione» (/my/version): stanno tutti qui finché non arriva il backend.
 
+import type { SubjectId } from "@/components/journal/SubjectSwitch";
+
 export type VersionSummary = {
   id: string;
   title: string;
@@ -9,13 +11,10 @@ export type VersionSummary = {
   lines: number;
 };
 
-/** La consigliata: la copertina è il disegno CampScene */
-export type RecommendedVersion = VersionSummary & { work: string; hook: string };
+/** La consigliata. Senza copertina: il disegno CampScene */
+export type RecommendedVersion = VersionSummary & { work: string; hook: string; cover?: string };
 
 export type AlternativeVersion = VersionSummary & { cover: string };
-
-/** Una versione nella lista da guardare: copertina, oppure iniziale greca dell'autore. Senza nessuna delle due: CampScene */
-export type PreviewVersion = VersionSummary & { cover?: string; initial?: string };
 
 export const RECOMMENDED_VERSION: RecommendedVersion = {
   id: "cesare-contro-gli-elvezi",
@@ -40,24 +39,49 @@ export const ALTERNATIVE_VERSIONS: AlternativeVersion[] = [
   },
 ];
 
-/** Esempi da guardare nella scelta della materia: le versioni di greco non ci sono ancora */
-const GREEK_VERSIONS: PreviewVersion[] = [
-  { id: "volpe-e-uva", title: "La volpe e l'uva", author: "Esopo", difficulty: 1, lines: 6, initial: "Α" },
-  { id: "il-mare", title: "Il mare! Il mare!", author: "Senofonte", difficulty: 2, lines: 6, initial: "Ξ" },
-  { id: "lupo-e-agnello", title: "Il lupo e l'agnello", author: "Esopo", difficulty: 1, lines: 6, initial: "Α" },
-  { id: "per-l-invalido", title: "Per l'invalido", author: "Lisia", difficulty: 3, lines: 6, initial: "Λ" },
+/** Esempi per vedere la pagina con Greco: le versioni vere non ci sono ancora. TODO (Giulia): testi e disegni di prova */
+const GREEK_RECOMMENDED: RecommendedVersion = {
+  id: "il-mare",
+  title: "Il mare! Il mare!",
+  author: "Senofonte",
+  work: "Anabasi",
+  hook: "I soldati arrivano in cima al monte e gridano: davanti a loro c'è il mare.",
+  difficulty: 2,
+  lines: 6,
+  cover: "/il-mare.svg",
+};
+
+const GREEK_ALTERNATIVES: AlternativeVersion[] = [
+  { id: "volpe-e-uva", title: "La volpe e l'uva", author: "Esopo", difficulty: 1, lines: 6, cover: "/la-volpe-e-l-uva.svg" },
+  { id: "lupo-e-agnello", title: "Il lupo e l'agnello", author: "Esopo", difficulty: 1, lines: 6, cover: "/il-lupo-e-l-agnello.svg" },
+  { id: "per-l-invalido", title: "Per l'invalido", author: "Lisia", difficulty: 3, lines: 6, cover: "/per-l-invalido.svg" },
 ];
 
-/** Le materie. locked: si vede ma non si sceglie. TODO (backend, subito dopo l'MVP): docs/backend-versione.md */
-export const VERSION_SUBJECTS: { id: "latino" | "greco"; title: string; authors: string; versions: PreviewVersion[]; locked: boolean }[] = [
+export type VersionSubject = {
+  id: SubjectId;
+  title: string;
+  recommended: RecommendedVersion;
+  alternatives: AlternativeVersion[];
+  /** Si guarda ma non si apre */
+  locked: boolean;
+};
+
+/** Le materie. TODO (backend, subito dopo l'MVP): docs/backend-versione.md */
+export const VERSION_SUBJECTS: VersionSubject[] = [
   {
     id: "latino",
     title: "Latino",
-    authors: "Cesare, Nepote, Eutropio, Igino",
-    versions: [RECOMMENDED_VERSION, ...ALTERNATIVE_VERSIONS],
+    recommended: RECOMMENDED_VERSION,
+    alternatives: ALTERNATIVE_VERSIONS,
     locked: false,
   },
-  { id: "greco", title: "Greco", authors: "Esopo, Senofonte, Lisia", versions: GREEK_VERSIONS, locked: true },
+  {
+    id: "greco",
+    title: "Greco",
+    recommended: GREEK_RECOMMENDED,
+    alternatives: GREEK_ALTERNATIVES,
+    locked: true,
+  },
 ];
 
 /** Gli autori delle versioni, in ordine alfabetico. TODO (backend): docs/backend-versione.md */

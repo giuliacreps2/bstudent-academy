@@ -22,11 +22,11 @@ export function DifficultyAndLines({ version, className = "" }: { version: Versi
   );
 }
 
-/** Una versione da aprire: copertina piccola, titolo, autore, difficoltà, righe e freccia */
-export function VersionCard({ version }: { version: AlternativeVersion }) {
+/** Una versione da aprire: copertina piccola, titolo, autore, difficoltà, righe e freccia. locked: si guarda soltanto */
+export function VersionCard({ version, locked = false }: { version: AlternativeVersion; locked?: boolean }) {
   return (
     <ThinCard
-      href={`/my/version/${version.id}`}
+      href={locked ? undefined : `/my/version/${version.id}`}
       title={version.title}
       text={version.author}
       // eslint-disable-next-line @next/next/no-img-element -- disegno SVG, niente da ottimizzare

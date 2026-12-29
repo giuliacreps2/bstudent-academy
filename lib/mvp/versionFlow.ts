@@ -11,7 +11,7 @@ const V = "/my/version";
 /** Indirizzi delle schermate, in ordine */
 export const FLOW_ROUTES = {
   home: "/my/dashboard",
-  choice: `${V}/latino`,
+  choice: V,
   video: `${V}/video`,
   context: `${V}/contesto`,
   rule: `${V}/regola`,

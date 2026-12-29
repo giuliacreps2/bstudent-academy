@@ -9,7 +9,7 @@ import { saveNavOpen, useNavOpen } from "@/hooks/useNavOpen";
 /* =====================================================================
    Barra in alto alla maniera di YouTube (Giulia, 29/12/2026): ☰ e BStudent a sinistra, ricerca al centro, il resto a destra.
    Resta ferma mentre si scorre. È trasparente; quando la pagina ci passa sotto si sfoca, così le scritte si leggono.
-   Per ora in Home e in /my/version/video. «Aa» non c'è: sta nell'account e nelle schermate degli esercizi.
+   Per ora in Home, in /my/version e in /my/version/video. «Aa» solo in Versione; altrove sta nell'account e negli esercizi.
    ===================================================================== */
 
 const MENU_BUTTON = "size-12 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-j-control-hover";
@@ -30,7 +30,7 @@ export function TopBar({
   /** Barra laterale aperta all'arrivo (cookie NAV_COOKIE) */
   navOpen?: boolean;
   search?: ReactNode;
-  /** A destra: campanella, bustina, account */
+  /** A destra: campanella, «Aa», bustina, account */
   children: ReactNode;
 }) {
   const [drawer, setDrawer] = useState(false);
@@ -44,7 +44,8 @@ export function TopBar({
         scrolled ? "bg-j-night/55 backdrop-blur-xl" : ""
       }`}
     >
-      <div className="flex min-h-[61px] items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_minmax(0,560px)_1fr] lg:gap-6">
+      {/* relative: sul telefono i menu di «Aa» e campanella si agganciano qui e possono essere larghi quanto la barra */}
+      <div className="relative flex min-h-[61px] items-center justify-between gap-2 lg:grid lg:grid-cols-[1fr_minmax(0,560px)_1fr] lg:gap-6">
         <div className="mr-auto flex items-center md:gap-3">
           {menu === "sidebar" ? (
             <button
@@ -65,8 +66,8 @@ export function TopBar({
         </div>
         {/* Sul telefono la lente sta con gli altri tasti; da computer la ricerca è al centro */}
         <div className="flex justify-center">{search}</div>
-        {/* relative: il menu della campanella si aggancia qui */}
-        <div className="relative flex shrink-0 items-center justify-end gap-2 md:gap-5">{children}</div>
+        {/* md:relative: da qui in su il menu della campanella si aggancia ai tasti */}
+        <div className="flex shrink-0 items-center justify-end gap-2 md:relative md:gap-5">{children}</div>
       </div>
       {menu === "drawer" && <NavDrawer open={drawer} onClose={() => setDrawer(false)} />}
     </header>

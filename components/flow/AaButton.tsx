@@ -17,7 +17,13 @@ const MENU_ALIGN = {
   right: "md:left-auto md:right-0",
 };
 
-export function AaButton({ menu = "right" }: { menu?: keyof typeof MENU_ALIGN }) {
+/** Lo sfondo è sempre quello delle icone vicine: lente e campanella nella barra in alto, ✕ negli esercizi */
+const TONE = {
+  bar: "bg-j-note hover:bg-j-note-solid",
+  flow: "bg-j-control hover:bg-j-control-hover",
+};
+
+export function AaButton({ menu = "right", tone = "flow" }: { menu?: keyof typeof MENU_ALIGN; tone?: keyof typeof TONE }) {
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const ref = useDismiss<HTMLDivElement>(open, () => setOpen(false));
@@ -30,8 +36,8 @@ export function AaButton({ menu = "right" }: { menu?: keyof typeof MENU_ALIGN })
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen(!open)}
-        className={`inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-full px-3 text-[17px] font-bold text-j-on-night hover:bg-j-control-hover ${
-          open ? "bg-j-control-hover" : "bg-j-control"
+        className={`inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center rounded-full px-3 text-[17px] font-bold text-j-on-night ${
+          open ? "bg-j-control-hover" : TONE[tone]
         }`}
       >
         Aa

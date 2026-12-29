@@ -28,7 +28,7 @@ import { saveNavOpen, useNavOpen } from "@/hooks/useNavOpen";
    - Ridotta (84px): solo icone. Col cursore o da tastiera il blocco si allarga SOPRA la pagina e
      mostra nomi e spiegazioni; al tocco lo apre il nome del gruppo. Esc o un tocco fuori lo chiudono.
    - Aperta (304px): nomi e spiegazioni sempre visibili, la pagina si sposta (JournalShell legge data-open).
-   Nella Home sta sotto la barra in alto, la comanda ☰ e ha il fondo scuro (FADE), che tiene insieme le icone.
+   In Home e in Versione (UNDER_BAR) sta sotto la barra in alto, la comanda ☰ e ha il fondo scuro (FADE), che tiene insieme le icone.
    Nelle altre pagine è senza fondo.
    Altezza: le righe si stringono con lo spazio (--nav-row, da 48 a 28px), così le voci ci stanno senza
    scorrere. Conto fisso di 121px: 3 titoli da 20, 5 linee da 9, 16 di margine; poi 13 righe.
@@ -40,9 +40,12 @@ const ROW_HEIGHT = "[--nav-row:clamp(28px,calc((100cqh-121px)/13),48px)]";
 const ROW =
   "mx-4 flex h-(--nav-row) w-[calc(100%-2rem)] items-center rounded-j-control text-left text-j-on-night focus-visible:-outline-offset-3";
 
-/** Il fondo scuro della Home e la sua linea a destra: in alto nascono dal nulla, così non c'è spigolo con la barra sopra */
+/** Il fondo scuro sotto la barra in alto e la sua linea a destra: in alto nascono dal nulla, così non c'è spigolo con la barra sopra */
 const FADE =
   "bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.1)_220px),linear-gradient(to_bottom,transparent,var(--j-night)_220px)] bg-[length:1px_100%,100%_100%] bg-[position:right_top,left_top] bg-no-repeat";
+
+/** Le pagine con la barra in alto (TopBar menu="sidebar"): lì la barra laterale sta sotto e la apre e la riduce ☰ */
+const UNDER_BAR: string[] = [HOME.href, "/my/version"];
 
 const ICON = { size: 20, strokeWidth: 2, "aria-hidden": true } as const;
 
@@ -140,8 +143,7 @@ export function SideNav({
   const navRef = useRef<HTMLElement>(null);
   const lastPointer = useRef("");
   const open = useNavOpen(initialOpen);
-  /** Nella Home sopra c'è la barra in alto (TopBar): la apre e la riduce ☰ */
-  const underBar = pathname === HOME.href;
+  const underBar = UNDER_BAR.includes(pathname);
   /** Blocco allargato sopra la pagina, a barra ridotta */
   const [peek, setPeek] = useState<string | null>(null);
   const closePeek = () => setPeek(null);

@@ -8,7 +8,7 @@ import { searchAuthors } from "@/lib/mvp/version";
 
 /* =====================================================================
    Ricerca della Versione: gli autori, non gli argomenti. Stessa grafica della ricerca della Home (journal/JournalSearch).
-   Sul telefono si vede solo la lente. Gli autori hanno sempre il lucchetto e «Presto»: si vedono ma non si aprono.
+   Sotto 1024px si vede solo la lente, come in Home. Gli autori hanno sempre il lucchetto e «Presto»: si vedono ma non si aprono.
    TODO (backend): docs/backend-versione.md
    ===================================================================== */
 
@@ -26,11 +26,11 @@ export function AuthorSearch({ className = "" }: { className?: string }) {
         aria-haspopup="dialog"
         aria-label={`${LABEL}, presto`}
         onClick={() => dialog.current?.showModal()}
-        className={`flex h-12 min-w-12 cursor-pointer items-center justify-center gap-3 rounded-j-pill bg-j-note text-left text-[16px] ${LOCKED_CLASS} hover:bg-j-note-solid md:justify-start md:px-5 ${className}`}
+        className={`flex h-12 min-w-12 cursor-pointer items-center justify-center gap-3 rounded-j-pill bg-j-note text-left text-[16px] ${LOCKED_CLASS} hover:bg-j-note-solid lg:justify-start lg:px-5 ${className}`}
       >
         <Search aria-hidden="true" size={20} className="shrink-0" />
-        <span className="truncate max-md:hidden">{LABEL}</span>
-        <span className="ml-auto flex shrink-0 items-center gap-2 text-[15px] font-bold max-md:hidden">
+        <span className="truncate max-lg:hidden">{LABEL}</span>
+        <span className="ml-auto flex shrink-0 items-center gap-2 text-[15px] font-bold max-lg:hidden">
           <Lock aria-hidden="true" size={16} strokeWidth={2.5} /> Presto
         </span>
       </button>
