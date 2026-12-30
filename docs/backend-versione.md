@@ -1,6 +1,6 @@
 # Versione: cosa si aspetta dal backend
 
-Aggiornato il 29 dicembre 2026. Pagine: `/my/version` (materie, versione consigliata e altre tre; `/my/version/latino` per ora porta lì), poi il flusso: `video`, `contesto`, `regola`, `traduce`, `rilegge`, `correzione`, `visti`, `voto`, `griglia`, `adesso`.
+Aggiornato il 30 dicembre 2026. Pagine: `/my/version` (materie, versione consigliata e altre tre; `/my/version/latino` per ora porta lì), poi il flusso: `regola`, `traduce`, `rilegge`, `correzione`, `visti`, `voto`, `griglia`, `adesso`.
 
 ## Da aggiungere
 
@@ -12,10 +12,16 @@ Aggiornato il 29 dicembre 2026. Pagine: `/my/version` (materie, versione consigl
 - **Vedi altro:** sotto le altre tre versioni, per ora col lucchetto. Serve l'elenco di tutte le versioni di una materia.
 - **Finestra delle bustine:** si apre sopra la versione consigliata, solo al primo accesso o nei 7 giorni di prova gratuita. Il primo accesso si capisce già (`docs/backend-home.md`). Serve sapere se lo studente è ancora nei 7 giorni o già abbonato: oggi è fisso su «in prova». La regola è `showsPackIntro` in `lib/homeTop.ts`. Con «Ho capito, non mostrarmelo più» non torna: oggi sta nel cookie `bs-pack-intro-off`, quindi su un altro telefono o computer ricompare. Da salvare nel backend (`hidePackIntro` in `lib/homeAnswers.ts`).
 
-- **Flusso della versione:** oggi è solo grafica, con una versione di esempio. Servono: il testo diviso in frasi e gli indizi sulle parole, la traduzione salvata mentre si scrive (oggi passando da una schermata all'altra si perde), il tempo rimasto, la correzione, il voto con la griglia della scuola, l'argomento da rivedere in Studia.
-- **Traduce:** oltre al testo vanno salvati i segni sulle parole (evidenziatore, sottolineatura, nota) e gli aiuti usati, 3 per versione. I minuti a disposizione li decide il backend; finito il tempo si può continuare e l'anello conta i minuti in più.
+- **Flusso della versione:** oggi è solo grafica, con una versione di esempio. Servono: il testo diviso in frasi e gli indizi sulle parole, la traduzione salvata mentre si scrive (oggi resta fra Traduce e Rilegge, ma uscendo si perde), il tempo rimasto, la correzione, il voto con la griglia della scuola, l'argomento da rivedere in Studia.
+- **Traduce:** oltre al testo vanno salvati i segni sulle parole (evidenziatore, sottolineatura, nota) e gli aiuti usati, 3 per versione. I minuti a disposizione li decide il backend; finito il tempo si può continuare e la barra conta i minuti in più.
+- **Salvataggio:** in pausa si legge «Ultime modifiche salvate». Oggi è solo una scritta: uscendo il testo si perde. Il backend salva da solo mentre si scrive (testo, segni, aiuti aperti, tempo rimasto) e risponde quando ha finito; se non riesce, la pagina non deve dire «salvate».
+- **Rilegge:** 5 minuti a parte, decisi dal backend. Si vede solo la traduzione; con la freccia si torna al foglio di Traduce, con latino e segni, e i 5 minuti continuano. Oggi testo, segni e tempo restano solo dentro il flusso (`VersionWork`): uscendo o ricaricando la pagina si perdono.
+- **Pausa:** ferma il tempo e blocca il foglio finché non si riprende. Il backend salva il tempo che resta. Il tempo si ferma anche mentre si guarda un consiglio e mentre la finestra di uscita è aperta: lo deve sapere chi conta i minuti.
+- **Uscita:** ✕ chiede «Vuoi davvero lasciare la versione?». Con «Esco» si torna a `/my/version` e la versione resta a metà, da riprendere.
+- **Continua da dove avevi lasciato (da costruire alla fine, con tutti gli stati della pagina):** in `/my/version`, prima di «Versione consigliata», la versione lasciata a metà. Serve sapere quale, a che punto è e quanto tempo resta.
+- **Aiuti:** un aiuto aperto si chiude e si rilegge toccando la parola con la 💡, senza consumarne un altro. Servono le parole già aperte.
+- **Consigli:** i tondi in Traduce (Contenuto, Metodo, Vocabolario) e in Rilegge (Rileggere). Per ognuno: etichetta corta, titolo, immagine del tondo e video in verticale (9:16), in ordine. Serve anche sapere quali lo studente ha già visto.
 - **Righe in bianco:** «Ho finito» apre l'avviso se una frase è vuota. Oggi il controllo lo fa la pagina (`TranslateScreen`); il backend lo ripete alla consegna e risponde con le frasi vuote.
-- **Video:** file del video in più qualità, copertina e trascrizione con i secondi di ogni frase (serve anche per i sottotitoli). I video consigliati accanto: elenco in ordine, scelto dal backend.
 
 ## Dati finti, da sostituire
 
@@ -24,6 +30,6 @@ Aggiornato il 29 dicembre 2026. Pagine: `/my/version` (materie, versione consigl
 | Autori della ricerca (oggi ricavati dalle quattro versioni di esempio) | `lib/mvp/version.ts` |
 | Materie, autori e versioni di esempio di ogni materia (quelle di greco sono inventate per l'esempio) | `lib/mvp/version.ts` |
 | Versione consigliata e tre alternative: titolo, autore, opera, frase, difficoltà da 1 a 3, righe, copertina | `lib/mvp/version.ts` |
-| Tutto il flusso dopo «Inizia»: video, frasi, indizi, errori, voto, griglia | `lib/mvp/versionFlow.ts` |
+| Tutto il flusso dopo «Inizia»: consigli, frasi, indizi, errori, voto, griglia | `lib/mvp/versionFlow.ts` |
 
 Le bustine della barra sono le stesse della Home: vedi `docs/backend-home.md`.

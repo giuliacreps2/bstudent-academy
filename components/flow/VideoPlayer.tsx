@@ -22,10 +22,10 @@ const WIDE = "hidden @min-[600px]/video:flex";
 export type Playback = ReturnType<typeof usePlayback>;
 
 /** Lo stato del video, a parte: serve anche alla trascrizione */
-export function usePlayback(seconds: number) {
+export function usePlayback(seconds: number, /** Parte da solo */ autoplay = false) {
   const [time, setTime] = useState(0);
-  const [started, setStarted] = useState(false);
-  const [wantsPlay, setWantsPlay] = useState(false);
+  const [started, setStarted] = useState(autoplay);
+  const [wantsPlay, setWantsPlay] = useState(autoplay);
   const [rate, setRate] = useState(1);
   const playing = wantsPlay && time < seconds;
 

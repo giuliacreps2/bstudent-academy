@@ -1,4 +1,3 @@
-import { CampScene } from "@/components/journal/CampScene";
 import { Prof } from "@/components/journal/Prof";
 import { SENTENCES } from "@/lib/mvp/versionFlow";
 
@@ -29,14 +28,3 @@ export function BoardScene({ verb = false }: { verb?: boolean }) {
   );
 }
 const VERB = "perfregerunt";
-
-/** Il campo di Cesare. Il disegno è verticale: si sposta in su per inquadrare la porta (come VersionChoice) */
-export function CampVideo() {
-  return (
-    <div aria-hidden="true" className="relative h-full overflow-hidden">
-      <div className="absolute left-0 top-0 aspect-[390/844] w-full -translate-y-[52%]">
-        <CampScene />
-      </div>
-    </div>
-  );
-}

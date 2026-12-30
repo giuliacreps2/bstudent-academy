@@ -71,7 +71,7 @@ function RecommendedCard({
         ) : (
           // after: allarga il tocco a tutta la card. TODO (backend): il flusso è uno solo, poi l'indirizzo porta l'id
           <Button
-            href={FLOW_ROUTES.video}
+            href={FLOW_ROUTES.rule}
             className="w-full after:absolute after:inset-0 after:rounded-j-sheet after:content-[''] md:w-auto md:shrink-0"
           >
             Inizia

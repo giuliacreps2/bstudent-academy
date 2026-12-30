@@ -45,6 +45,7 @@ export function MarkedText({
   selected,
   canTap,
   isLit,
+  isHelped,
   onTap,
   onDrag,
 }: {
@@ -56,6 +57,8 @@ export function MarkedText({
   canTap?: (word: string) => boolean;
   /** Le parole accese dalla lampadina */
   isLit?: (word: string) => boolean;
+  /** Le parole con un aiuto già aperto: hanno la lampadina e si ritoccano per rileggerlo */
+  isHelped?: (word: string) => boolean;
   onTap?: (index: number, word: string) => void;
   /** Col mouse si può trascinare su più parole */
   onDrag?: (index: number) => void;
@@ -78,17 +81,18 @@ export function MarkedText({
         }
         const mark = marks[i];
         const tap = canTap?.(part) ?? false;
+        const help = isHelped?.(part) ?? false;
         return (
           <span
             key={k}
             style={mark?.color ? { background: HIGHLIGHTS[mark.color].color } : undefined}
             className={`relative rounded-[3px] ${mark?.pencil ? "underline decoration-j-ink decoration-2 underline-offset-4" : ""} ${
               tap ? "cursor-pointer hover:bg-j-latin/70" : ""
-            } ${isLit?.(part) ? "bg-j-latin outline-2 outline-j-latin-ink" : ""} ${selected === i ? "outline-2 outline-j-ink" : ""}`}
+            } ${isLit?.(part) ? "bg-j-latin outline-2 outline-j-latin-ink" : ""} ${selected === i ? "outline-2 outline-j-ink" : ""} ${help && !mark?.pencil ? "underline decoration-j-ink-muted decoration-dotted decoration-2 underline-offset-4" : ""}`}
             {...(tap && {
               role: "button",
               tabIndex: 0,
-              "aria-label": `${part}${mark?.color ? `, evidenziata in ${HIGHLIGHTS[mark.color].label.toLowerCase()}` : ""}${mark?.pencil ? ", sottolineata" : ""}${mark?.note ? `, nota: ${mark.note}` : ""}`,
+              "aria-label": `${part}${mark?.color ? `, evidenziata in ${HIGHLIGHTS[mark.color].label.toLowerCase()}` : ""}${mark?.pencil ? ", sottolineata" : ""}${mark?.note ? `, nota: ${mark.note}` : ""}${help ? ", aiuto già aperto" : ""}`,
               onClick: () => onTap?.(i, part),
               onKeyDown: (e: KeyboardEvent) => {
                 if (e.key !== "Enter" && e.key !== " ") return;
@@ -104,6 +108,11 @@ export function MarkedText({
             })}
           >
             {part}
+            {help && (
+              <span aria-hidden="true" className="pointer-events-none absolute -right-[9px] -top-[9px] text-[13px] leading-none!">
+                💡
+              </span>
+            )}
             {mark?.note && (
               <span className="pointer-events-none absolute -top-[15px] left-1/2 -translate-x-1/2 whitespace-nowrap text-[13px] font-bold leading-[14px]! tracking-normal! text-j-ink-muted">
                 {mark.note}

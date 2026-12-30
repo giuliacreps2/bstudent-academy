@@ -5,9 +5,9 @@ import { COLS_4_2, FlowScreen, PrimaryAction, TertiaryAction } from "@/component
 import { VideoPlayer, usePlayback } from "@/components/flow/VideoPlayer";
 
 /* =====================================================================
-   Versione 2c · Contesto: il video a sinistra e una card a destra; sul telefono una cosa sotto l'altra.
+   Schermata con un video: il video a sinistra e una card a destra; sul telefono una cosa sotto l'altra.
    Prima del play c'è solo «Salta»: la cosa da toccare è il video. Dopo compare «Avanti».
-   TODO (Giulia): pagina da rivedere.
+   Oggi non è in nessuna pagina, solo nella vetrina /draft/mvp.
    ===================================================================== */
 
 export function VideoStep({
