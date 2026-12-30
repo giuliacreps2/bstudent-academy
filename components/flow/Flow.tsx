@@ -21,7 +21,11 @@ import { AaButton } from "@/components/flow/AaButton";
 
 export type LeadKind = "back" | "close" | "pause";
 
-const LEAD_SYMBOL: Record<LeadKind, string> = { back: "←", close: "✕", pause: "❚❚" };
+const LEAD_SYMBOL: Record<LeadKind, string> = {
+  back: "←",
+  close: "✕",
+  pause: "❚❚",
+};
 
 const ROUND =
   "flex size-12 shrink-0 items-center justify-center rounded-full bg-j-control text-[18px] font-bold text-j-on-night hover:bg-j-control-hover";
@@ -46,15 +50,36 @@ export function RoundButton({
       </Link>
     );
   return (
-    <button type="button" aria-label={label} onClick={onClick} className={ROUND}>
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className={ROUND}
+    >
       {symbol}
     </button>
   );
 }
 
 /** Barra del passo: bianca su binario chiaro, rossa a fine tempo */
-export function StepBar({ value, max, label, timeUp = false, thin = false }: { value: number; max: number; label: string; timeUp?: boolean; thin?: boolean }) {
-  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 1000) / 10) : 0;
+export function StepBar({
+  value,
+  max,
+  label,
+  timeUp = false,
+  thin = false,
+  fillDelay,
+}: {
+  value: number;
+  max: number;
+  label: string;
+  timeUp?: boolean;
+  thin?: boolean;
+  /** All'arrivo si riempie da zero fino al livello, dopo questi millisecondi. Senza: è già piena */
+  fillDelay?: number;
+}) {
+  const pct =
+    max > 0 ? Math.min(100, Math.round((value / max) * 1000) / 10) : 0;
   return (
     <span
       role="progressbar"
@@ -64,7 +89,14 @@ export function StepBar({ value, max, label, timeUp = false, thin = false }: { v
       aria-valuenow={value}
       className={`block overflow-hidden rounded-full bg-white/16 ${thin ? "h-2" : "h-2.5"}`}
     >
-      <span className={`block h-full rounded-full ${timeUp ? "bg-j-time-up" : "bg-[#fff]"}`} style={{ width: `${pct}%` }} />
+      <span
+        className={`block h-full rounded-full ${timeUp ? "bg-j-time-up" : "bg-[#fff]"} ${fillDelay === undefined ? "" : "transition-[width] duration-900 ease-out motion-safe:starting:w-0! motion-reduce:transition-none"}`}
+        style={{
+          width: `${pct}%`,
+          transitionDelay:
+            fillDelay === undefined ? undefined : `${fillDelay}ms`,
+        }}
+      />
     </span>
   );
 }
@@ -80,7 +112,13 @@ export function FlowHeader({
   /** Etichetta piccola in maiuscolo: «Versione · verifica giovedì» */
   eyebrow?: string;
   /** Il passo: «Frase 1 di 3», con barra e timer */
-  step?: { label: string; value: number; max: number; timer?: string; timeUp?: boolean };
+  step?: {
+    label: string;
+    value: number;
+    max: number;
+    timer?: string;
+    timeUp?: boolean;
+  };
   /** Al posto di etichetta e passo (es. i cerchi delle domande in Interrogazione) */
   center?: ReactNode;
   /** «Aa»: dove si fa un esercizio */
@@ -91,7 +129,11 @@ export function FlowHeader({
       {lead && <RoundButton {...lead} />}
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         {center}
-        {eyebrow && <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-j-muted-soft">{eyebrow}</p>}
+        {eyebrow && (
+          <p className="text-[12px] font-extrabold uppercase tracking-[0.1em] text-j-muted-soft">
+            {eyebrow}
+          </p>
+        )}
         {step && (
           <>
             <div className="flex items-center justify-between gap-2 text-[15px] font-bold">
@@ -104,7 +146,12 @@ export function FlowHeader({
                 </p>
               )}
             </div>
-            <StepBar value={step.value} max={step.max} label={step.label} timeUp={step.timeUp} />
+            <StepBar
+              value={step.value}
+              max={step.max}
+              label={step.label}
+              timeUp={step.timeUp}
+            />
           </>
         )}
       </div>
@@ -139,7 +186,9 @@ export function FlowScreen({
     <div className="@container -mt-4 md:mt-0">
       <div className="flex flex-col gap-4 max-md:min-h-[calc(100dvh-4rem)] md:gap-6">
         {header}
-        <div className={`flex flex-1 flex-col gap-5 md:gap-6 ${center ? "mx-auto w-full max-w-[733px]" : ""}`}>
+        <div
+          className={`flex flex-1 flex-col gap-5 md:gap-6 ${center ? "mx-auto w-full max-w-[733px]" : ""}`}
+        >
           {title && <FlowTitle lead={lead}>{title}</FlowTitle>}
           {children}
           {actions && (
@@ -170,10 +219,17 @@ export function PrimaryAction({
   const content = (
     <>
       {children}
-      {arrow && <ArrowRight aria-hidden="true" size={18} strokeWidth={2.75} />}
+      {arrow && (
+        <ArrowRight
+          aria-hidden="true"
+          size={18}
+          strokeWidth={2.75}
+          className="shrink-0"
+        />
+      )}
     </>
   );
-  const cls = "w-full md:w-auto";
+  const cls = "w-full py-2 md:w-auto";
   return href ? (
     <Button href={href} className={cls}>
       {content}
@@ -186,7 +242,15 @@ export function PrimaryAction({
 }
 
 /** Azione secondaria: testo sottolineato */
-export function TertiaryAction({ href, onClick, children }: { href?: string; onClick?: () => void; children: ReactNode }) {
+export function TertiaryAction({
+  href,
+  onClick,
+  children,
+}: {
+  href?: string;
+  onClick?: () => void;
+  children: ReactNode;
+}) {
   const cls = "underline underline-offset-4";
   return href ? (
     <Button href={href} variant="tertiary" className={cls}>
@@ -200,43 +264,106 @@ export function TertiaryAction({ href, onClick, children }: { href?: string; onC
 }
 
 /** Titolo della pagina con il testo sotto */
-export function FlowTitle({ children, lead, center = false }: { children: ReactNode; lead?: ReactNode; center?: boolean }) {
+export function FlowTitle({
+  children,
+  lead,
+  center = false,
+}: {
+  children: ReactNode;
+  lead?: ReactNode;
+  center?: boolean;
+}) {
   return (
     <div className={`flex flex-col gap-2 ${center ? "text-center" : ""}`}>
-      <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.01em] md:text-[44px] md:leading-[1.05]">{children}</h1>
-      {lead && <div className="text-[17px] leading-normal text-j-on-night-muted">{lead}</div>}
+      <h1 className="text-[30px] font-extrabold leading-tight tracking-[-0.01em] md:text-[44px] md:leading-[1.05]">
+        {children}
+      </h1>
+      {lead && (
+        <div className="text-[17px] leading-normal text-j-on-night-muted">
+          {lead}
+        </div>
+      )}
     </div>
   );
 }
 
 /** Il foglio crema: la versione, il latino e quello che scrive lo studente */
-export function Cream({ children, className = "", as: Tag = "div", labelledBy }: { children: ReactNode; className?: string; as?: "div" | "section" | "article"; labelledBy?: string }) {
+export function Cream({
+  children,
+  className = "",
+  as: Tag = "div",
+  labelledBy,
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "section" | "article";
+  labelledBy?: string;
+}) {
   return (
-    <Tag aria-labelledby={labelledBy} className={`j-on-paper rounded-j-sheet bg-j-paper text-j-ink shadow-j-paper ${className}`}>
+    <Tag
+      aria-labelledby={labelledBy}
+      className={`j-on-paper rounded-j-sheet bg-j-paper text-j-ink shadow-j-paper ${className}`}
+    >
       {children}
     </Tag>
   );
 }
 
 /** Nota scura (#2A2440): quello che si legge, spiegazioni, griglia */
-export function DarkCard({ children, className = "", as: Tag = "div", labelledBy }: { children: ReactNode; className?: string; as?: "div" | "section" | "article" | "li"; labelledBy?: string }) {
+export function DarkCard({
+  children,
+  className = "",
+  as: Tag = "div",
+  labelledBy,
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "section" | "article" | "li";
+  labelledBy?: string;
+}) {
   return (
-    <Tag aria-labelledby={labelledBy} className={`rounded-j-note bg-j-note-solid text-j-on-night ${className}`}>
+    <Tag
+      aria-labelledby={labelledBy}
+      className={`rounded-j-note bg-j-note-solid text-j-on-night ${className}`}
+    >
       {children}
     </Tag>
   );
 }
 
 /** Etichetta in maiuscolo sopra un blocco */
-export function Label({ children, tone = "night", className = "" }: { children: ReactNode; tone?: "night" | "paper" | "red"; className?: string }) {
-  const color = tone === "paper" ? "text-j-ink-muted" : tone === "red" ? "text-j-correction" : "text-j-muted-soft";
-  return <p className={`text-[12px] font-extrabold uppercase tracking-[0.1em] ${color} ${className}`}>{children}</p>;
+export function Label({
+  children,
+  tone = "night",
+  className = "",
+}: {
+  children: ReactNode;
+  tone?: "night" | "paper" | "red";
+  className?: string;
+}) {
+  const color =
+    tone === "paper"
+      ? "text-j-ink-muted"
+      : tone === "red"
+        ? "text-j-correction"
+        : "text-j-muted-soft";
+  return (
+    <p
+      className={`text-[12px] font-extrabold uppercase tracking-[0.1em] ${color} ${className}`}
+    >
+      {children}
+    </p>
+  );
 }
 
 /** «🧪 Corregge l'AI: può commettere errori» (DECISIONI: dove corregge l'AI c'è sempre l'avvertenza) */
-export function AiNotice({ children = "Corregge l’AI: può commettere errori" }: { children?: ReactNode }) {
+export function AiNotice({
+  children = "Corregge l’AI: può commettere errori",
+}: {
+  children?: ReactNode;
+}) {
   return (
-    <p className="text-[15px] leading-snug text-j-muted-soft">
+    <p className="pt-2.5 text-[12px] leading-snug text-j-muted-soft">
       <span aria-hidden="true">🧪 </span>
       {children}
     </p>

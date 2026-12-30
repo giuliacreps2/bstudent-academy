@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 
 /* =====================================================================
    La bustina degli sticker (mockup Diario, Versione 6b, Serie 6, Studia 11; 27/12/2026).
@@ -9,7 +9,8 @@ import { useId } from "react";
    dello strappo chi la usa passa una classe a `top`.
    - palette: holo (viola e giallo, quella dei mockup Diario) o mint (verde e azzurro, Serie) o coral (rosa e arancio, Home);
    - fill: bustina a step (Versione 6b, «1 versione su 3»): sotto la bustina grigia, sopra
-     solo la parte colorata dal basso; 1 = tutta colorata.
+     solo la parte colorata dal basso; 1 = tutta colorata;
+   - fillFrom: all'arrivo il colore sale da qui fino a fill, e poi ogni volta che fill cambia (/my/version/adesso).
    ===================================================================== */
 
 const PALETTES = {
@@ -67,7 +68,18 @@ function Art({ id, palette, top = "", body = "" }: { id: string; palette: Bustin
         {RIBS.map((x) => (
           <rect key={x} x={x} y="302" width="3" height="22" rx="1.5" fill="#fff" opacity=".5" />
         ))}
-        <text x="120" y="222" textAnchor="middle" fontWeight="800" fontSize="130" fill="#fff" stroke="#fff" strokeWidth="16" strokeLinejoin="round" transform="rotate(-6 120 180)">
+        <text
+          x="120"
+          y="222"
+          textAnchor="middle"
+          fontWeight="800"
+          fontSize="130"
+          fill="#fff"
+          stroke="#fff"
+          strokeWidth="16"
+          strokeLinejoin="round"
+          transform="rotate(-6 120 180)"
+        >
           ?
         </text>
         <text x="120" y="222" textAnchor="middle" fontWeight="800" fontSize="130" fill="#17112D" transform="rotate(-6 120 180)">
@@ -95,6 +107,8 @@ export function Bustina({
   width = 48,
   palette = "holo",
   fill = 1,
+  fillFrom,
+  fillDelay = 0,
   label,
   top,
   body,
@@ -104,6 +118,10 @@ export function Bustina({
   palette?: BustinaPalette;
   /** Da 0 a 1: quanta bustina è colorata, dal basso. Sotto 1 il resto è grigio */
   fill?: number;
+  /** Da 0 a 1: quanto era colorata prima. Il colore sale da qui a fill; senza, è già ferma */
+  fillFrom?: number;
+  /** Dopo quanti millisecondi comincia a salire */
+  fillDelay?: number;
   /** Nome accessibile; senza è decorativa */
   label?: string;
   /** Classi per la striscia in alto e per il corpo (animazioni del Diario) */
@@ -119,7 +137,8 @@ export function Bustina({
       <Art id={`${id}${key}`} palette={p} top={top} body={body} />
     </svg>
   );
-  if (fill >= 1)
+  const cut = (part: number) => `${Math.round((1 - part) * 100)}%`;
+  if (fill >= 1 && fillFrom === undefined)
     return (
       <span {...a11y} className={`relative block shrink-0 ${className}`} style={{ width, height }}>
         {svg("f", palette)}
@@ -128,7 +147,15 @@ export function Bustina({
   return (
     <span {...a11y} className={`relative block shrink-0 ${className}`} style={{ width, height }}>
       <span className="block opacity-55 [filter:grayscale(1)_brightness(.6)]">{svg("g", palette)}</span>
-      <span className="absolute inset-0" style={{ clipPath: `inset(${Math.round((1 - fill) * 100)}% 0 0 0)` }}>
+      <span
+        className={`absolute inset-0 ${fillFrom === undefined ? "" : "transition-[clip-path] duration-900 ease-in-out motion-safe:starting:[clip-path:inset(var(--from)_0_0_0)]! motion-reduce:transition-none"}`}
+        style={
+          {
+            clipPath: `inset(${cut(fill)} 0 0 0)`,
+            ...(fillFrom !== undefined && { "--from": cut(fillFrom), transitionDelay: `${fillDelay}ms` }),
+          } as CSSProperties
+        }
+      >
         {svg("f", palette)}
       </span>
     </span>

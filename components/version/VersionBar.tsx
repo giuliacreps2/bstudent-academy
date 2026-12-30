@@ -11,8 +11,8 @@ import { BAR_BUTTON, TopBar } from "@/components/navigation/TopBar";
 import { FLOW_ROUTES as R, LEAVE, VERSION } from "@/lib/mvp/versionFlow";
 
 /* =====================================================================
-   Pezzi comuni di Traduce e Rilegge.
-   - VersionBar: Esci (chiede conferma) o la freccia indietro, Pausa e il titolo del brano a sinistra, «Aa» a destra.
+   Pezzi comuni di Traduce, Rilegge e Correzione.
+   - VersionBar: Esci (chiede conferma) o la freccia indietro, Pausa (dove c'è il tempo) e il titolo del brano a sinistra, «Aa» a destra.
    - WITH_SIDE e SIDE: la colonna a sinistra con i consigli (TipStories). Da 1440px sta nel margine: il foglio è largo come le altre pagine.
      Se lo schermo è basso la colonna scorre da sola. «Aa» ingrandisce la pagina: l'altezza dello schermo si divide per lo zoom.
    ===================================================================== */
@@ -25,6 +25,7 @@ export function VersionBar({
   leaving = false,
   onLeaving,
   backHref,
+  titleInPage = backHref !== undefined,
   pause,
   search,
   below,
@@ -35,8 +36,10 @@ export function VersionBar({
   onLeaving?: (open: boolean) => void;
   /** Al posto di ✕ la freccia, senza conferma */
   backHref?: string;
-  pause: { paused: boolean; onToggle: () => void };
-  /** Al centro, e nella seconda riga: il tempo */
+  /** Il titolo della pagina sta nel contenuto: qui il brano non è un h1 */
+  titleInPage?: boolean;
+  pause?: { paused: boolean; onToggle: () => void };
+  /** Al centro, e nella seconda riga: il tempo o il passo */
   search?: ReactNode;
   below?: ReactNode;
 }) {
@@ -55,11 +58,12 @@ export function VersionBar({
                 <X aria-hidden="true" size={24} strokeWidth={2.25} />
               </button>
             )}
-            <button type="button" aria-label={pause.paused ? "Riprendi" : "Pausa"} onClick={pause.onToggle} className={`${BAR_BUTTON} max-md:-ml-1`}>
-              {pause.paused ? <Play {...icon} /> : <Pause {...icon} />}
-            </button>
-            {/* In Rilegge il titolo della pagina sta nel contenuto */}
-            {backHref ? <p className={TITLE}>{VERSION.title}</p> : <h1 className={TITLE}>{VERSION.title}</h1>}
+            {pause && (
+              <button type="button" aria-label={pause.paused ? "Riprendi" : "Pausa"} onClick={pause.onToggle} className={`${BAR_BUTTON} max-md:-ml-1`}>
+                {pause.paused ? <Play {...icon} /> : <Pause {...icon} />}
+              </button>
+            )}
+            {titleInPage ? <p className={TITLE}>{VERSION.title}</p> : <h1 className={TITLE}>{VERSION.title}</h1>}
           </>
         }
         search={search}

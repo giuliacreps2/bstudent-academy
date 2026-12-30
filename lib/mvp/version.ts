@@ -11,10 +11,24 @@ export type VersionSummary = {
   lines: number;
 };
 
-/** La consigliata. Senza copertina: il disegno CampScene */
-export type RecommendedVersion = VersionSummary & { work: string; hook: string; cover?: string };
+/** Quello che si vede nella card aperta */
+export type VersionDetails = {
+  work: string;
+  hook: string;
+  /** Gli argomenti grammaticali, i più importanti prima */
+  grammar: string[];
+};
 
-export type AlternativeVersion = VersionSummary & { cover: string };
+/** La consigliata. Senza copertina: il disegno CampScene */
+export type RecommendedVersion = VersionSummary & VersionDetails & { cover?: string };
+
+/** Senza dettagli (Greco, per ora) non si apre */
+export type AlternativeVersion = VersionSummary &
+  Partial<VersionDetails> & {
+    cover: string;
+    /** Cosa inquadrare nella copertina larga, se il centro taglia il disegno */
+    coverPosition?: string;
+  };
 
 export const RECOMMENDED_VERSION: RecommendedVersion = {
   id: "cesare-contro-gli-elvezi",
@@ -22,17 +36,44 @@ export const RECOMMENDED_VERSION: RecommendedVersion = {
   author: "Cesare",
   work: "La guerra gallica",
   hook: "I soldati di Cesare scendono dalla collina: davanti hanno un popolo intero.",
+  grammar: ["Ablativo assoluto", "Participio perfetto", "Proposizione finale"],
   difficulty: 2,
   lines: 6,
 };
 
+/** TODO (Giulia): opera, frase e argomenti di queste tre sono di esempio */
 export const ALTERNATIVE_VERSIONS: AlternativeVersion[] = [
-  { id: "romolo-e-remo", title: "Romolo e Remo", author: "Eutropio", difficulty: 1, lines: 12, cover: "/romolo-e-remo.svg" },
-  { id: "dedalo-e-icaro", title: "Dedalo e Icaro", author: "Igino", difficulty: 2, lines: 6, cover: "/dedalo-e-icaro.svg" },
+  {
+    id: "romolo-e-remo",
+    title: "Romolo e Remo",
+    author: "Eutropio",
+    work: "Storia romana",
+    hook: "Due gemelli abbandonati nel fiume: uno dei due fonderà Roma.",
+    grammar: ["Verbi passivi", "Complementi di tempo"],
+    difficulty: 1,
+    lines: 12,
+    cover: "/romolo-e-remo.svg",
+    coverPosition: "50% 70%",
+  },
+  {
+    id: "dedalo-e-icaro",
+    title: "Dedalo e Icaro",
+    author: "Igino",
+    work: "Miti",
+    hook: "Un padre costruisce le ali per scappare con suo figlio.",
+    grammar: ["Participio perfetto", "Cum e congiuntivo"],
+    difficulty: 2,
+    lines: 6,
+    cover: "/dedalo-e-icaro.svg",
+    coverPosition: "50% 25%",
+  },
   {
     id: "giuramento-di-annibale",
     title: "Il giuramento di Annibale",
     author: "Cornelio Nepote",
+    work: "Vita di Annibale",
+    hook: "A nove anni giura al padre che non sarà mai amico di Roma.",
+    grammar: ["Discorso indiretto", "Cum e congiuntivo"],
     difficulty: 3,
     lines: 6,
     cover: "/giuramento-di-annibale.svg",
@@ -46,6 +87,8 @@ const GREEK_RECOMMENDED: RecommendedVersion = {
   author: "Senofonte",
   work: "Anabasi",
   hook: "I soldati arrivano in cima al monte e gridano: davanti a loro c'è il mare.",
+  // TODO (Giulia): argomenti di Greco
+  grammar: [],
   difficulty: 2,
   lines: 6,
   cover: "/il-mare.svg",

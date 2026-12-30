@@ -28,7 +28,7 @@ import { saveNavOpen, useNavOpen } from "@/hooks/useNavOpen";
    - Ridotta (84px): solo icone. Col cursore o da tastiera il blocco si allarga SOPRA la pagina e
      mostra nomi e spiegazioni; al tocco lo apre il nome del gruppo. Esc o un tocco fuori lo chiudono.
    - Aperta (304px): nomi e spiegazioni sempre visibili, la pagina si sposta (JournalShell legge data-open).
-   In Home e in Versione (UNDER_BAR) sta sotto la barra in alto, la comanda ☰ e ha il fondo scuro (FADE), che tiene insieme le icone.
+   In Home, in Versione e in «E adesso» (UNDER_BAR) sta sotto la barra in alto, la comanda ☰ e ha il fondo scuro (FADE), che tiene insieme le icone.
    Nelle altre pagine è senza fondo.
    Altezza: le righe si stringono con lo spazio (--nav-row, da 48 a 28px), così le voci ci stanno senza
    scorrere. Conto fisso di 121px: 3 titoli da 20, 5 linee da 9, 16 di margine; poi 13 righe.
@@ -45,7 +45,7 @@ const FADE =
   "bg-[linear-gradient(to_bottom,transparent,rgba(255,255,255,0.1)_220px),linear-gradient(to_bottom,transparent,var(--j-night)_220px)] bg-[length:1px_100%,100%_100%] bg-[position:right_top,left_top] bg-no-repeat";
 
 /** Le pagine con la barra in alto (TopBar menu="sidebar"): lì la barra laterale sta sotto e la apre e la riduce ☰ */
-const UNDER_BAR: string[] = [HOME.href, "/my/version"];
+const UNDER_BAR: string[] = [HOME.href, "/my/version", "/my/version/adesso"];
 
 const ICON = { size: 20, strokeWidth: 2, "aria-hidden": true } as const;
 

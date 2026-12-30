@@ -1,4 +1,5 @@
 import type { RichText } from "@/components/flow/Correction";
+import { HOME_FILLING_PACK, HOME_ONE_PACK } from "@/lib/mvp/home";
 
 /* =====================================================================
    Dati di esempio del flusso Versione (mockup/versione, 27/12/2026), in un file solo.
@@ -22,6 +23,9 @@ export const FLOW_ROUTES = {
   next: `${V}/adesso`,
   study: "/my/study",
 } as const;
+
+/** La correzione con tutti gli errori già aperti: ci si torna dal voto */
+export const CORRECTION_SEEN = `${FLOW_ROUTES.correction}?aperti=tutti`;
 
 export const VERSION = {
   title: "Cesare contro gli Elvezi",
@@ -223,29 +227,38 @@ export const REREAD = {
 /* ---------- 5 · Correzione ---------- */
 
 export interface VersionError {
-  title: string;
-  written: RichText;
-  correction: string;
-  why: RichText;
+  /** Il numero della frase */
+  sentence: number;
+  /** Le parole sbagliate, come le ha scritte nella frase */
+  wrong: string;
+  /** Senza: da scrivere */
+  correction?: string;
+  why?: RichText;
 }
 
+/** Dal più importante */
 export const ERRORS: VersionError[] = [
   {
-    title: "Partiamo dal più importante",
-    written: [
-      { text: "I soldati mandarono i giavellotti", mark: "error" },
-      " dall’alto e ruppero facilmente la falange dei nemici.",
-    ],
+    sentence: 2,
+    wrong: "I soldati mandarono i giavellotti",
     correction: "Lanciati i giavellotti, i soldati…",
     why: [
       { text: "Pilis missis", mark: "latin" },
       " è un ablativo assoluto: prima lanciano, poi rompono la falange.",
     ],
   },
-  // TODO (Giulia): errori 2 e 3 non sono nei mockup
+  // TODO (Giulia): errori 2 e 3 da scrivere; anche le parole segnate sono solo un esempio
+  { sentence: 1, wrong: "per togliere la speranza della fuga" },
+  { sentence: 3, wrong: "Dispersa quella" },
 ];
 
-export const CORRECTION = { total: 3, next: "Ho capito, il prossimo" };
+export const CORRECTION = {
+  title: "Partiamo dal più importante",
+  lead: "Apri tutti i pallini rossi, poi vai al voto.",
+  cta: "Vai al voto",
+  missing: "Correzione da scrivere",
+  missingWhy: "da scrivere",
+};
 
 /* ---------- 5b · Per oggi ha finito ---------- */
 
@@ -268,18 +281,25 @@ export const DONE = {
 /* ---------- 6 · Il voto, 6a · la griglia, 6b · e adesso ---------- */
 
 export const GRADE = {
-  eyebrow: "Versione finita",
   label: "Il tuo voto",
   value: "6½",
   scale: "su 10",
-  title: "Volevi 7: ci sei quasi",
-  lead: "Ti manca mezzo punto.",
+  home: "Portami in Home",
   cta: "Dove ho perso punti?",
+  /** Solo nel flusso di Ripassa, da fare: qui non si vede */
+  goal: { title: "Volevi 7: ci sei quasi", lead: "Ti manca mezzo punto." },
+};
+
+/** Dove si ritrova la versione finita: la voce «Appunti» dello Zaino */
+export const NOTES = {
+  href: "/my/notebook",
+  label: "Appunti",
+  /** Sul post-it del voto */
+  found: "Trovi il voto e le correzioni in Appunti",
 };
 
 /** La griglia è un esempio: voci e punti li dà Giulia (DECISIONI, «Aperto») */
 export const GRID = {
-  eyebrow: "Il tuo voto: 6½",
   title: "Dove hai perso punti",
   label: "La griglia della tua scuola",
   rows: [
@@ -309,28 +329,31 @@ export const GRID = {
     },
   ],
   total: "6½ su 10",
-  cta: "Come arrivo a 7?",
+  cta: "Come posso migliorare il mio voto?",
+  /** Solo nel flusso di Ripassa, da fare: il numero è l'obiettivo dello studente */
+  goalCta: "Come arrivo a 7?",
 };
 
 export const NEXT = {
-  eyebrow: "Verso il 7",
-  title: "Ti manca una cosa sola",
-  study: {
-    label: "📚 Da fare adesso",
-    topic: "Ablativo assoluto",
-    text: "Due errori su tre vengono da qui. Rivedilo prima della prossima versione.",
-    cta: "Vai a Studia",
-  },
-  quiz: {
-    title: "Vuoi metterti alla prova?",
-    text: "4 domande, solo se ti va.",
-    cta: "Provo",
-  },
-  pack: {
-    title: "1 versione su 3",
-    text: "Fai le altre 2 prima della verifica e la bustina è tua.",
+  title: "Cosa ripassare adesso",
+  label: "📚 Da fare adesso",
+  maxTopics: 5,
+  /** Gli argomenti sbagliati in questa versione, da quello con più errori. slug: la pagina in Studia (lib/study) */
+  topics: [
+    { slug: "ablativo-assoluto", title: "Ablativo assoluto", errors: 2 },
+    { slug: "proposizioni-finali", title: "Proposizioni finali", errors: 1 },
+  ],
+  cta: "Vai a Studia",
+  again: "Fai un'altra versione",
+  /** La bustina dopo questa versione: la prima di 3 */
+  pack: { ...HOME_FILLING_PACK, id: "dopo-versione", done: 1 },
+  /** Dopo la terza: è vinta e si apre (?bustina=vinta) */
+  packWon: { ...HOME_ONE_PACK, id: "vinta", done: 0 },
+  /** Solo nel flusso di Ripassa, da fare: c'è un obiettivo e una verifica */
+  goal: {
+    eyebrow: "Verso il 7",
+    title: "Ti manca una cosa sola",
+    pack: "Fai le altre 2 prima della verifica e la bustina è tua.",
     next: "📅 La prossima è sabato",
-    fill: 1 / 3,
   },
-  home: "Torna alla Home",
 };

@@ -10,7 +10,7 @@ import { saveNavOpen, useNavOpen } from "@/hooks/useNavOpen";
 /* =====================================================================
    Barra in alto alla maniera di YouTube (Giulia, 29/12/2026): ☰ e BStudent a sinistra, ricerca al centro, il resto a destra.
    Resta ferma mentre si scorre. È trasparente; quando la pagina ci passa sotto si sfoca, così le scritte si leggono.
-   Per ora in Home, in /my/version con la freccia, BStudent e «Aa» in /my/version/regola, con Esci, Pausa e il titolo in /my/version/traduce. In Home «Aa» sta nell'account e negli esercizi.
+   Per ora in Home, in /my/version con la freccia, BStudent e «Aa» in /my/version/regola, voto e griglia, con Esci, Pausa e il titolo in /my/version/traduce. In Home «Aa» sta nell'account e negli esercizi.
    ===================================================================== */
 
 export const BAR_BUTTON = "flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full hover:bg-j-control-hover";
